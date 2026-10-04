@@ -1,4 +1,16 @@
-import type { PricingTier } from "@/types";
+import type { PricingTier, SocialBundle } from "@/types";
+
+/** The free website with social posts on top. Shown as a band under the cards,
+ *  not a fifth card, because it is the free plan plus an add-on. */
+export const socialBundle: SocialBundle = {
+  name: "Website and social media",
+  hostingFee: 50,
+  socialFee: 39,
+  postsPerWeek: "three",
+  platforms: "Facebook and Instagram",
+};
+
+export const socialBundleMonthly = socialBundle.hostingFee + socialBundle.socialFee;
 
 export const pricingTiers: PricingTier[] = [
   {

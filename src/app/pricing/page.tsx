@@ -5,12 +5,11 @@ import PricingCards from "./PricingCards";
 import GoogleReviews from "@/components/sections/GoogleReviews";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 import { FAQPageSchema, PricingSchema } from "@/components/seo/JsonLd";
-import { pricingTiers } from "@/data/pricing";
+import { pricingTiers, socialBundle, socialBundleMonthly } from "@/data/pricing";
 
 export const metadata: Metadata = {
   title: "Website Prices: Free Design, £50/mo Hosting",
-  description:
-    "Free three-page website design with hosting at £50 a month + VAT. Bigger plans from £69 to £199 a month + VAT; Growth and Dominate have a 3-month minimum.",
+  description: `Free website design with hosting at £${socialBundle.hostingFee} a month + VAT, or £${socialBundleMonthly} with ${socialBundle.postsPerWeek} social posts a week. Bigger plans from £69 to £199 a month + VAT.`,
 };
 
 const faqs = [
@@ -23,6 +22,10 @@ const faqs = [
     question: "How can the design be free?",
     answer:
       "Because you stay for the hosting. The design costs you nothing and the £50 a month plus VAT is where we earn our keep, so it only works if the site is good enough that you want to keep it. Your home page is designed first and sent to you as a private link, so you can see where it's heading before the rest is built.",
+  },
+  {
+    question: "Can you look after my social media as well?",
+    answer: `Yes. Add ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms} to the free website and it's £${socialBundleMonthly} a month plus VAT altogether: the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. You send photos of your work and a few notes, and the posts are written, designed and scheduled for you. It runs month to month with 30 days' notice, on the same terms as the free plan. Social media on its own, without a website, is quoted separately.`,
   },
   {
     question: "Are there any hidden costs or setup fees I should know about?",
@@ -60,7 +63,7 @@ export default function PricingPage() {
   return (
     <main className="pb-20">
       <FAQPageSchema faqs={faqs} />
-      <PricingSchema tiers={pricingTiers} />
+      <PricingSchema tiers={pricingTiers} bundle={socialBundle} />
       {/* Hero */}
       <section className="relative overflow-hidden mb-16">
         <div className="relative h-[46vh] min-h-[340px] max-h-[560px] w-full">
@@ -96,15 +99,40 @@ export default function PricingPage() {
       {/* Pricing Cards */}
       <PricingCards />
 
+      {/* Website and social bundle */}
+      <section className="max-w-7xl mx-auto -mt-16 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-[#40E0FF]/25 bg-[#40E0FF]/[0.04] px-7 py-6">
+        <div>
+          <h2 className="font-[family-name:var(--font-sora)] text-lg font-semibold text-white mb-1">
+            Your website and your social media,{" "}
+            <span className="text-[#40E0FF]">
+              £{socialBundleMonthly} a month + VAT
+            </span>
+          </h2>
+          <p className="text-[#9AA3AF] text-base leading-relaxed max-w-2xl">
+            {`The free website design, plus ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms}, written, designed and scheduled from the photos and notes you send. That's the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. Month to month with 30 days' notice, on the same terms as the free plan.`}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-3">
+          <a
+            href="https://wa.me/447894331253"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-[#40E0FF] px-5 py-3 font-[family-name:var(--font-sora)] text-base font-semibold text-[#0B0D10] transition-colors hover:bg-[#7AEAFF]"
+          >
+            WhatsApp me
+          </a>
+        </div>
+      </section>
+
       {/* Custom work */}
-      <section className="max-w-7xl mx-auto -mt-16 mb-24 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-7 py-6">
+      <section className="max-w-7xl mx-auto mb-24 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-7 py-6">
         <div>
           <h2 className="font-[family-name:var(--font-sora)] text-lg font-semibold text-white mb-1">
             Bigger project?
           </h2>
           <p className="text-[#9AA3AF] text-base leading-relaxed max-w-2xl">
             Online shops, bespoke builds, automation and CRM set-ups, and
-            brand work are quoted per job. The work page has nine builds to
+            brand work are quoted per job. The work page has ten builds to
             click through first.
           </p>
         </div>

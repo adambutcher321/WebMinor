@@ -1,6 +1,6 @@
 import { getGoogleProfileLinks } from '@/lib/reviews/google';
 import { towns } from '@/data/towns';
-import type { PricingTier } from '@/types';
+import type { PricingTier, SocialBundle } from '@/types';
 
 const SITE = 'https://www.webminor.co.uk';
 
@@ -109,7 +109,33 @@ export function ServiceSchema({ name, description, url, offers }: ServiceSchemaP
  * Every plan on /pricing as an Offer with its setup and monthly price, so a
  * search engine quoting WebMinor's prices reads them from the cards themselves.
  */
-export function PricingSchema({ tiers }: { tiers: PricingTier[] }) {
+export function PricingSchema({ tiers, bundle }: { tiers: PricingTier[]; bundle: SocialBundle }) {
+  const bundleOffer = {
+    '@type': 'Offer',
+    name: bundle.name,
+    description: `The free website design with ${bundle.postsPerWeek} posts a week on ${bundle.platforms}. Month to month, 30 days' notice.`,
+    url: `${SITE}/pricing`,
+    priceCurrency: 'GBP',
+    price: 0,
+    priceSpecification: [
+      {
+        '@type': 'PriceSpecification',
+        name: 'Design and build',
+        price: 0,
+        priceCurrency: 'GBP',
+        valueAddedTaxIncluded: false,
+      },
+      {
+        '@type': 'UnitPriceSpecification',
+        name: 'Hosting and social posts',
+        price: bundle.hostingFee + bundle.socialFee,
+        priceCurrency: 'GBP',
+        unitText: 'month',
+        valueAddedTaxIncluded: false,
+      },
+    ],
+  };
+
   return (
     <JsonLdScript
       data={{
@@ -144,7 +170,7 @@ export function PricingSchema({ tiers }: { tiers: PricingTier[] }) {
               valueAddedTaxIncluded: false,
             },
           ],
-        })),
+        })).concat(bundleOffer),
       }}
     />
   );

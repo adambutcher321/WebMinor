@@ -70,6 +70,16 @@ export interface PricingTier {
   note?: string;
 }
 
+export interface SocialBundle {
+  name: string;
+  /** The free plan's hosting, carried into the bundle unchanged. */
+  hostingFee: number;
+  socialFee: number;
+  /** In words, as the copy reads it: "three". */
+  postsPerWeek: string;
+  platforms: string;
+}
+
 export interface CaseStudy {
   slug: string;
   clientName: string;
