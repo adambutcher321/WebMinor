@@ -213,19 +213,101 @@
   gap: clamp(20px, 2.4vw, 34px);
 }
 
+/* The toggle is the one control a phone visitor must find, so it carries a
+   word as well as the icon, and it never shrinks out of the row. */
 .menuButton {
   display: none;
-  padding: 8px;
-  margin-right: -8px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  margin-right: -10px;
   color: #f5f7fa;
   background: none;
   border: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.4s ease;
 }
 
 .menuButton:hover {
   color: #40e0ff;
+}
+
+.menuLabel {
+  font-family: var(--font-inter);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Three bars that fold into a cross, so the button that opened the menu is
+   visibly the one that closes it. */
+.burger {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 14px;
+}
+
+.burger i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    top 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease;
+}
+
+.burger i:nth-child(1) { top: 0; }
+.burger i:nth-child(2) { top: 6px; }
+.burger i:nth-child(3) { top: 12px; }
+
+.burger[data-open='true'] i:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.burger[data-open='true'] i:nth-child(2) { opacity: 0; }
+.burger[data-open='true'] i:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .burger i {
+    transition: none;
+  }
+}
+
+/* With the menu down, the header becomes the top of the panel. */
+.open {
+  background: #0b0d10;
+}
+
+.open.home::before {
+  opacity: 0;
+}
+
+/* Dims the page under the panel; a tap anywhere on it closes the menu. Sits
+   just below the header's layer. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 205;
+  background: rgba(5, 6, 8, 0.6);
+  animation: dim 240ms ease;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 861px) {
+  .backdrop {
+    display: none;
+  }
 }
 
 /* Five 12px links plus a number don't fit beside the wordmark on a phone. The
@@ -242,6 +324,38 @@
 
   /* On a phone the number is the ask; the review link lives in the menu. */
   .cta {
+    display: none;
+  }
+}
+
+/* A phone can't hold the wordmark, the full number and the menu toggle on one
+   line: iPhones on Display Zoom render at 320px and pushed the toggle off the
+   right edge. The number collapses to its handset, still one tap to call, and
+   is written out in full inside the menu. */
+@media (max-width: 480px) {
+  .right {
+    gap: 6px;
+  }
+
+  .phone {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .phoneIcon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .phoneNumber {
+    display: none;
+  }
+}
+
+/* The narrowest screens keep the icon toggle and drop its word. */
+@media (max-width: 359px) {
+  .menuLabel {
     display: none;
   }
 }

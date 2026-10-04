@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import MobileNav from './MobileNav';
 import Logo from './Logo';
 import styles from './header.module.css';
@@ -24,7 +24,12 @@ export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [pastFirstScene, setPastFirstScene] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // The menu is open for the page it was opened on, so following any link
+  // closes it without an effect watching the route.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const mobileOpen = openOn !== null && openOn === pathname;
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setOpenOn(null);
 
   useEffect(() => {
     function handleScroll() {
@@ -48,6 +53,17 @@ export default function Header() {
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setOpenOn(null);
+      menuButton.current?.focus();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [mobileOpen]);
+
   // The demo sites are other brands and the launch film is a full-bleed piece;
   // both supply their own chrome. The homepage no longer opts out — it rendered
   // its own copy of this header until 2026-08-23.
@@ -62,8 +78,10 @@ export default function Header() {
 
   return (
     <>
+      {mobileOpen && <div className={styles.backdrop} onClick={closeMenu} aria-hidden="true" />}
+
       <header
-        className={`${styles.header} ${scrolled && !isHome ? styles.scrolled : ''} ${isHome ? styles.home : ''}`}
+        className={`${styles.header} ${scrolled && !isHome ? styles.scrolled : ''} ${isHome ? styles.home : ''} ${mobileOpen ? styles.open : ''}`}
       >
         <Logo />
 
@@ -95,23 +113,30 @@ export default function Header() {
             Free website review <span aria-hidden="true">&rarr;</span>
           </Link>
 
-          <a href="tel:01752845258" className={styles.phone}>
+          <a href="tel:01752845258" className={styles.phone} aria-label="Call 01752 845258">
             <Phone className={styles.phoneIcon} aria-hidden="true" />
-            01752 845258
+            <span className={styles.phoneNumber}>01752 845258</span>
           </a>
 
           <button
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
+            ref={menuButton}
+            onClick={() => setOpenOn(mobileOpen ? null : pathname)}
+            aria-expanded={mobileOpen}
+            aria-controls="site-menu"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             className={styles.menuButton}
           >
-            <Menu className="size-6" />
+            <span className={styles.menuLabel} aria-hidden="true">{mobileOpen ? 'Close' : 'Menu'}</span>
+            <span className={styles.burger} data-open={mobileOpen} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
           </button>
         </div>
-      </header>
 
-      {/* Mobile nav overlay */}
-      <MobileNav isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        {mobileOpen && <MobileNav id="site-menu" pathname={pathname} onNavigate={closeMenu} />}
+      </header>
     </>
   );
 }

@@ -1,87 +1,101 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { Phone, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, Phone, MessageCircle } from 'lucide-react';
+import styles from './mobile-nav.module.css';
 
+// Same order as the desktop nav, so the two never disagree.
 const NAV_LINKS = [
-  { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
   { label: 'See our work', href: '/case-studies' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
+// Every service gets one tap from the menu instead of a scroll through /services.
+const SERVICE_LINKS = [
+  { label: 'Web design', href: '/services/web-design' },
+  { label: 'Local SEO', href: '/services/local-seo' },
+  { label: 'Google Business Profile', href: '/services/google-business-profile' },
+  { label: 'Google Ads', href: '/services/lead-generation' },
+];
+
 interface MobileNavProps {
-  isOpen: boolean;
-  onClose: () => void;
+  id: string;
+  pathname: string | null;
+  onNavigate: () => void;
 }
 
-export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
-  if (!isOpen) return null;
+/**
+ * The phone menu: a panel that drops from under the header rather than a
+ * full-screen sheet, so the header's own toggle stays in reach to close it.
+ * Rendered only while open, which is what replays the drop on every open.
+ */
+export default function MobileNav({ id, pathname, onNavigate }: MobileNavProps) {
+  const row = (i: number) => ({ '--i': i }) as CSSProperties;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0D10]/95 backdrop-blur-xl">
-      {/* Close button */}
-      <button
-        onClick={onClose}
-        aria-label="Close menu"
-        className="absolute top-5 right-5 p-2 text-[#F5F7FA] hover:text-[#40E0FF] transition-colors"
-      >
-        <X className="size-7" />
-      </button>
+    <nav id={id} aria-label="Menu" className={styles.panel}>
+      <ul className={styles.list}>
+        {NAV_LINKS.map((link, i) => {
+          const current = pathname === link.href;
+          return (
+            <li key={link.href} className={styles.item} style={row(i)}>
+              <Link
+                href={link.href}
+                onClick={onNavigate}
+                aria-current={current ? 'page' : undefined}
+                className={styles.link}
+              >
+                <span className={styles.label}>
+                  {link.href === '/case-studies' && <span className={styles.dot} aria-hidden="true" />}
+                  {link.label}
+                </span>
+                <ArrowRight className={styles.arrow} aria-hidden="true" />
+              </Link>
 
-      {/* Nav links */}
-      <nav className="flex flex-col items-center gap-8">
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.label}
-            href={link.href}
-            onClick={onClose}
-            className="inline-flex items-center gap-3 text-2xl font-semibold text-[#F5F7FA] hover:text-[#40E0FF] transition-colors"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {link.href === '/case-studies' && (
-              <span aria-hidden="true" className="size-2 rounded-full bg-[#40E0FF]" />
-            )}
-            {link.label}
-          </Link>
-        ))}
-      </nav>
+              {link.href === '/services' && (
+                <ul className={styles.sub}>
+                  {SERVICE_LINKS.map((service) => (
+                    <li key={service.href}>
+                      <Link
+                        href={service.href}
+                        onClick={onNavigate}
+                        aria-current={pathname === service.href ? 'page' : undefined}
+                        className={styles.subLink}
+                      >
+                        {service.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
-      {/* Bottom actions */}
-      <div className="mt-12 flex flex-col items-center gap-6">
-        {/* Phone */}
-        <a
-          href="tel:01752845258"
-          className="flex items-center gap-3 text-[#F5F7FA] hover:text-[#40E0FF] transition-colors"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          <Phone className="size-5" />
-          <span>01752 845258</span>
+      <div className={styles.actions} style={row(NAV_LINKS.length)}>
+        <a href="tel:01752845258" className={styles.action}>
+          <Phone className={styles.actionIcon} aria-hidden="true" />
+          01752 845258
         </a>
-
-        {/* WhatsApp */}
         <a
           href="https://wa.me/447894331253"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 text-[#F5F7FA] hover:text-[#25D366] transition-colors"
-          style={{ fontFamily: 'var(--font-display)' }}
+          className={`${styles.action} ${styles.whatsapp}`}
         >
-          <MessageCircle className="size-5" />
-          <span>WhatsApp us</span>
+          <MessageCircle className={styles.actionIcon} aria-hidden="true" />
+          WhatsApp
         </a>
-
-        {/* CTA */}
-        <Link
-          href="/free-website-review"
-          onClick={onClose}
-          className="mt-2 inline-flex items-center justify-center rounded-lg bg-[#40E0FF] px-6 py-3 text-base font-semibold text-[#0B1D3A] hover:bg-[#40E0FF]/90 transition-colors"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
+        <Link href="/free-website-review" onClick={onNavigate} className={`${styles.action} ${styles.cta}`}>
           Get my free website review
+          <ArrowRight className={styles.actionIcon} aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </nav>
   );
 }
