@@ -119,8 +119,10 @@ const onServer = () => false;
 /*
   `reviews` is a server component (it fetches from Google with a secret key), so
   it can't be imported here. The server page renders it and hands it in.
+  `mirror` is likewise rendered on the server: the tail's links (footer, work,
+  blog, email) as plain HTML inside the hidden block below.
 */
-export default function HomeWorld({ reviews }: { reviews?: ReactNode }) {
+export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mirror?: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
   const engineReadyRef = useRef(false);
@@ -198,6 +200,7 @@ export default function HomeWorld({ reviews }: { reviews?: ReactNode }) {
             ))}
           </ul>
         </nav>
+        {mirror}
       </div>
       {/* The first scene's still is the page's largest paint. The engine only
           creates it after hydration, so announce it in the HTML head. */}
