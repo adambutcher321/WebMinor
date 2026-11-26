@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   // Written for the search result, not copied from the on-page subheading.
   title: "Local SEO in Cornwall and Devon",
   description:
-    "Show up when someone nearby searches for what you do. On-page fixes, Google Business Profile work and a monthly report in plain English.",
+    "How local SEO works for businesses in Cornwall and Devon: the map results, your Business Profile, reviews and AI answers. Part of Growth, £99/mo + VAT.",
 };
 
 export default function LocalSeoPage() {

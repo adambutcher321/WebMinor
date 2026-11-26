@@ -86,7 +86,9 @@ export const services: Service[] = [
       "Turning up when someone in Saltash, Liskeard or Plymouth searches for what you do.",
     body: [
       "Search for an electrician in Callington and Google shows three businesses on a map before it shows a single website. Local SEO is the work of getting into those three, and onto the first page underneath them, for the towns you actually cover.",
+      "Google says it ranks local results on three things: relevance, distance and prominence. Relevance is how well your profile and your website match what was searched. Distance is how far you are from the person searching, which nobody can change. Prominence is how well known you are, which Google reads from your reviews, from other sites that mention you and from your own website's standing in search. Local SEO works on the first and third, and is honest about the second.",
       "Most of it is unglamorous: making sure your name, address and number are written the same way everywhere Google looks, giving each service and each town its own page, choosing the right categories on your Google profile, and asking customers for reviews, politely and often.",
+      "The same groundwork now decides whether AI answers mention you. Google's AI Overviews, AI Mode and the Ask Maps chat in Google Maps, along with ChatGPT and other assistants, build their local answers from Business Profiles, reviews, directories and websites that state plainly what a business does and where. A site that says 'emergency call-outs in Saltash and Torpoint, evenings and weekends' gives them something to quote. One that says 'quality service across the region' doesn't.",
       "It takes months rather than weeks, which is why Growth has a three-month minimum. Every month you get a short report in plain English: where you rank for the searches that matter, and what changed.",
     ],
     included: {
@@ -94,9 +96,58 @@ export const services: Service[] = [
       items: [
         "Where you rank for your trade in each town you cover, checked the way a customer searches",
         "Service and town pages written for the searches people actually make",
+        "Your Google Business Profile kept accurate: hours, services, photos and replies to reviews",
         "A report on one page, with no jargon in it",
       ],
     },
+    steps: [
+      {
+        title: "See where you stand",
+        body: "We search for your main services in each town you cover, the way a customer would, and note where you appear on the map and in the results. We also check your Google Business Profile, your website and the directories that list you, so we know what Google is reading.",
+      },
+      {
+        title: "Make every listing agree",
+        body: "Your business name, address, phone number and hours written identically on your website, your Business Profile and the directories. Small differences, such as an old number on a directory or 'Rd' in one place and 'Road' in another, make it harder for Google to be sure they're all you.",
+      },
+      {
+        title: "Give each service and town its own page",
+        body: "A page for boiler repairs and a page for bathroom fitting will rank where one 'Services' page won't. Towns get named where you genuinely work, with something real to say about each, not a hundred copies with the name swapped, which Google treats as spam.",
+      },
+      {
+        title: "Set up the Business Profile properly",
+        body: "The right main category, the extra categories that fit, your services listed, your service area, accurate hours including holidays, and photos of real work. If the profile isn't verified yet, we'll see it through verification.",
+      },
+      {
+        title: "Ask for reviews the right way",
+        body: "A short link and a habit of sending it to every customer once the job's done. No discounts for reviews, no asking customers to name a member of staff, and no reviews from family: those break Google's rules and, since April 2025, UK consumer law.",
+      },
+      {
+        title: "Report and adjust each month",
+        body: "Where you rank, what changed and what we're doing next, on one page. If a page isn't working after a few months, it gets rewritten.",
+      },
+    ],
+    questions: [
+      {
+        q: "How long does local SEO take to work in Cornwall?",
+        a: "Usually a few months before rankings move, and longer in Plymouth or Truro than in Callington or Looe, because more businesses compete there. A newly verified Business Profile can start bringing calls sooner. That's why Growth has a three-month minimum and rolls monthly after that.",
+      },
+      {
+        q: "Can you guarantee I'll be in the top three on the map?",
+        a: "No, and be wary of anyone who does. Distance from the person searching is one of the things Google ranks on, so a firm in Saltash will rarely top the map for someone searching from the middle of Plymouth, however good its profile. What we can do is make sure you show wherever you reasonably should, and tell you plainly each month where that is.",
+      },
+      {
+        q: "I work from home. Do I need a public address?",
+        a: "No. A business that visits its customers can run its Business Profile as a service-area business, with the address hidden and the towns it covers listed instead. Google still needs to verify you, usually by phone, email or a short video.",
+      },
+      {
+        q: "Does local SEO help with ChatGPT and Google's AI answers?",
+        a: "Yes, because they draw on the same sources: your Business Profile, your reviews, directories and websites that state facts plainly. There's no separate trick for AI. Pages that say exactly what you do, where and for how much are the ones they quote.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Local SEO is part of Growth: £299 to set up and £99 a month + VAT, which also covers a five-page website and your Google Business Profile. Three months minimum, then rolling monthly with 30 days' notice. If you only want the Business Profile sorted, ring 01752 845258 and we'll price that on its own.",
+      },
+    ],
     price: "Part of Growth, £99 a month + VAT",
     planNote:
       "Local SEO is part of Growth: £299 to set up and £99 a month + VAT. Three months minimum, then rolling monthly.",
