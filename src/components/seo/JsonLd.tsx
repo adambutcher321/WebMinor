@@ -4,11 +4,26 @@ import type { PricingTier, SocialBundle } from '@/types';
 
 const SITE = 'https://www.webminor.co.uk';
 
-/* One business, described in several places. Every block that mentions it
-   points at this @id, so crawlers join them into a single entity instead of
-   reading an Organization, a LocalBusiness and three anonymous providers. */
+/* Two nodes, two ids. The Organization (#organization) is WebMinor as a
+   brand of Able Print Limited and is on every page, so every Service, the
+   WebSite and every Article points at it. The ProfessionalService
+   (#business) is the premises in Saltash, with hours and map position; it
+   appears on the home and contact pages and names the Organization as its
+   parent. They used to share one @id, which merged two different types into
+   one node and left the phone number on only one of them. */
+export const ORG_ID = `${SITE}/#organization`;
+const ORG_REF = { '@id': ORG_ID };
 const BUSINESS_ID = `${SITE}/#business`;
-const BUSINESS_REF = { '@id': BUSINESS_ID };
+
+/** Adam, as the author of every post and the person on the about page. */
+export const PERSON_ID = `${SITE}/about#adam`;
+
+/** One format everywhere, so no parser reads two numbers. */
+const TELEPHONE = '+441752845258';
+
+/** PL12 6TW's own centroid (postcodes.io), on Gilston Road beside the
+ *  business park. The contact page prints the same pair. */
+export const GEO = { latitude: 50.41761, longitude: -4.23139 };
 
 /** The ten towns in the footer and on /web-design/[town]. */
 const AREA_SERVED = towns.map((t) => ({ '@type': 'City', name: t.displayName }));
@@ -26,7 +41,7 @@ export function OrganizationSchema({ url = 'https://www.webminor.co.uk' }: Organ
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': BUSINESS_ID,
+    '@id': ORG_ID,
     legalName: 'Able Print Limited',
     vatID: 'GB432542811',
     identifier: {
@@ -38,11 +53,9 @@ export function OrganizationSchema({ url = 'https://www.webminor.co.uk' }: Organ
     url,
     logo: `${url}/images/w-mark-768.png`,
     description: 'Free website design, local SEO and Google Business Profile set-up for local businesses in Cornwall and Devon, from a one-person studio in Saltash.',
-    founder: {
-      '@type': 'Person',
-      name: 'Adam Butcher',
-      jobTitle: 'Founder & Lead Developer',
-    },
+    founder: { '@id': PERSON_ID, '@type': 'Person', name: 'Adam Butcher', url: `${SITE}/about` },
+    telephone: TELEPHONE,
+    email: 'hello@webminor.co.uk',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Unit 3, Gwel Avon Business Park, Gilston Road',
@@ -53,7 +66,7 @@ export function OrganizationSchema({ url = 'https://www.webminor.co.uk' }: Organ
     },
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+44-1752-845258',
+      telephone: TELEPHONE,
       contactType: 'sales',
       availableLanguage: 'English',
     },
@@ -92,7 +105,7 @@ export function ServiceSchema({ name, description, url, offers }: ServiceSchemaP
     name,
     description,
     url,
-    provider: BUSINESS_REF,
+    provider: ORG_REF,
     areaServed: AREA_SERVED,
     ...(offers ? { offers } : {}),
   };
@@ -144,7 +157,7 @@ export function PricingSchema({ tiers, bundle }: { tiers: PricingTier[]; bundle:
         name: 'Website design and hosting',
         serviceType: 'Web design',
         url: `${SITE}/pricing`,
-        provider: BUSINESS_REF,
+        provider: ORG_REF,
         areaServed: AREA_SERVED,
         offers: tiers.map((tier) => ({
           '@type': 'Offer',
@@ -180,13 +193,14 @@ export function PersonSchema() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': PERSON_ID,
     name: 'Adam Butcher',
     jobTitle: 'Founder, Designer & Developer',
     description:
       '25+ years in graphic design and web development. Founder of WebMinor, designing and building every website personally rather than through an agency team.',
     url: 'https://www.webminor.co.uk/about',
     image: 'https://www.webminor.co.uk/about/adam-butcher.jpg',
-    worksFor: BUSINESS_REF,
+    worksFor: ORG_REF,
     knowsAbout: ['Web Design', 'Graphic Design', 'Local SEO'],
   };
 
@@ -265,14 +279,15 @@ export function LocalBusinessSchema() {
     <JsonLdScript
       data={{
         '@context': 'https://schema.org',
-        '@type': 'LocalBusiness',
+        '@type': 'ProfessionalService',
         '@id': BUSINESS_ID,
+        parentOrganization: ORG_REF,
         name: 'WebMinor',
         description:
           'Free website design for local businesses in Cornwall and Devon, with hosting at £50 a month plus VAT. A one-person studio in Saltash.',
         url: SITE,
         image: `${SITE}/images/w-mark-768.png`,
-        telephone: '+441752845258',
+        telephone: TELEPHONE,
         email: 'hello@webminor.co.uk',
         address: {
           '@type': 'PostalAddress',
@@ -282,8 +297,8 @@ export function LocalBusinessSchema() {
           postalCode: 'PL12 6TW',
           addressCountry: 'GB',
         },
-        // PL12 6TW's own centroid (postcodes.io); the old pair sat 1.6 km away.
-        geo: { '@type': 'GeoCoordinates', latitude: 50.41761, longitude: -4.23139 },
+        geo: { '@type': 'GeoCoordinates', ...GEO },
+        hasMap: `https://www.google.com/maps?q=${GEO.latitude},${GEO.longitude}`,
         priceRange: 'Design free; hosting £50 a month + VAT',
         areaServed: AREA_SERVED,
         // Saturday is by appointment and Sunday closed, so neither is listed.
@@ -295,7 +310,7 @@ export function LocalBusinessSchema() {
             closes: '16:30',
           },
         ],
-        founder: { '@type': 'Person', name: 'Adam Butcher' },
+        founder: { '@id': PERSON_ID },
       }}
     />
   );
@@ -325,7 +340,7 @@ export function AreaServiceSchema({ name, description, path, city, county }: Are
         description,
         serviceType: 'Web design',
         url: `${SITE}${path}`,
-        provider: BUSINESS_REF,
+        provider: ORG_REF,
         areaServed: {
           '@type': 'City',
           name: city,
@@ -349,7 +364,7 @@ export function WebSiteSchema() {
         name: 'WebMinor',
         url: SITE,
         inLanguage: 'en-GB',
-        publisher: BUSINESS_REF,
+        publisher: ORG_REF,
       }}
     />
   );
@@ -369,6 +384,48 @@ export function BreadcrumbSchema({ trail }: { trail: { name: string; path: strin
           name: item.name,
           item: `${SITE}${item.path === '/' ? '' : item.path}`,
         })),
+      }}
+    />
+  );
+}
+
+interface ArticleSchemaProps {
+  headline: string;
+  description: string;
+  /** Path from the site root, e.g. "/blog/website-cost-cornwall-devon". */
+  path: string;
+  /** Absolute or root-relative; made absolute here. */
+  image: string;
+  datePublished: string;
+  dateModified?: string;
+  /** What the article is about, when it is about something with its own URL. */
+  about?: object;
+}
+
+/** A dated piece of writing by Adam: blog posts and the case study. */
+export function ArticleSchema({ headline, description, path, image, datePublished, dateModified, about }: ArticleSchemaProps) {
+  const url = `${SITE}${path}`;
+  return (
+    <JsonLdScript
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline,
+        description,
+        url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        image: image.startsWith('http') ? image : `${SITE}${image}`,
+        datePublished,
+        dateModified: dateModified ?? datePublished,
+        inLanguage: 'en-GB',
+        author: {
+          '@type': 'Person',
+          '@id': PERSON_ID,
+          name: 'Adam Butcher',
+          url: `${SITE}/about`,
+        },
+        publisher: ORG_REF,
+        ...(about ? { about } : {}),
       }}
     />
   );

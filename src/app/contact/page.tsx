@@ -151,7 +151,7 @@ export default function ContactPage() {
         <section className="mx-auto mt-20 max-w-7xl px-5 lg:mt-28 lg:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-[#F5F7FA1A] pt-8">
             <p className={s.micro}>Studio — Saltash, Cornwall</p>
-            <p className={s.microQuiet}>50.4085&deg; N, 4.2183&deg; W</p>
+            <p className={s.microQuiet}>50.4176&deg; N, 4.2314&deg; W</p>
           </div>
           <div className="mt-8 h-[320px] overflow-hidden rounded-2xl border border-[#F5F7FA1A] sm:h-[420px]">
             <iframe
