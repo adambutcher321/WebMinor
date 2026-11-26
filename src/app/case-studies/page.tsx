@@ -5,14 +5,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { isPlaceholder, publishedCaseStudies } from "@/data/case-studies";
 import type { CaseStudy } from "@/types";
-import { conceptBuilds, spellCount, type WorkEntry } from "./work-entries";
+import { clientStudies, conceptBuilds, spellCount, type WorkEntry } from "./work-entries";
 import WorkMotion from "./WorkMotion";
 import s from "./case-studies.module.css";
 
 export const metadata: Metadata = {
   title: "Work: Concept Builds and Case Studies",
   description:
-    "Concept brands designed and built end to end by WebMinor, from hospitality to ecommerce. Client case studies are added once results are signed off.",
+    "Ten concept brands designed and built end to end by WebMinor, and a case study of PrintMinor, the online print shop we built for our sister business.",
 };
 
 /* ------------------------------------------------------------------ *
@@ -296,7 +296,9 @@ function ClientStudiesPending() {
 /* ------------------------------------------------------------------ */
 
 export default function CaseStudiesPage() {
-  const hasStudies = publishedStudies.length > 0;
+  // Hand-written studies first, then any data-file rows that pass the gate.
+  const studies: WorkEntry[] = [...clientStudies, ...publishedStudies.map(studyToEntry)];
+  const hasStudies = studies.length > 0;
 
   const meta = [
     {
@@ -307,7 +309,7 @@ export default function CaseStudiesPage() {
     {
       term: "Client studies",
       value: hasStudies
-        ? String(publishedStudies.length).padStart(2, "0")
+        ? String(studies.length).padStart(2, "0")
         : "In preparation",
     },
     { term: "Practice", value: "Design · Build · SEO" },
@@ -377,9 +379,38 @@ export default function CaseStudiesPage() {
           </div>
         </section>
 
-        {/* Concept builds — the work index. The masthead strip above already
-            names and counts this section, so it carries no second label. */}
-        <section className={s.builds} style={{ marginTop: 40 }}>
+        {/* Client case studies — renders rows only when the data is real */}
+        <section style={{ marginTop: 40, marginBottom: 112 }}>
+          <p
+            className={`${s.micro} ${s.microAccent}`}
+            style={{ marginBottom: 20 }}
+          >
+            — Client case studies
+          </p>
+          {hasStudies ? (
+            <>
+              {studies.map((entry, i) => (
+                <WorkRow
+                  key={entry.href}
+                  entry={entry}
+                  index={i}
+                  total={studies.length}
+                  preload={i === 0}
+                />
+              ))}
+              <hr className={s.rule} />
+            </>
+          ) : (
+            <ClientStudiesPending />
+          )}
+        </section>
+        {/* Concept builds — the work index, after the real client work. */}
+        {/* The rows' oversized ghost numbers rise above their top rule, so
+            the label needs more room here than above the client studies. */}
+        <p className={`${s.micro} ${s.microAccent}`} style={{ marginBottom: 64 }}>
+          — Concept builds
+        </p>
+        <section className={s.builds}>
           <WorkRail total={conceptBuilds.length} />
           <div>
             {conceptBuilds.map((entry, i) => (
@@ -388,35 +419,13 @@ export default function CaseStudiesPage() {
                 entry={entry}
                 index={i}
                 total={conceptBuilds.length}
-                preload={i === 0}
+                preload={!hasStudies && i === 0}
               />
             ))}
             <hr className={s.rule} />
           </div>
         </section>
 
-        {/* Client case studies — renders rows only when the data is real */}
-        <section style={{ marginTop: 112 }}>
-          <p
-            className={`${s.micro} ${s.microAccent}`}
-            style={{ marginBottom: 20 }}
-          >
-            — Client case studies
-          </p>
-          {hasStudies ? (
-            publishedStudies.map((cs, i) => (
-              <WorkRow
-                key={cs.slug}
-                entry={studyToEntry(cs)}
-                index={i}
-                total={publishedStudies.length}
-                preload={false}
-              />
-            ))
-          ) : (
-            <ClientStudiesPending />
-          )}
-        </section>
       </div>
     </main>
   );

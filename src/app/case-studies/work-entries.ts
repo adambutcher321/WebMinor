@@ -207,6 +207,27 @@ export const conceptBuilds: WorkEntry[] = [
   },
 ];
 
+/* Real sites built for real businesses, each with its own case study page.
+   PrintMinor is a sister business (both are trading names of Able Print
+   Limited), and its row and page say so. */
+export const clientStudies: WorkEntry[] = [
+  {
+    name: "PrintMinor",
+    href: "/case-studies/printminor",
+    disciplines: "Online print shop · Saltash",
+    summary:
+      "An online print shop with around seventy products, each pricing itself from the options a customer picks, with a basket, Stripe checkout, artwork upload and 3D proofs. Built for our sister business and live since 15 October 2026.",
+    image: "/work/printminor/home-desktop.webp",
+    alt: "The PrintMinor home page on a desktop screen, captured 26 November 2026",
+    tag: "Sister business",
+    spec: [
+      { term: "Live", value: "15 Oct 2026" },
+      { term: "Scope", value: "Shop · Pricing · Checkout · SEO" },
+    ],
+    cta: "Read the case study",
+  },
+];
+
 /* The work page's display statement and the homepage strip both name the
    count in words, derived from the array, so adding a build can't leave a
    hardcoded "Ten" behind. */

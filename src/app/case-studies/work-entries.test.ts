@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { conceptBuilds } from "./work-entries";
+import { clientStudies, conceptBuilds } from "./work-entries";
 
 const inPublic = (src: string) => join(process.cwd(), "public", src);
 
@@ -19,5 +19,16 @@ describe("concept builds", () => {
 
   it("links every build to its own demo", () => {
     for (const build of conceptBuilds) expect(build.href).toMatch(/^\/demo\/[a-z-]+$/);
+  });
+});
+
+describe("client studies", () => {
+  it("each have a page of their own and a cover on disk", () => {
+    for (const study of clientStudies) {
+      expect(study.href).toMatch(/^\/case-studies\/[a-z-]+$/);
+      const page = join(process.cwd(), "src/app", study.href, "page.tsx");
+      expect(existsSync(page), `${study.name} page`).toBe(true);
+      expect(existsSync(inPublic(study.image)), `${study.name} cover`).toBe(true);
+    }
   });
 });
