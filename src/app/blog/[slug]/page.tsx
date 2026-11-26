@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
-import { posts, type BlogPostData } from "@/data/blog";
-import { BreadcrumbSchema } from "@/components/seo/JsonLd";
+import { posts, postImage } from "@/data/blog";
+import { ArticleSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import PreferredSourceButton from "@/components/ui/PreferredSourceButton";
 
 interface Props {
@@ -20,9 +20,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = posts.find((p) => p.slug === slug);
   if (!post) return {};
 
+  const title = post.metaTitle ?? post.title;
+  // Next replaces the root openGraph rather than merging it, so restate the
+  // site fields. The image comes from this segment's opengraph-image route.
   return {
-    title: post.metaTitle ?? post.title,
+    title,
     description: post.excerpt,
+    openGraph: {
+      type: "article",
+      locale: "en_GB",
+      siteName: "WebMinor",
+      title: post.title,
+      description: post.excerpt,
+      url: `https://www.webminor.co.uk/blog/${post.slug}`,
+      publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
+      authors: ["https://www.webminor.co.uk/about"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+    },
   };
 }
 
@@ -34,32 +53,6 @@ function formatDate(dateStr: string) {
   });
 }
 
-function ArticleJsonLd({ post }: { post: BlogPostData }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.date,
-    author: {
-      "@type": "Person",
-      name: "Adam Butcher",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "WebMinor",
-      url: "https://www.webminor.co.uk",
-    },
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
-  );
-}
-
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = posts.find((p) => p.slug === slug);
@@ -67,7 +60,14 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <>
-      <ArticleJsonLd post={post} />
+      <ArticleSchema
+        headline={post.title}
+        description={post.excerpt}
+        path={`/blog/${post.slug}`}
+        image={postImage(post.slug)}
+        datePublished={post.date}
+        dateModified={post.updated}
+      />
       <BreadcrumbSchema
         trail={[
           { name: "Blog", path: "/blog" },
@@ -91,7 +91,10 @@ export default async function BlogPostPage({ params }: Props) {
           <header className="mb-12">
             <div className="flex items-center gap-4 mb-6">
               <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40">
-                {formatDate(post.date)}
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                {post.updated && post.updated !== post.date && (
+                  <> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></>
+                )}
               </p>
               <span className="text-white/20">|</span>
               <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40">
@@ -126,7 +129,9 @@ export default async function BlogPostPage({ params }: Props) {
               </div>
               <div>
                 <p className="font-[family-name:var(--font-sora)] text-white font-semibold text-base">
-                  Adam Butcher
+                  <Link href="/about" rel="author" className="hover:text-[#40E0FF] transition-colors">
+                    Adam Butcher
+                  </Link>
                 </p>
                 <p className="text-[#9AA3AF] text-base">
                   Founder, WebMinor

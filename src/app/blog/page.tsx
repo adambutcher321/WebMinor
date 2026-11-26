@@ -5,9 +5,9 @@ import { ArrowRight } from "lucide-react";
 import { posts } from "@/data/blog";
 
 export const metadata: Metadata = {
-  title: "Blog — Tips & Guides for Growing Businesses",
+  title: "Blog: Websites and Google for Local Businesses",
   description:
-    "Practical advice on websites, local SEO, and getting more work online. Written for plumbers, electricians, builders, and tradespeople across the South West.",
+    "Plain-English guides on websites, local SEO and Google for local businesses in Cornwall and Devon, with a monthly round-up of what changed.",
 };
 
 function formatDate(dateStr: string) {
@@ -38,12 +38,12 @@ export default function BlogPage() {
             — Blog
           </p>
           <h1 className="font-[family-name:var(--font-sora)] text-4xl sm:text-5xl font-bold text-white mb-6">
-            Tips &amp; guides for{" "}
-            <span className="text-[#40E0FF]">tradespeople</span>
+            Guides for{" "}
+            <span className="text-[#40E0FF]">local businesses</span>
           </h1>
           <p className="text-lg text-[#9AA3AF] max-w-2xl mx-auto leading-relaxed">
-            Practical advice on websites, local SEO, and getting more work online
-            — written in plain English, not marketing waffle.
+            Websites, local SEO and what changed on Google this month, for
+            shops, cafés, trades and anyone else with customers nearby.
           </p>
         </div>
       </section>
@@ -58,7 +58,7 @@ export default function BlogPage() {
           >
             {/* Date */}
             <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40 mb-4">
-              {formatDate(post.date)}
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
             </p>
 
             {/* Title */}
