@@ -5,6 +5,7 @@ import { trades } from "@/data/trades";
 import { towns, townPlace, townDescriptor } from "@/data/towns";
 import { AreaServiceSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
+import { FREE_DESIGN_OFFER } from "@/data/offers";
 import { TownLocal, TownFaqs } from "@/components/sections/TownLocal";
 import { townContent } from "@/data/townContent";
 
@@ -174,22 +175,31 @@ export default async function TownPage({ params }: TownPageProps) {
         </section>
       )}
 
-      {/* Lead Capture */}
-      <section className="max-w-4xl mx-auto bg-[#0B0D10]/80 border border-[#40E0FF]/20 rounded-2xl p-10 sm:p-14 shadow-[0_0_60px_rgba(64,224,255,0.06)]">
+      {/* Lead Capture: the same offer the page leads with, the free design */}
+      <section className="max-w-4xl mx-auto bg-[#0B0D10]/80 border border-[#40E0FF]/20 rounded-2xl p-6 sm:p-14 shadow-[0_0_60px_rgba(64,224,255,0.06)]">
         <div className="text-center mb-8">
           <p className="font-[family-name:var(--font-mono)] text-sm text-[#40E0FF] tracking-wider uppercase mb-3">
-            — Get Started
+            — Free website design
           </p>
           <h2 className="font-[family-name:var(--font-sora)] text-3xl sm:text-4xl font-bold text-white mb-4">
-            Ready for a website that{" "}
-            <span className="text-[#40E0FF]">actually works?</span>
+            Claim your free design in{" "}
+            <span className="text-[#40E0FF]">{town.displayName}</span>
           </h2>
           <p className="text-[#9AA3AF] max-w-xl mx-auto">
-            Get a free review of your current site and find out how we
-            can help you win more work in {town.displayName}.
+            Tell us what you do and we&apos;ll design your home page first and
+            send it to you as a private link. The design is free; hosting is
+            £50 a month + VAT once it&apos;s live, with 30 days&apos; notice to
+            leave.
           </p>
         </div>
-        <LeadCaptureForm prefilledTown={town.slug} />
+        <LeadCaptureForm prefilledTown={town.slug} offer={FREE_DESIGN_OFFER} />
+        <p className="mt-6 text-center text-[#9AA3AF] text-base">
+          Already have a website?{" "}
+          <Link href="/free-website-review" className="text-[#40E0FF] underline-offset-4 hover:underline">
+            Get a free review of it instead
+          </Link>
+          .
+        </p>
       </section>
     </main>
   );
