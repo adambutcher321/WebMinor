@@ -42,7 +42,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.webminor.co.uk"),
   // "./" resolves against each route's own path, so every page inherits a
   // self-referencing canonical without having to declare one.
-  alternates: { canonical: "./" },
+  alternates: {
+    canonical: "./",
+    // The blog's RSS feed, announced on every page so readers find it anywhere.
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: "WebMinor blog" }] },
+  },
   openGraph: {
     type: "website",
     locale: "en_GB",

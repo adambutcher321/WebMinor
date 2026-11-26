@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseStudy } from "@/types";
 import { caseStudies, isPublished, publishedCaseStudies } from "./case-studies";
 import sitemap from "@/app/sitemap";
+import { clientStudies } from "@/app/case-studies/work-entries";
 
 const filled: CaseStudy = {
   slug: "real-client",
@@ -36,11 +37,14 @@ describe("case study publish gate", () => {
 describe("sitemap", () => {
   const urls = sitemap().map((entry) => entry.url);
 
-  it("only advertises case study URLs that the detail route will serve", () => {
+  it("only advertises case study URLs that a route will serve", () => {
     const advertised = urls.filter((u) => /\/case-studies\/.+/.test(u));
-    const servable = publishedCaseStudies.map(
-      (cs) => `https://www.webminor.co.uk/case-studies/${cs.slug}`
-    );
+    // The data rows through the [slug] route, plus the hand-written studies
+    // that have their own folders under src/app/case-studies.
+    const servable = [
+      ...publishedCaseStudies.map((cs) => `https://www.webminor.co.uk/case-studies/${cs.slug}`),
+      ...clientStudies.map((entry) => `https://www.webminor.co.uk${entry.href}`),
+    ];
     expect(advertised.sort()).toEqual(servable.sort());
   });
 

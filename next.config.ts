@@ -31,7 +31,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: `/web-design/:town(${KEPT_TOWNS})/:trade`, destination: '/web-design/:town', permanent: true },
+      // The scroll-world homepage was built at /world before it became /.
+      // A config redirect answers 308 at the edge; the old page.tsx that
+      // called redirect() answered 307, which tells Google the move is temporary.
+      { source: '/world', destination: '/', permanent: true },
+      // The town pages' own share images live at /web-design/<town>/opengraph-image
+      // (and twitter-image), so those two names are not old trade slugs.
+      { source: `/web-design/:town(${KEPT_TOWNS})/:trade((?!opengraph-image|twitter-image).*)`, destination: '/web-design/:town', permanent: true },
       { source: `/web-design/:town(${DROPPED_TOWNS})`, destination: '/services/web-design', permanent: true },
       { source: `/web-design/:town(${DROPPED_TOWNS})/:trade`, destination: '/services/web-design', permanent: true },
     ];
