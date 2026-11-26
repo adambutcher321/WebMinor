@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Monitor, Search, MapPin, TrendingUp, ArrowRight } from "lucide-react";
 import { services } from "@/data/services";
+import { tradePages } from "@/data/tradePages";
+import { COMPARE_PATH } from "@/data/tradeLinks";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 
 export const metadata: Metadata = {
@@ -88,6 +90,47 @@ export default function ServicesPage() {
             </Link>
           </div>
         ))}
+      </section>
+
+      {/* By kind of business */}
+      <section className="px-6 max-w-5xl mx-auto mb-20">
+        <div className="mb-8">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#40E0FF] mb-3">
+            — By kind of business
+          </p>
+          <h2 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] text-[#F5F7FA]">
+            What the site needs for your trade
+          </h2>
+          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-[#9AA3AF]">
+            A plumber, a builder and a café need different things from a website. Each page says what goes on
+            the site, the searches your customers make and which plan fits.
+          </p>
+        </div>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {tradePages.map((t) => (
+            <li key={t.slug}>
+              <Link
+                href={`/web-design-for/${t.slug}`}
+                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-[#F5F7FA]/10 bg-[#151A21] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#40E0FF]/30"
+              >
+                <span>
+                  <span className="block text-[18px] font-semibold text-[#F5F7FA] group-hover:text-[#40E0FF] transition-colors">
+                    {t.name}
+                  </span>
+                  <span className="mt-1 block text-[14px] leading-relaxed text-[#9AA3AF]">{t.cardLine}</span>
+                </span>
+                <ArrowRight className="mt-1 w-4 h-4 shrink-0 text-[#40E0FF]" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-[16px] leading-relaxed text-[#9AA3AF]">
+          Weighing a free design against a £20-a-month builder or doing it yourself?{" "}
+          <Link href={COMPARE_PATH} className="text-[#40E0FF] underline-offset-4 hover:underline">
+            The three compared honestly
+          </Link>
+          .
+        </p>
       </section>
 
       {/* Lead Capture */}

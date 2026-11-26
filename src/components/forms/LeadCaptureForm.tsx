@@ -12,6 +12,8 @@ interface LeadCaptureFormProps {
   prefilledTrade?: string;
   /** Town slug from a landing page — resolved to its display name and offered as an editable starting value. */
   prefilledTown?: string;
+  /** Free text for "Your business" when the page isn't one of the four trades, e.g. "Café". Wins over prefilledTrade. */
+  prefilledBusiness?: string;
   compact?: boolean;
   /** What the visitor is asking for. It labels the button and the success
       message, and it leads the email subject so the inbox shows which page
@@ -51,13 +53,13 @@ const fieldClass =
 const labelClass =
   'font-[family-name:var(--font-mono)] text-[13px] font-bold tracking-wider uppercase text-[#9AA3AF]';
 
-export default function LeadCaptureForm({ prefilledTrade, prefilledTown, compact, offer = WEBSITE_REVIEW_OFFER }: LeadCaptureFormProps) {
+export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefilledBusiness, compact, offer = WEBSITE_REVIEW_OFFER }: LeadCaptureFormProps) {
   const initial = {
     name: '',
     phone: '',
     email: '',
     website: '',
-    business: tradeLabel(prefilledTrade),
+    business: prefilledBusiness ?? tradeLabel(prefilledTrade),
     location: townLabel(prefilledTown),
   };
 

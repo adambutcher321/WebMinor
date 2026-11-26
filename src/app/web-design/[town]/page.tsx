@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, Wrench } from "lucide-react";
-import { trades } from "@/data/trades";
+import { ArrowRight, MapPin, Wrench } from "lucide-react";
+import { tradePages } from "@/data/tradePages";
 import { towns, townPlace, townDescriptor } from "@/data/towns";
 import { AreaServiceSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
@@ -62,13 +62,6 @@ export default async function TownPage({ params }: TownPageProps) {
     .map((slug) => towns.find((t) => t.slug === slug))
     .filter(Boolean);
 
-  const tradeIcons: Record<string, string> = {
-    plumbers: "Droplets",
-    electricians: "Zap",
-    roofers: "Home",
-    builders: "Hammer",
-  };
-
   return (
     <main className="px-6 pt-28 pb-20">
       <AreaServiceSchema
@@ -120,27 +113,33 @@ export default async function TownPage({ params }: TownPageProps) {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {trades.map((trade) => (
-            <div
+        {/* Each card opens the page for that kind of business. */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tradePages.map((trade) => (
+            <Link
               key={trade.slug}
-              className="bg-[#0B0D10]/80 border border-white/[0.07] rounded-2xl p-8"
+              href={`/web-design-for/${trade.slug}`}
+              className="group bg-[#0B0D10]/80 border border-white/[0.07] rounded-2xl p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#40E0FF]/30"
             >
               <div className="inline-flex items-center justify-center w-12 h-12 mb-4 rounded-2xl bg-[#40E0FF]/10 border border-[#40E0FF]/20 text-[#40E0FF]">
                 <Wrench className="w-6 h-6" />
               </div>
-              <h3 className="font-[family-name:var(--font-sora)] text-xl font-bold text-white mb-2">
-                {trade.pluralName}
+              <h3 className="font-[family-name:var(--font-sora)] text-xl font-bold text-white mb-2 group-hover:text-[#40E0FF] transition-colors">
+                {trade.name}
               </h3>
-              <p className="text-[#9AA3AF] text-[16px] leading-relaxed">
-                {trade.tagline}.
+              <p className="text-[#9AA3AF] text-[16px] leading-relaxed flex-1">
+                {trade.cardLine}
               </p>
-            </div>
+              <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold text-[#40E0FF]">
+                What the site needs
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </Link>
           ))}
         </div>
         <p className="mt-8 text-center text-[#9AA3AF] text-[16px]">
-          Not a trade? The same offer stands for shops, cafés, salons and
-          anyone else in {town.displayName} with customers nearby.
+          Something else? The same offer stands for shops, garages and anyone
+          else in {town.displayName} with customers nearby.
         </p>
       </section>
 

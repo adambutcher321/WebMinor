@@ -7,6 +7,7 @@ import Logo from './Logo';
 import PreferredSourceButton from '@/components/ui/PreferredSourceButton';
 import PrintMinorCard from './PrintMinorCard';
 import { towns } from '@/data/towns';
+import { tradeLinks, COMPARE_PATH } from '@/data/tradeLinks';
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -54,6 +55,7 @@ const SERVICES_LINKS = [
   { label: 'Local SEO', href: '/services/local-seo' },
   { label: 'Google Ads', href: '/services/lead-generation' },
   { label: 'Google Business Profile', href: '/services/google-business-profile' },
+  { label: 'Free design vs DIY', href: COMPARE_PATH },
 ];
 
 const COMPANY_LINKS = [
@@ -208,6 +210,28 @@ export default function Footer({ force = false }: { force?: boolean }) {
             </ul>
           </div>
         </div>
+
+        {/* Kinds of business, each with its own page. */}
+        <nav aria-label="Websites for" className="mt-8 border-t border-white/5 pt-8">
+          <h3
+            className="mb-4 text-xs font-semibold uppercase tracking-[0.15em] text-[#F5F7FA]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            <Link href="/web-design-for" className="hover:text-[#40E0FF] transition-colors">Websites for</Link>
+          </h3>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {tradeLinks.map((trade) => (
+              <li key={trade.slug}>
+                <Link
+                  href={`/web-design-for/${trade.slug}`}
+                  className="text-base text-[#9AA3AF] transition-colors hover:text-[#40E0FF]"
+                >
+                  {trade.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* Areas — the only links into the town pages, so they are not orphans. */}
         <nav aria-label="Areas covered" className="mt-8 border-t border-white/5 pt-8">

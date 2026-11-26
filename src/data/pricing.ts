@@ -91,3 +91,17 @@ export const pricingTiers: PricingTier[] = [
     cta: "Dominate locally",
   },
 ];
+
+/** One plan, in the words the trade and comparison pages use. */
+export function planSummary(slug: "free" | "starter" | "growth" | "dominate" | "bundle"): { name: string; price: string } {
+  if (slug === "bundle") {
+    return {
+      name: socialBundle.name,
+      price: `Design free, then £${socialBundleMonthly} a month + VAT with ${socialBundle.postsPerWeek} posts a week`,
+    };
+  }
+  const tier = pricingTiers.find((t) => t.slug === slug)!;
+  if (tier.freeBuild) return { name: tier.name, price: `Design free, then £${tier.monthlyFee} a month + VAT` };
+  const minimum = tier.note?.includes("3-month minimum") ? ", three-month minimum" : ", rolling monthly";
+  return { name: tier.name, price: `£${tier.setupFee} to set up, then £${tier.monthlyFee} a month + VAT${minimum}` };
+}
