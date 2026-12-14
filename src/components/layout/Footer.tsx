@@ -13,7 +13,7 @@ const SERVICES_LINKS = [
 
 const COMPANY_LINKS = [
   { label: 'About', href: '#about' },
-  { label: 'Work', href: '#work' },
+  { label: 'Work', href: '/work' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Contact', href: '#contact' },
 ];

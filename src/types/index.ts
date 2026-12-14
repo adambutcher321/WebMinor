@@ -83,3 +83,22 @@ export interface BlogPost {
   image?: string;
   readingTime: number;
 }
+
+export interface WorkProject {
+  slug: string;
+  clientName: string;
+  sector: string;
+  location: string;
+  url: string;
+  displayUrl: string;
+  year: string;
+  headline: string;
+  summary: string;
+  brief: string;
+  delivered: string[];
+  highlights: { label: string; value: string }[];
+  palette: { name: string; hex: string }[];
+  typefaces: string[];
+  image: string;
+  imageAlt: string;
+}
