@@ -20,7 +20,7 @@ vi.mock('@react-three/postprocessing', () => ({
   Bloom: () => null,
 }));
 
-const sceneContentsSpy = vi.fn((_props: unknown) => null);
+const sceneContentsSpy = vi.fn<(props: unknown) => null>(() => null);
 vi.mock('./SceneContents', () => ({
   default: (props: unknown) => sceneContentsSpy(props),
   BASE_CAMERA_Z: 12,
