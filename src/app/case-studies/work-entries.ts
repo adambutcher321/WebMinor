@@ -18,7 +18,10 @@ export interface WorkEntry {
    *  subject's base as a percentage of the 16:10 frame: it grows from there.
    *  `plate` is the cover with the subject painted out; shown under the cut-out
    *  it stops the original subject peeking through gaps as the cut-out grows. */
-  pop?: { src: string; ox: number; oy: number; plate?: string };
+  /** `grow` is how far the cut-out swells at full scroll, default 0.16.
+   *  A subject whose top already sits near the frame's edge needs little to
+   *  break out of it; one that sits low in the frame needs more. */
+  pop?: { src: string; ox: number; oy: number; plate?: string; grow?: number };
   tag: string;
   spec: { term: string; value: string }[];
   cta: string;
@@ -257,6 +260,17 @@ export const clientStudies: WorkEntry[] = [
       "A hand-finishing workroom near Plymouth: curtains, Roman blinds, cushions and lampshades with a page each, the making shown on the bench rather than described, and every route through the site ending at a booked home visit.",
     image: "/work/artisan-seamstress/home-desktop.webp",
     alt: "The Artisan Seamstress home page on a desktop screen, captured 14 December 2026",
+    // The hero curtain is its own element on the live site, so it could be
+    // hidden for a clean plate and matted exactly, rather than cut out by eye.
+    pop: {
+      src: "/work/artisan-seamstress/pop.webp",
+      ox: 69.8,
+      oy: 88.5,
+      plate: "/work/artisan-seamstress/pop-plate.webp",
+      // The curtain's top sits at 16% of the frame, so it needs more than the
+      // default to clear the edge: 0.42 lifts it about 13% above it.
+      grow: 0.42,
+    },
     tag: "Client",
     spec: [
       { term: "Pages", value: "Eight" },

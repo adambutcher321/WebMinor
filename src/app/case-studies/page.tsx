@@ -194,8 +194,14 @@ function WorkRow({
             </div>
             {entry.pop && (
               <div
-                className={`${s.cover} ${s.popWrap}`}
-                style={{ "--ox": `${entry.pop.ox}%`, "--oy": `${entry.pop.oy}%` } as CSSProperties}
+                className={`${s.cover} ${s.popWrap}${entry.shot ? ` ${s.coverShot}` : ""}`}
+                style={
+                  {
+                    "--ox": `${entry.pop.ox}%`,
+                    "--oy": `${entry.pop.oy}%`,
+                    ...(entry.pop.grow ? { "--grow": entry.pop.grow } : {}),
+                  } as CSSProperties
+                }
                 aria-hidden="true"
               >
                 <Image

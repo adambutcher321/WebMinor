@@ -273,6 +273,12 @@
   translate: 0;
 }
 
+/* The pop-out has to sit on the shot pixel for pixel, so it is fitted the
+   same way its plate is. */
+.coverShot .popImg {
+  object-fit: contain;
+}
+
 /* A fade rising from the bottom edge, so a white logo reads on any cover. */
 .plate::after {
   content: "";
@@ -352,7 +358,7 @@
 .popImg {
   object-fit: cover;
   transform-origin: var(--ox) var(--oy);
-  scale: calc(1 + var(--pop, 0) * 0.16);
+  scale: calc(1 + var(--pop, 0) * var(--grow, 0.16));
   translate: 0 calc(var(--pop, 0) * -2%);
   filter: drop-shadow(0 calc(var(--pop, 0) * 22px) calc(var(--pop, 0) * 26px) rgba(0, 0, 0, calc(var(--pop, 0) * 0.55)));
   will-change: scale, translate;
