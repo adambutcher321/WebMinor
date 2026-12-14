@@ -295,7 +295,7 @@ export const clientStudies: WorkEntry[] = [
       "An online print shop with around seventy products, each pricing itself from the options a customer picks, with a basket, Stripe checkout, artwork upload and 3D proofs. Built for our sister business and live since 15 October 2026.",
     image: "/work/printminor/home-desktop.webp",
     phone: { src: "/work/printminor/home-mobile.webp", alt: "PrintMinor on a phone" },
-    alt: "The PrintMinor home page on a desktop screen, captured 26 November 2026",
+    alt: "The PrintMinor home page on a desktop screen, captured 14 December 2026",
     tag: "Sister business",
     spec: [
       { term: "Live", value: "15 Oct 2026" },

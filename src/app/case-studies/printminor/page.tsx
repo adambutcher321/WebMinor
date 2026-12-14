@@ -6,10 +6,14 @@ import { ArticleSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import s from "../case-studies.module.css";
 
 /* PrintMinor case study. Every fact on this page was supplied by Adam on
-   26 November 2026 or is visible on printminor.com itself; the screenshots
-   were captured from the live site that day with Puppeteer driving Chrome,
-   at 1440px and 390px wide. No sales figures and no customer quotes: none have
-   been signed off. The rankings are one dated check, and the page says so.
+   26 November 2026 or is visible on printminor.com itself. The screenshots
+   were re-taken from the live site on 14 December 2026, at 1440px and 390px
+   wide, because the shop runs a seasonal offer on its home page and the
+   originals still showed the Christmas cards one after it had ended. All
+   five were re-taken together, so they agree with each other. The rankings
+   are a separate, older check and keep their own 26 November date: they
+   have not been re-run.
+   No sales figures and no customer quotes: none have been signed off.
    PrintMinor is a sister business, and the page says that first. */
 
 const PATH = "/case-studies/printminor";
@@ -125,8 +129,8 @@ export default function PrintMinorCaseStudy() {
         <section style={{ paddingBottom: 72 }}>
           <Shot
             src="/work/printminor/home-desktop.webp"
-            alt="The PrintMinor home page: a Christmas cards offer with prices, the search bar, phone number and the inc VAT / ex VAT switch"
-            caption="printminor.com home page, captured 26 November 2026"
+            alt="The PrintMinor home page: a calendar and wall planner offer with prices, the search bar, phone number and the inc VAT / ex VAT switch"
+            caption="printminor.com home page, captured 14 December 2026"
             w={1600}
             h={1000}
             sizes="(max-width: 1280px) 92vw, 1280px"

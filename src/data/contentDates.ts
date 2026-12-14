@@ -11,7 +11,7 @@ export const CONTENT_DATES: Record<string, string> = {
   "/about": "2026-09-27",
   "/contact": "2026-11-26",
   "/case-studies": "2026-12-14",
-  "/case-studies/printminor": "2026-11-26",
+  "/case-studies/printminor": "2026-12-14",
   "/case-studies/sw-food-waste": "2026-12-14",
   "/case-studies/eye-love-frames": "2026-12-14",
   "/case-studies/artisan-seamstress": "2026-12-14",
