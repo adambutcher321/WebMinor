@@ -262,6 +262,17 @@
   --zoom: 1.12;
 }
 
+/* A screenshot of a real website has to be shown whole. The oversize and the
+   drift above keep a photographic cover's edges out of sight; on a screenshot
+   they crop the nav, the headline and the buttons instead. Both selectors are
+   needed: the hover rule above outranks a single class. */
+.coverShot,
+.rowLink:hover .coverShot {
+  --zoom: 1;
+  object-fit: contain;
+  translate: 0;
+}
+
 /* A fade rising from the bottom edge, so a white logo reads on any cover. */
 .plate::after {
   content: "";
@@ -308,6 +319,14 @@
   background: rgba(11, 13, 16, 0.72);
   backdrop-filter: blur(6px);
   color: #f5f7fa;
+}
+
+/* On a screenshot the tag would land on the site's own logo, which is almost
+   always top left. Drop it to the foot of the frame, where the gradient above
+   already darkens the image enough for it to read. */
+.frameTagShot {
+  top: auto;
+  bottom: 16px;
 }
 
 /* ---------- punch: pop-out subjects, tilt, cursor, giant numbers ---------- */

@@ -184,7 +184,7 @@ function WorkRow({
           <div className={s.frame} data-reveal="frame">
             <div className={s.plate}>
               <Image
-                className={s.cover}
+                className={`${s.cover}${entry.shot ? ` ${s.coverShot}` : ""}`}
                 src={entry.pop?.plate ?? entry.image}
                 alt={entry.alt}
                 fill
@@ -208,7 +208,11 @@ function WorkRow({
               </div>
             )}
             {/* Above the pop-out, so a subject rising out of the frame never covers them. */}
-            <span className={`${s.micro} ${s.frameTag}`}>{entry.tag}</span>
+            <span
+              className={`${s.micro} ${s.frameTag}${entry.shot ? ` ${s.frameTagShot}` : ""}`}
+            >
+              {entry.tag}
+            </span>
             {entry.logo && (
               <span
                 className={s.frameLogo}

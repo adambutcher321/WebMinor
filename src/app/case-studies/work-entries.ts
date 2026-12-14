@@ -22,6 +22,12 @@ export interface WorkEntry {
   tag: string;
   spec: { term: string; value: string }[];
   cta: string;
+  /** True when `image` is a screenshot of a real website rather than a
+   *  photographic cover. The frame normally holds its cover 8% oversize so it
+   *  can drift with the scroll without showing an edge; on a screenshot that
+   *  crops 4% off every side, straight through the nav and the headline. A
+   *  shot is shown whole instead, and doesn't drift. */
+  shot?: boolean;
 }
 
 export const conceptBuilds: WorkEntry[] = [
@@ -225,6 +231,7 @@ export const clientStudies: WorkEntry[] = [
       { term: "Scope", value: "Brand · UI · Pricing · SEO" },
     ],
     cta: "Read the case study",
+    shot: true,
   },
   {
     name: "Eye Love Frames",
@@ -240,6 +247,7 @@ export const clientStudies: WorkEntry[] = [
       { term: "Scope", value: "Brand · UI · Pricing · Booking" },
     ],
     cta: "Read the case study",
+    shot: true,
   },
   {
     name: "The Artisan Seamstress",
@@ -255,6 +263,7 @@ export const clientStudies: WorkEntry[] = [
       { term: "Scope", value: "Brand · UI · Copy · Booking" },
     ],
     cta: "Read the case study",
+    shot: true,
   },
   {
     name: "PrintMinor",
@@ -270,6 +279,7 @@ export const clientStudies: WorkEntry[] = [
       { term: "Scope", value: "Shop · Pricing · Checkout · SEO" },
     ],
     cta: "Read the case study",
+    shot: true,
   },
 ];
 
