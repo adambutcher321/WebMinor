@@ -213,6 +213,17 @@ function WorkRow({
                 />
               </div>
             )}
+            {entry.phone && (
+              <div className={s.phone} aria-hidden="true">
+                <Image
+                  className={s.phoneImg}
+                  src={entry.phone.src}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1023px) 22vw, 14vw"
+                />
+              </div>
+            )}
             {/* Above the pop-out, so a subject rising out of the frame never covers them. */}
             <span
               className={`${s.micro} ${s.frameTag}${entry.shot ? ` ${s.frameTagShot}` : ""}`}

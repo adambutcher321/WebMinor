@@ -31,6 +31,11 @@ export interface WorkEntry {
    *  crops 4% off every side, straight through the nav and the headline. A
    *  shot is shown whole instead, and doesn't drift. */
   shot?: boolean;
+  /** The same site on a phone, leaning out of the frame's edge as the row
+   *  is read. It does for a client study what the cut-out does for a
+   *  concept build, and it shows the site is built for a phone — which is
+   *  most of the traffic these businesses get. */
+  phone?: { src: string; alt: string };
 }
 
 export const conceptBuilds: WorkEntry[] = [
@@ -227,6 +232,7 @@ export const clientStudies: WorkEntry[] = [
     summary:
       "A food waste round serving Plymouth and six towns around it: a countdown to the 2027 rule that catches small businesses, prices published where nobody else publishes them, a sorter that teaches what goes in the caddy, and a page for every town.",
     image: "/work/sw-food-waste/home-desktop.webp",
+    phone: { src: "/work/sw-food-waste/home-mobile.webp", alt: "SW Food Waste Collection on a phone" },
     alt: "The SW Food Waste Collection home page on a desktop screen, captured 14 December 2026",
     tag: "Client",
     spec: [
@@ -243,6 +249,7 @@ export const clientStudies: WorkEntry[] = [
     summary:
       "An independent eyewear studio that leads on same-day single vision lenses rather than on frames: five collections with a page each, frame and lens price lists published in the open, and prescriptions uploaded before the appointment.",
     image: "/work/eye-love-frames/home-desktop.webp",
+    phone: { src: "/work/eye-love-frames/home-mobile.webp", alt: "Eye Love Frames on a phone" },
     alt: "The Eye Love Frames home page on a desktop screen, captured 14 December 2026",
     tag: "Client",
     spec: [
@@ -259,6 +266,7 @@ export const clientStudies: WorkEntry[] = [
     summary:
       "A hand-finishing workroom near Plymouth: curtains, Roman blinds, cushions and lampshades with a page each, the making shown on the bench rather than described, and every route through the site ending at a booked home visit.",
     image: "/work/artisan-seamstress/home-desktop.webp",
+    phone: { src: "/work/artisan-seamstress/home-mobile.webp", alt: "The Artisan Seamstress on a phone" },
     alt: "The Artisan Seamstress home page on a desktop screen, captured 14 December 2026",
     // The hero curtain is its own element on the live site, so it could be
     // hidden for a clean plate and matted exactly, rather than cut out by eye.
@@ -286,6 +294,7 @@ export const clientStudies: WorkEntry[] = [
     summary:
       "An online print shop with around seventy products, each pricing itself from the options a customer picks, with a basket, Stripe checkout, artwork upload and 3D proofs. Built for our sister business and live since 15 October 2026.",
     image: "/work/printminor/home-desktop.webp",
+    phone: { src: "/work/printminor/home-mobile.webp", alt: "PrintMinor on a phone" },
     alt: "The PrintMinor home page on a desktop screen, captured 26 November 2026",
     tag: "Sister business",
     spec: [

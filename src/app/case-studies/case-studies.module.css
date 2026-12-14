@@ -279,6 +279,47 @@
   object-fit: contain;
 }
 
+/* The phone leaning out of the frame. It breaks the left and bottom edges, so
+   it reads as sitting in front of the panel rather than inside it, and it
+   rises into place as the row arrives. */
+.phone {
+  position: absolute;
+  z-index: 3;
+  left: -2.5%;
+  bottom: -7%;
+  width: 19.5%;
+  aspect-ratio: 780 / 1688;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 247, 250, 0.16);
+  background: #0b0d10;
+  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.58);
+  rotate: -4deg;
+  opacity: 0;
+  translate: 0 16%;
+  transition:
+    opacity 600ms ease-out 700ms,
+    translate 1400ms cubic-bezier(0.22, 1, 0.36, 1) 700ms;
+}
+
+.frame[data-in] .phone {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.phoneImg {
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 640px) {
+  /* On a phone the row is already narrow; a second phone inside it would be
+     thumbnail-sized and only crowd the shot. */
+  .phone {
+    display: none;
+  }
+}
+
 /* A fade rising from the bottom edge, so a white logo reads on any cover. */
 .plate::after {
   content: "";
@@ -329,10 +370,13 @@
 
 /* On a screenshot the tag would land on the site's own logo, which is almost
    always top left. Drop it to the foot of the frame, where the gradient above
-   already darkens the image enough for it to read. */
+   already darkens the image enough for it to read — and to the right, because
+   the phone leans out of the bottom left corner. */
 .frameTagShot {
   top: auto;
   bottom: 16px;
+  left: auto;
+  right: 16px;
 }
 
 /* ---------- punch: pop-out subjects, tilt, cursor, giant numbers ---------- */
