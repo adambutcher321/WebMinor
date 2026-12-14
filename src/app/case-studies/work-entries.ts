@@ -212,6 +212,51 @@ export const conceptBuilds: WorkEntry[] = [
    Limited), and its row and page say so. */
 export const clientStudies: WorkEntry[] = [
   {
+    name: "SW Food Waste Collection",
+    href: "/case-studies/sw-food-waste",
+    disciplines: "Trade waste · Plymouth",
+    summary:
+      "A food waste round serving Plymouth and six towns around it: a countdown to the 2027 rule that catches small businesses, prices published where nobody else publishes them, a sorter that teaches what goes in the caddy, and a page for every town.",
+    image: "/work/sw-food-waste/home-desktop.webp",
+    alt: "The SW Food Waste Collection home page on a desktop screen, captured 14 December 2026",
+    tag: "Client",
+    spec: [
+      { term: "Pages", value: "Ten" },
+      { term: "Scope", value: "Brand · UI · Pricing · SEO" },
+    ],
+    cta: "Read the case study",
+  },
+  {
+    name: "Eye Love Frames",
+    href: "/case-studies/eye-love-frames",
+    disciplines: "Independent eyewear · Saltash",
+    summary:
+      "An independent eyewear studio that leads on same-day single vision lenses rather than on frames: five collections with a page each, frame and lens price lists published in the open, and prescriptions uploaded before the appointment.",
+    image: "/work/eye-love-frames/home-desktop.webp",
+    alt: "The Eye Love Frames home page on a desktop screen, captured 14 December 2026",
+    tag: "Client",
+    spec: [
+      { term: "Pages", value: "Fourteen" },
+      { term: "Scope", value: "Brand · UI · Pricing · Booking" },
+    ],
+    cta: "Read the case study",
+  },
+  {
+    name: "The Artisan Seamstress",
+    href: "/case-studies/artisan-seamstress",
+    disciplines: "Curtains & blinds · Wembury",
+    summary:
+      "A hand-finishing workroom near Plymouth: curtains, Roman blinds, cushions and lampshades with a page each, the making shown on the bench rather than described, and every route through the site ending at a booked home visit.",
+    image: "/work/artisan-seamstress/home-desktop.webp",
+    alt: "The Artisan Seamstress home page on a desktop screen, captured 14 December 2026",
+    tag: "Client",
+    spec: [
+      { term: "Pages", value: "Eight" },
+      { term: "Scope", value: "Brand · UI · Copy · Booking" },
+    ],
+    cta: "Read the case study",
+  },
+  {
     name: "PrintMinor",
     href: "/case-studies/printminor",
     disciplines: "Online print shop · Saltash",

@@ -12,7 +12,7 @@ import s from "./case-studies.module.css";
 export const metadata: Metadata = {
   title: "Work: Concept Builds and Case Studies",
   description:
-    "Ten concept brands designed and built end to end by WebMinor, and a case study of PrintMinor, the online print shop we built for our sister business.",
+    "Ten concept brands designed and built end to end by WebMinor, and case studies of four real sites: SW Food Waste Collection, Eye Love Frames in Saltash, The Artisan Seamstress near Plymouth, and PrintMinor, our sister business's online print shop.",
 };
 
 /* ------------------------------------------------------------------ *
