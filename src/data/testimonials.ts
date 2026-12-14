@@ -1,5 +1,14 @@
 import type { Testimonial } from "@/types";
 
+/**
+ * NOT CURRENTLY RENDERED.
+ *
+ * These are unfilled placeholders — invented quotes attributed to invented
+ * people. TestimonialCards was removed from the homepage rather than ship
+ * them as real endorsements. Replace every entry with a genuine, attributable
+ * testimonial before wiring the section back in.
+ */
+
 export const testimonials: Testimonial[] = [
   {
     name: "[EDIT: Client first and last name]",

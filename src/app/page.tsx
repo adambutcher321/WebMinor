@@ -1,13 +1,11 @@
 import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import HeroLetterFall from "@/components/sections/HeroLetterFall";
-import ProofStrip from "@/components/sections/ProofStrip";
 import ServiceCards from "@/components/sections/ServiceCards";
 import WhyChooseUs from "@/components/sections/WhyChooseUs";
 import PricingTeaser from "@/components/sections/PricingTeaser";
 import CaseStudyGrid from "@/components/sections/CaseStudyGrid";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
-import TestimonialCards from "@/components/sections/TestimonialCards";
 import FAQ from "@/components/sections/FAQ";
 import LeadMagnet from "@/components/sections/LeadMagnet";
 import TownTradeLinks from "@/components/sections/TownTradeLinks";
@@ -60,21 +58,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Proof stats */}
-          <div className="flex justify-center gap-8 sm:gap-12 mt-16 pt-8 border-t border-white/5">
-            <div className="text-center">
-              <div className="font-[family-name:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#40E0FF]">[EDIT: 50]+</div>
-              <div className="font-[family-name:var(--font-mono)] text-xs tracking-wider uppercase text-[#6B7280] mt-1">Sites Built</div>
-            </div>
-            <div className="text-center">
-              <div className="font-[family-name:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#40E0FF]">5★</div>
-              <div className="font-[family-name:var(--font-mono)] text-xs tracking-wider uppercase text-[#6B7280] mt-1">Rated</div>
-            </div>
-            <div className="text-center">
-              <div className="font-[family-name:var(--font-sora)] text-2xl sm:text-3xl font-bold text-[#40E0FF]">5 Day</div>
-              <div className="font-[family-name:var(--font-mono)] text-xs tracking-wider uppercase text-[#6B7280] mt-1">Delivery</div>
-            </div>
-          </div>
+          {/*
+            The proof-stat row was removed: a site count and a star rating were
+            unsubstantiated, and the remaining delivery claim is already made in
+            the subheading above. Re-add a row here once there are real figures.
+          */}
         </div>
 
         {/* Scroll hint */}
@@ -89,9 +77,6 @@ export default function HomePage() {
       {/* SEO: Organization + Speakable schema */}
       <OrganizationSchema />
       <SpeakableSchema url="https://webminor.com" cssSelectors={['h1', '.hero-sub']} />
-
-      {/* Proof Strip */}
-      <ProofStrip />
 
       {/* Tech Logo Ticker */}
       <LogoTicker />
@@ -133,9 +118,6 @@ export default function HomePage() {
             Takes 2 minutes · No obligation · Results within 24 hours
           </p>
         </section>
-
-        {/* Testimonials */}
-        <TestimonialCards />
 
         {/* Town × Trade SEO Links */}
         <TownTradeLinks />

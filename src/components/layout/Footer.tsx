@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Phone, Mail, MapPin, Star } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 import Image from 'next/image';
 
 const SERVICES_LINKS = [
@@ -163,24 +163,6 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-        </div>
-
-        {/* Proof strip */}
-        <div className="mt-12 flex flex-col items-center gap-2 border-t border-white/5 pt-8 sm:flex-row sm:justify-center sm:gap-3">
-          <div className="flex items-center gap-1">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className="size-4 fill-[#F59E0B] text-[#F59E0B]"
-              />
-            ))}
-          </div>
-          <span
-            className="text-sm text-[#6B7280]"
-            style={{ fontFamily: 'Inter, sans-serif' }}
-          >
-            [EDIT: X] 5-star reviews
-          </span>
         </div>
 
         {/* Social links placeholder */}
