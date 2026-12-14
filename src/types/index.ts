@@ -49,12 +49,29 @@ export interface PricingTier {
 export interface CaseStudy {
   slug: string;
   clientName: string;
-  trade: string;
-  town: string;
+  sector: string;
+  location: string;
+  url: string;
+  displayUrl: string;
+  launched: string;
+  summary: string;
   problem: string;
   solution: string;
-  stats: { label: string; value: string }[];
+  /** What was actually built. */
+  scope: string[];
+  /** Verifiable facts about the project or the client's offer. Never performance claims. */
+  facts: { label: string; value: string }[];
+  /**
+   * Measured outcomes (traffic, enquiries, rankings). Leave undefined until real
+   * figures are available — the results section is hidden when this is absent,
+   * so nothing unverified is ever published.
+   */
+  results?: { label: string; value: string }[];
   image: string;
+  imageAlt: string;
+  /** Slugs used to prefill the lead form; "other" when no listed option fits. */
+  formTrade: string;
+  formTown: string;
 }
 
 export interface Testimonial {

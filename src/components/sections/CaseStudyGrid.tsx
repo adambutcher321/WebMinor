@@ -1,7 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { caseStudies } from "@/data/case-studies";
-import { trades } from "@/data/trades";
 
 export default function CaseStudyGrid() {
   return (
@@ -10,53 +10,66 @@ export default function CaseStudyGrid() {
         {/* Section header */}
         <div className="mb-12">
           <p className="font-[family-name:var(--font-mono)] text-sm text-[#40E0FF] tracking-wider uppercase mb-3">
-            — Results
+            — Recent Work
           </p>
           <h2 className="font-[family-name:var(--font-sora)] text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-            Real numbers from{" "}
+            Real sites for{" "}
             <span className="text-[#40E0FF]">real businesses</span>
           </h2>
         </div>
 
         {/* Cards grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10" data-stagger-children>
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"
+          data-stagger-children
+        >
           {caseStudies.map((study) => {
-            const trade = trades.find((t) => t.slug === study.trade);
-            const tradeName = trade?.pluralName ?? study.trade;
-            const headlineStat = study.stats[0];
+            const headlineFact = study.facts[0];
 
             return (
-              <div
+              <Link
                 key={study.slug}
-                className="bg-[#0B0D10]/80 border border-white/[0.07] rounded-2xl p-6 flex flex-col"
+                href={`/case-studies/${study.slug}`}
+                className="group bg-[#0B0D10]/80 border border-white/[0.07] rounded-2xl overflow-hidden flex flex-col transition-colors hover:border-[#40E0FF]/30"
               >
-                {/* Trade badge */}
-                <span className="inline-flex self-start items-center font-[family-name:var(--font-mono)] text-xs font-bold tracking-wider uppercase text-[#40E0FF] bg-[#40E0FF]/10 border border-[#40E0FF]/20 rounded-full px-3 py-1 mb-4">
-                  {tradeName}
-                </span>
+                <Image
+                  src={study.image}
+                  alt={study.imageAlt}
+                  width={1200}
+                  height={667}
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="w-full h-auto border-b border-white/[0.07]"
+                />
 
-                {/* Client name */}
-                <p className="font-[family-name:var(--font-sora)] text-lg font-semibold text-white mb-2">
-                  {study.clientName}
-                </p>
+                <div className="p-6 flex flex-col flex-1">
+                  {/* Sector badge */}
+                  <span className="inline-flex self-start items-center font-[family-name:var(--font-mono)] text-xs font-bold tracking-wider uppercase text-[#40E0FF] bg-[#40E0FF]/10 border border-[#40E0FF]/20 rounded-full px-3 py-1 mb-4">
+                    {study.sector}
+                  </span>
 
-                {/* Problem summary */}
-                <p className="text-sm text-[#9AA3AF] leading-relaxed mb-6 flex-1">
-                  {study.problem}
-                </p>
+                  {/* Client name */}
+                  <p className="font-[family-name:var(--font-sora)] text-lg font-semibold text-white mb-2">
+                    {study.clientName}
+                  </p>
 
-                {/* Headline stat */}
-                {headlineStat && (
-                  <div className="border-t border-white/[0.07] pt-4">
-                    <p className="font-[family-name:var(--font-sora)] text-2xl lg:text-3xl font-bold text-[#40E0FF] mb-1">
-                      {headlineStat.value}
-                    </p>
-                    <p className="font-[family-name:var(--font-mono)] text-xs tracking-wider uppercase text-[#6B7280]">
-                      {headlineStat.label}
-                    </p>
-                  </div>
-                )}
-              </div>
+                  {/* Summary */}
+                  <p className="text-sm text-[#9AA3AF] leading-relaxed mb-6 flex-1">
+                    {study.summary}
+                  </p>
+
+                  {/* Headline fact */}
+                  {headlineFact && (
+                    <div className="border-t border-white/[0.07] pt-4">
+                      <p className="font-[family-name:var(--font-sora)] text-2xl lg:text-3xl font-bold text-[#40E0FF] mb-1">
+                        {headlineFact.value}
+                      </p>
+                      <p className="font-[family-name:var(--font-mono)] text-xs tracking-wider uppercase text-[#8B94A1]">
+                        {headlineFact.label}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Link>
             );
           })}
         </div>

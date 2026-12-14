@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { trades } from "@/data/trades";
 import { towns } from "@/data/towns";
+import { caseStudies } from "@/data/case-studies";
 
 const BASE_URL = "https://webminor.com";
 
@@ -65,6 +66,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // Individual case study pages
+  const caseStudyPages: MetadataRoute.Sitemap = caseStudies.map((cs) => ({
+    url: `${BASE_URL}/case-studies/${cs.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   // Town index pages (12)
   const townPages: MetadataRoute.Sitemap = towns.map((town) => ({
     url: `${BASE_URL}/web-design/${town.slug}`,
@@ -83,5 +92,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   );
 
-  return [...staticPages, ...townPages, ...tradeTownPages];
+  return [
+    ...staticPages,
+    ...caseStudyPages,
+    ...townPages,
+    ...tradeTownPages,
+  ];
 }
