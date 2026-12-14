@@ -92,13 +92,12 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
+  /** ISO date, e.g. "2026-06-10". */
+  date: string;
+  /** Human-readable, e.g. "5 min read". */
+  readingTime: string;
+  /** Rendered HTML body. */
   content: string;
-  author: string;
-  publishedAt: string;
-  updatedAt?: string;
-  tags: string[];
-  image?: string;
-  readingTime: number;
 }
 
 export interface WorkProject {

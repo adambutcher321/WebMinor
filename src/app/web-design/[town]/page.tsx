@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowRight, MapPin, Wrench } from "lucide-react";
 import { trades } from "@/data/trades";
@@ -26,7 +27,7 @@ export async function generateMetadata({
     openGraph: {
       title: `Web Design for Trades in ${town.displayName} | WebMinor`,
       description: `Professional websites for tradespeople in ${town.displayName}. Get found on Google and win more local jobs.`,
-      url: `https://webminor.com/web-design/${town.slug}`,
+      url: `${SITE_URL}/web-design/${town.slug}`,
     },
   };
 }
@@ -40,19 +41,12 @@ export default async function TownPage({ params }: TownPageProps) {
     .map((slug) => towns.find((t) => t.slug === slug))
     .filter(Boolean);
 
-  const tradeIcons: Record<string, string> = {
-    plumbers: "Droplets",
-    electricians: "Zap",
-    roofers: "Home",
-    builders: "Hammer",
-  };
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "WebMinor",
     description: `Web design services for tradespeople in ${town.displayName}, ${town.county}`,
-    url: `https://webminor.com/web-design/${town.slug}`,
+    url: `${SITE_URL}/web-design/${town.slug}`,
     areaServed: {
       "@type": "City",
       name: town.displayName,
@@ -64,7 +58,7 @@ export default async function TownPage({ params }: TownPageProps) {
     provider: {
       "@type": "Organization",
       name: "WebMinor",
-      url: "https://webminor.com",
+      url: SITE_URL,
     },
   };
 

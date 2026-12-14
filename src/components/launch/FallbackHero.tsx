@@ -15,7 +15,7 @@ export default function FallbackHero({ imageSrc }: FallbackHeroProps) {
         src={imageSrc}
         alt=""
         fill
-        priority
+        preload
         sizes="100vw"
         className="object-cover"
       />

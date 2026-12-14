@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import ReactThreeTestRenderer from '@react-three/test-renderer';
 import { computeLaunchState } from '@/lib/launch/launchState';
+import * as THREE from 'three';
 
 vi.mock('./scene/Rocket', () => ({
   default: React.forwardRef(function RocketStub(_props: unknown, ref: React.Ref<import('three').Group>) {
@@ -29,7 +30,9 @@ describe('SceneContents', () => {
     expect(rocket.instance.position.y).toBeCloseTo(expected.rocketOffsetY);
 
     const engineGlow = renderer.scene.findByProps({ name: 'engine-glow' });
-    expect(engineGlow.instance.intensity).toBeCloseTo(expected.engineGlowIntensity);
+    expect((engineGlow.instance as unknown as THREE.Light).intensity).toBeCloseTo(
+      expected.engineGlowIntensity,
+    );
 
     const smoke = renderer.scene.findByProps({ name: 'smoke' });
     expect(smoke.instance.scale.x).toBeCloseTo(expected.smokeScale);

@@ -129,7 +129,7 @@ export default function LaunchHero() {
           src={FALLBACK_IMAGE_SRC}
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover"
         />

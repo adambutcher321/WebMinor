@@ -26,7 +26,7 @@ describe('applyChromeMaterial', () => {
 
     applyChromeMaterial(group);
 
-    const material = mesh.material as THREE.MeshStandardMaterial;
+    const material = mesh.material as unknown as THREE.MeshStandardMaterial;
     expect(material).toBeInstanceOf(THREE.MeshStandardMaterial);
     expect(material.metalness).toBeGreaterThanOrEqual(0.9);
     expect(material.roughness).toBeLessThanOrEqual(0.2);

@@ -3,11 +3,11 @@
 import { Phone, MessageCircle, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
   { label: 'Work', href: '/work' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 interface MobileNavProps {
@@ -70,7 +70,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
         {/* CTA */}
         <a
-          href="#contact"
+          href="/free-website-review"
           onClick={onClose}
           className="mt-2 inline-flex items-center justify-center rounded-lg bg-[#40E0FF] px-6 py-3 text-sm font-semibold text-[#0B1D3A] hover:bg-[#40E0FF]/90 transition-colors"
           style={{ fontFamily: 'Sora, sans-serif' }}

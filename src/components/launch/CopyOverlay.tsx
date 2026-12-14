@@ -49,7 +49,7 @@ export default function CopyOverlay({ className, ...rest }: CopyOverlayProps) {
           Launch Your Project
         </a>
         <a
-          href="#about"
+          href="/work"
           className="rounded-full border border-white/20 bg-white/5 px-8 py-3 font-[family-name:var(--font-mono)] text-sm font-bold uppercase tracking-wide text-white backdrop-blur-sm transition-all duration-300 hover:border-[#40E0FF] hover:text-[#40E0FF] hover:shadow-[0_0_32px_rgba(64,224,255,0.25)]"
         >
           View Our Work

@@ -1,8 +1,10 @@
+import { SITE_URL } from "@/lib/site";
+
 interface OrganizationSchemaProps {
   url?: string;
 }
 
-export function OrganizationSchema({ url = 'https://webminor.com' }: OrganizationSchemaProps) {
+export function OrganizationSchema({ url = SITE_URL }: OrganizationSchemaProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -78,7 +80,7 @@ export function ServiceSchema({ name, description, url }: ServiceSchemaProps) {
     provider: {
       '@type': 'Organization',
       name: 'WebMinor',
-      url: 'https://webminor.com',
+      url: SITE_URL,
     },
     areaServed: {
       '@type': 'GeoCircle',

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import {
   MapPin,
@@ -39,7 +40,7 @@ export async function generateMetadata({
     openGraph: {
       title: `Web Design for ${trade.pluralName} in ${town.displayName} | WebMinor`,
       description: `Get a website that brings in ${trade.displayName.toLowerCase()} work in ${town.displayName}. Rank on Google. Win more local jobs.`,
-      url: `https://webminor.com/web-design/${town.slug}/${trade.slug}`,
+      url: `${SITE_URL}/web-design/${town.slug}/${trade.slug}`,
     },
     other: {
       "geo.region": `GB-${town.region}`,
@@ -70,7 +71,7 @@ export default async function TradeTownPage({ params }: TradeTownPageProps) {
       "@type": "LocalBusiness",
       name: "WebMinor",
       description: `Web design for ${trade.pluralName.toLowerCase()} in ${town.displayName}, ${town.county}`,
-      url: `https://webminor.com/web-design/${town.slug}/${trade.slug}`,
+      url: `${SITE_URL}/web-design/${town.slug}/${trade.slug}`,
       areaServed: {
         "@type": "City",
         name: town.displayName,
@@ -82,7 +83,7 @@ export default async function TradeTownPage({ params }: TradeTownPageProps) {
       provider: {
         "@type": "Organization",
         name: "WebMinor",
-        url: "https://webminor.com",
+        url: SITE_URL,
       },
     },
     {

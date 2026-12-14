@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Inter, Space_Mono, Sora } from "next/font/google";
 import "./globals.css";
 import VideoBackground from "@/components/sections/VideoBackground";
@@ -34,11 +35,11 @@ export const metadata: Metadata = {
   },
   description:
     "WebMinor builds fast, conversion-focused websites for plumbers, electricians, roofers and builders across the South West. Transparent pricing from £49/mo. Based in Saltash, Cornwall.",
-  metadataBase: new URL("https://webminor.com"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_GB",
-    url: "https://webminor.com",
+    url: SITE_URL,
     siteName: "WebMinor",
     title: "WebMinor — Websites That Get South West Tradespeople More Local Jobs",
     description:

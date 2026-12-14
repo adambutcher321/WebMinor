@@ -3,15 +3,16 @@
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Phone, Menu } from 'lucide-react';
 import MobileNav from './MobileNav';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
   { label: 'Work', href: '/work' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export default function Header() {
@@ -55,7 +56,7 @@ export default function Header() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           {/* Logo */}
-          <a href="/" className="flex items-center gap-0 shrink-0">
+          <Link href="/" className="flex items-center gap-0 shrink-0">
             <Image
               src="/images/w-icon.png"
               alt="WebMinor logo"
@@ -69,7 +70,7 @@ export default function Header() {
             >
               Web<span className="text-[#40E0FF]">Minor</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop nav - centered */}
           <nav className="hidden lg:flex items-center gap-8">
@@ -99,7 +100,7 @@ export default function Header() {
 
             {/* CTA */}
             <a
-              href="#contact"
+              href="/free-website-review"
               className="inline-flex items-center justify-center rounded-lg bg-[#40E0FF] px-5 py-2.5 text-sm font-semibold text-[#0B1D3A] hover:bg-[#40E0FF]/85 transition-colors"
               style={{ fontFamily: 'Sora, sans-serif' }}
             >

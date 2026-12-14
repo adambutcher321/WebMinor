@@ -1,4 +1,5 @@
 import { ArrowRight, Star } from "lucide-react";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import HeroLetterFall from "@/components/sections/HeroLetterFall";
 import ServiceCards from "@/components/sections/ServiceCards";
@@ -76,7 +77,7 @@ export default function HomePage() {
 
       {/* SEO: Organization + Speakable schema */}
       <OrganizationSchema />
-      <SpeakableSchema url="https://webminor.com" cssSelectors={['h1', '.hero-sub']} />
+      <SpeakableSchema url={SITE_URL} cssSelectors={['h1', '.hero-sub']} />
 
       {/* Tech Logo Ticker */}
       <LogoTicker />

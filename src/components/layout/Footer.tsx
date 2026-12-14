@@ -3,19 +3,21 @@
 import { usePathname } from 'next/navigation';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const SERVICES_LINKS = [
-  { label: 'Web Design', href: '#services' },
-  { label: 'Development', href: '#services' },
-  { label: 'SEO', href: '#services' },
-  { label: 'Hosting', href: '#services' },
+  { label: 'Web Design', href: '/services/web-design' },
+  { label: 'Local SEO', href: '/services/local-seo' },
+  { label: 'Google Business Profile', href: '/services/google-business-profile' },
+  { label: 'Lead Generation', href: '/services/lead-generation' },
 ];
 
 const COMPANY_LINKS = [
-  { label: 'About', href: '#about' },
+  { label: 'About', href: '/about' },
   { label: 'Work', href: '/work' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Case Studies', href: '/case-studies' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 const LEGAL_LINKS = [
@@ -38,7 +40,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand column */}
           <div className="lg:col-span-2">
-            <a href="/" className="inline-flex items-center gap-2.5">
+            <Link href="/" className="inline-flex items-center gap-2.5">
               <Image
                 src="/images/w-icon.png"
                 alt="WebMinor logo"
@@ -52,7 +54,7 @@ export default function Footer() {
               >
                 Web<span className="text-[#40E0FF]">Minor</span>
               </span>
-            </a>
+            </Link>
             <p
               className="mt-4 max-w-xs text-sm leading-relaxed text-[#6B7280]"
               style={{ fontFamily: 'Inter, sans-serif' }}

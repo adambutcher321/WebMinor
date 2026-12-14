@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Phone, Mail, MessageCircle, MapPin, Clock } from "lucide-react";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 
@@ -46,7 +47,7 @@ function LocalBusinessJsonLd() {
     name: "WebMinor",
     description:
       "Professional websites and local SEO for tradespeople across the South West.",
-    url: "https://webminor.com",
+    url: SITE_URL,
     telephone: "01752845258",
     email: "hello@webminor.com",
     address: {
