@@ -7,7 +7,7 @@
  * environment with NEXT_PUBLIC_SITE_URL.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://webminor.com"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.webminor.co.uk"
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "WebMinor";
