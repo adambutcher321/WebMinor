@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import { BagProvider } from "./BagProvider";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import BagDrawer from "./BagDrawer";
 import s from "./burger-me.module.css";
 
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["wdth", "opsz"], display: "swap" });
+const bricolage = localFont({
+  variable: "--font-bricolage",
+  src: [
+    { path: "../../../fonts/BricolageGrotesque.woff2", weight: "200 800", style: "normal" },
+  ],
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
 
 export const metadata: Metadata = {
   title: { absolute: "Burger Me — Smash burgers, built in front of you | WebMinor Concept" },

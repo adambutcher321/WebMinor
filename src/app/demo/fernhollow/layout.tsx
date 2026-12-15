@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 
-const fraunces = Fraunces({
+const fraunces = localFont({
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../../../fonts/Fraunces.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/Fraunces.woff2", weight: "500", style: "normal" },
+    { path: "../../../fonts/Fraunces.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/Fraunces-Italic.woff2", weight: "400", style: "italic" },
+    { path: "../../../fonts/Fraunces-Italic.woff2", weight: "500", style: "italic" },
+    { path: "../../../fonts/Fraunces-Italic.woff2", weight: "600", style: "italic" },
+  ],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter-fh",
-  subsets: ["latin"],
+  src: [
+    { path: "../../../fonts/Inter.woff2", weight: "100 900", style: "normal" },
+  ],
   display: "swap",
 });
 

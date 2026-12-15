@@ -3,14 +3,26 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Anton, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import KlikCard, { type CardVariant } from '../sections/KlikCard';
 import { DELIVERY_FAST, colourways, money } from './cards';
 import page from '../klik.module.css';
 import s from './get.module.css';
 
-const display = Anton({ subsets: ['latin'], weight: '400', variable: '--font-klik-display', display: 'swap' });
-const ui = Inter({ subsets: ['latin'], variable: '--font-klik-ui', display: 'swap' });
+const anton = localFont({
+  variable: '--font-klik-display',
+  src: [
+    { path: '../../../../fonts/Anton.woff2', weight: '400', style: 'normal' },
+  ],
+  display: 'swap',
+});
+const inter = localFont({
+  variable: '--font-klik-ui',
+  src: [
+    { path: '../../../../fonts/Inter.woff2', weight: '100 900', style: 'normal' },
+  ],
+  display: 'swap',
+});
 
 /*
   Ordering a card.
@@ -46,7 +58,7 @@ export default function GetKlikPage() {
 
   if (placed) {
     return (
-      <div className={`${page.page} ${s.page} ${display.variable} ${ui.variable}`}>
+      <div className={`${page.page} ${s.page} ${anton.variable} ${inter.variable}`}>
         <div className={s.bar}>
           <Link href="/demo/klik" className={s.mark}>
             KLIK
@@ -89,7 +101,7 @@ export default function GetKlikPage() {
   }
 
   return (
-    <div className={`${page.page} ${s.page} ${display.variable} ${ui.variable}`}>
+    <div className={`${page.page} ${s.page} ${anton.variable} ${inter.variable}`}>
       <div className={s.bar}>
         <Link href="/demo/klik" className={s.back}>
           <span aria-hidden="true">←</span> Back

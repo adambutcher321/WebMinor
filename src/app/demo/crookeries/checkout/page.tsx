@@ -3,13 +3,26 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Figtree, Playfair_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 import { useCart } from '../CartProvider';
 import { deliveryCost, deliveryOptions, money } from '../shop';
 import s from '../sections/cart.module.css';
 
-const body = Figtree({ subsets: ['latin'], display: 'swap', weight: ['400', '500'] });
-const display = Playfair_Display({ subsets: ['latin'], display: 'swap', weight: ['400', '500'] });
+const figtree = localFont({
+  src: [
+    { path: '../../../../fonts/Figtree.woff2', weight: '400', style: 'normal' },
+    { path: '../../../../fonts/Figtree.woff2', weight: '500', style: 'normal' },
+  ],
+  display: 'swap',
+});
+const playfair = localFont({
+  src: [
+    { path: '../../../../fonts/PlayfairDisplay.woff2', weight: '400', style: 'normal' },
+    { path: '../../../../fonts/PlayfairDisplay.woff2', weight: '500', style: 'normal' },
+  ],
+  display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+});
 
 /*
   A real checkout for a concept storefront.
@@ -34,10 +47,10 @@ export default function CheckoutPage() {
 
   if (placed) {
     return (
-      <div className={`${s.root} ${s.checkout} ${body.className}`}>
+      <div className={`${s.root} ${s.checkout} ${figtree.className}`}>
         <div className={s.checkoutWrap}>
           <div className={s.checkoutTop}>
-            <Link href="/demo/crookeries" className={`${s.wordmark} ${display.className}`}>
+            <Link href="/demo/crookeries" className={`${s.wordmark} ${playfair.className}`}>
               Crookeries
             </Link>
           </div>
@@ -48,7 +61,7 @@ export default function CheckoutPage() {
                 <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <h1 className={`${s.doneTitle} ${display.className}`}>Thank you. That&apos;s ordered.</h1>
+            <h1 className={`${s.doneTitle} ${playfair.className}`}>Thank you. That&apos;s ordered.</h1>
             <p className={s.doneBody}>
               You&apos;ll get a confirmation by email, and a note from the workshop when it
               leaves us. Everything ships plastic free in board and paper tape.
@@ -68,10 +81,10 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className={`${s.root} ${s.checkout} ${body.className}`}>
+    <div className={`${s.root} ${s.checkout} ${figtree.className}`}>
       <div className={s.checkoutWrap}>
         <div className={s.checkoutTop}>
-          <Link href="/demo/crookeries" className={`${s.wordmark} ${display.className}`}>
+          <Link href="/demo/crookeries" className={`${s.wordmark} ${playfair.className}`}>
             Crookeries
           </Link>
           <span className={s.secure}>
@@ -84,7 +97,7 @@ export default function CheckoutPage() {
 
         {empty ? (
           <div className={s.done}>
-            <h1 className={`${s.doneTitle} ${display.className}`}>Your basket is empty.</h1>
+            <h1 className={`${s.doneTitle} ${playfair.className}`}>Your basket is empty.</h1>
             <p className={s.doneBody}>
               Nothing to check out yet. Have a look at the bestsellers and add something.
             </p>
@@ -98,7 +111,7 @@ export default function CheckoutPage() {
               <section className={s.panel}>
                 <div className={s.panelHead}>
                   <span className={s.panelStep}>01</span>
-                  <h2 className={`${s.panelTitle} ${display.className}`}>Where it&apos;s going</h2>
+                  <h2 className={`${s.panelTitle} ${playfair.className}`}>Where it&apos;s going</h2>
                 </div>
 
                 <div className={s.fieldGrid}>
@@ -132,7 +145,7 @@ export default function CheckoutPage() {
               <section className={s.panel}>
                 <div className={s.panelHead}>
                   <span className={s.panelStep}>02</span>
-                  <h2 className={`${s.panelTitle} ${display.className}`}>How it gets there</h2>
+                  <h2 className={`${s.panelTitle} ${playfair.className}`}>How it gets there</h2>
                 </div>
 
                 <div className={s.choices}>
@@ -163,7 +176,7 @@ export default function CheckoutPage() {
               <section className={s.panel}>
                 <div className={s.panelHead}>
                   <span className={s.panelStep}>03</span>
-                  <h2 className={`${s.panelTitle} ${display.className}`}>Payment</h2>
+                  <h2 className={`${s.panelTitle} ${playfair.className}`}>Payment</h2>
                 </div>
                 <p className={s.choiceNote} style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>
                   This is a concept store, so there is no card step and nothing is
@@ -174,7 +187,7 @@ export default function CheckoutPage() {
             </div>
 
             <aside className={s.summary}>
-              <h2 className={`${s.summaryTitle} ${display.className}`}>Your order</h2>
+              <h2 className={`${s.summaryTitle} ${playfair.className}`}>Your order</h2>
 
               {detailed.map(({ product, qty, line }) => (
                 <div key={product.slug} className={s.line}>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { BookingProvider } from "./BookingProvider";
 import Rail from "./Rail";
 import Nav from "./Nav";
@@ -8,16 +8,20 @@ import BookDrawer from "./BookDrawer";
 import JoinFlow from "./JoinFlow";
 import s from "./threshold.module.css";
 
-const archivo = Archivo({
+const archivoWide = localFont({
   variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
+  src: [
+    { path: "../../../fonts/Archivo-wdth.woff2", weight: "100 900", style: "normal" },
+  ],
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const instrument = Instrument_Sans({
+const instrument = localFont({
   variable: "--font-instrument",
-  subsets: ["latin"],
+  src: [
+    { path: "../../../fonts/InstrumentSans.woff2", weight: "400 700", style: "normal" },
+  ],
   display: "swap",
 });
 
@@ -32,7 +36,7 @@ export const metadata: Metadata = {
    Rail, Nav and Footer wrap every page. */
 export default function ThresholdLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${archivo.variable} ${instrument.variable} ${s.site}`}>
+    <div className={`${archivoWide.variable} ${instrument.variable} ${s.site}`}>
       <BookingProvider>
         <Rail />
         <Nav />

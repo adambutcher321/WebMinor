@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Figtree, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import styles from "./crookeries.module.css";
 import BestSelling from "./sections/BestSelling";
 import Categories from "./sections/Categories";
@@ -16,19 +16,23 @@ import IntroReveal from "./motion/IntroReveal";
 import CountUp from "./motion/CountUp";
 import Reveal from "./motion/Reveal";
 
-const figtree = Figtree({
+const figtree = localFont({
   variable: "--font-figtree",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  src: [
+    { path: "../../../fonts/Figtree.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/Figtree.woff2", weight: "500", style: "normal" },
+  ],
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const playfair = localFont({
   variable: "--font-playfair",
-  subsets: ["latin"],
-  style: ["italic"],
-  weight: ["400", "500"],
+  src: [
+    { path: "../../../fonts/PlayfairDisplay-Italic.woff2", weight: "400", style: "italic" },
+    { path: "../../../fonts/PlayfairDisplay-Italic.woff2", weight: "500", style: "italic" },
+  ],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import VideoBackground from "@/components/sections/VideoBackground";
 import Header from "@/components/layout/Header";
@@ -25,11 +25,15 @@ import { Analytics } from "@vercel/analytics/next";
   usages across 13 routes keep resolving. They all point at the one font now — a
   font-family census reads a single family, which is what the mechanism checks.
 */
-const display = Space_Grotesk({
+const spaceGrotesk = localFont({
   variable: "--font-display",
-  subsets: ["latin"],
+  src: [
+    { path: "../fonts/SpaceGrotesk.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/SpaceGrotesk.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/SpaceGrotesk.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/SpaceGrotesk.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -85,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} dark h-full antialiased bg-[#0B0D10]`}
+      className={`${spaceGrotesk.variable} dark h-full antialiased bg-[#0B0D10]`}
     >
       <body className="min-h-full flex flex-col bg-[#0B0D10] text-[#F5F7FA] font-[family-name:var(--font-display)] overflow-x-hidden">
         <OrganizationSchema />

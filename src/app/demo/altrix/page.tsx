@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Archivo, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import styles from './altrix.module.css';
 import ProductTheatre from './sections/ProductTheatre';
 import AltitudeBand from './sections/AltitudeBand';
@@ -7,15 +7,19 @@ import SpecTail from './sections/SpecTail';
 import HeroWatch from './HeroWatch';
 import { NavAltitude } from './motion';
 
-const archivo = Archivo({
+const archivo = localFont({
   variable: '--font-archivo',
-  subsets: ['latin'],
+  src: [
+    { path: '../../../fonts/Archivo.woff2', weight: '100 900', style: 'normal' },
+  ],
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
   variable: '--font-mono-altrix',
-  subsets: ['latin'],
+  src: [
+    { path: '../../../fonts/JetBrainsMono.woff2', weight: '100 800', style: 'normal' },
+  ],
   display: 'swap',
 });
 

@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
-import { Montserrat, Inter } from "next/font/google";
+import localFont from "next/font/local";
 
 /*
   Two families, exactly as the Voltiva brand sheet specifies: Montserrat Bold for
   headings, Inter Regular for body (voltiva-design-system.md §2).
 */
-const montserrat = Montserrat({
+const montserrat = localFont({
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  src: [
+    { path: "../../../fonts/Montserrat.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/Montserrat.woff2", weight: "700", style: "normal" },
+    { path: "../../../fonts/Montserrat.woff2", weight: "800", style: "normal" },
+  ],
   display: "swap",
 });
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter-vt",
-  subsets: ["latin"],
+  src: [
+    { path: "../../../fonts/Inter.woff2", weight: "100 900", style: "normal" },
+  ],
   display: "swap",
 });
 

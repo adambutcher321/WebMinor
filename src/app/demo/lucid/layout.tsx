@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Manrope, IBM_Plex_Mono } from 'next/font/google';
 import localFont from 'next/font/local';
 
 /*
@@ -20,17 +19,24 @@ const wordmark = localFont({
   preload: true,
 });
 
-const ui = Manrope({
+const manrope = localFont({
   variable: '--font-lucid-ui',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '800'],
+  src: [
+    { path: '../../../fonts/Manrope.woff2', weight: '400', style: 'normal' },
+    { path: '../../../fonts/Manrope.woff2', weight: '500', style: 'normal' },
+    { path: '../../../fonts/Manrope.woff2', weight: '600', style: 'normal' },
+    { path: '../../../fonts/Manrope.woff2', weight: '800', style: 'normal' },
+  ],
   display: 'swap',
 });
 
-const mono = IBM_Plex_Mono({
+const plexMono = localFont({
   variable: '--font-lucid-mono',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  src: [
+    { path: '../../../fonts/IBMPlexMono-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../../fonts/IBMPlexMono-500.woff2', weight: '500', style: 'normal' },
+    { path: '../../../fonts/IBMPlexMono-600.woff2', weight: '600', style: 'normal' },
+  ],
   display: 'swap',
 });
 
@@ -42,5 +48,5 @@ export const metadata: Metadata = {
 };
 
 export default function LucidLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${ui.variable} ${mono.variable} ${wordmark.variable}`}>{children}</div>;
+  return <div className={`${manrope.variable} ${plexMono.variable} ${wordmark.variable}`}>{children}</div>;
 }

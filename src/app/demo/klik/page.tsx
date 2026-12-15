@@ -1,6 +1,6 @@
 'use client';
 
-import { Anton, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import { useLenisScrollTrigger } from '@/hooks/useLenisScrollTrigger';
 import { useEffect, useState } from 'react';
 import styles from './klik.module.css';
@@ -19,17 +19,21 @@ import { HowItWorks, Fees } from './sections/Paper';
  * Display is Anton — a heavy condensed grotesk that holds at the sizes the bar demands
  * (M2: headlines at 60%+ of viewport width, leading <= 0.92). UI is Inter.
  */
-const display = Anton({
+const anton = localFont({
   variable: '--font-klik-display',
-  subsets: ['latin'],
-  weight: '400',
+  src: [
+    { path: '../../../fonts/Anton.woff2', weight: '400', style: 'normal' },
+  ],
   display: 'swap',
 });
 
-const ui = Inter({
+const inter = localFont({
   variable: '--font-klik-ui',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  src: [
+    { path: '../../../fonts/Inter.woff2', weight: '400', style: 'normal' },
+    { path: '../../../fonts/Inter.woff2', weight: '500', style: 'normal' },
+    { path: '../../../fonts/Inter.woff2', weight: '600', style: 'normal' },
+  ],
   display: 'swap',
 });
 
@@ -44,7 +48,7 @@ export default function Klik() {
 
   return (
     <div
-      className={`${styles.page} ${display.variable} ${ui.variable}`}
+      className={`${styles.page} ${anton.variable} ${inter.variable}`}
       style={
         {
           '--tag-url': "url('/demo/klik/tag.svg')",

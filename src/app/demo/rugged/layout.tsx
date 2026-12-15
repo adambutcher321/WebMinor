@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter-rugged",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  src: [
+    { path: "../../../fonts/Inter.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/Inter.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/Inter.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
 });
 

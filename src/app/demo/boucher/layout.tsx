@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import { Montserrat, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { CartProvider } from "./CartProvider";
 
-const montserrat = Montserrat({
+const montserrat = localFont({
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  src: [
+    { path: "../../../fonts/Montserrat.woff2", weight: "500", style: "normal" },
+    { path: "../../../fonts/Montserrat.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/Montserrat.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
 });
 
-const manrope = Manrope({
+const manrope = localFont({
   variable: "--font-manrope",
-  subsets: ["latin"],
+  src: [
+    { path: "../../../fonts/Manrope.woff2", weight: "200 800", style: "normal" },
+  ],
   display: "swap",
 });
 
