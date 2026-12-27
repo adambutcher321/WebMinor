@@ -44,7 +44,8 @@ export default function HeroFilm() {
     if (!el || !cv || still) return;
 
     const frames = tall ? 110 : 132;
-    const pack = openFramePack(`/demo/kerrow/film-${tall ? 'tall' : 'wide'}.bin`, cv, () => { el.dataset.film = 'ready'; });
+    const file = tall ? 'film-tall' : 'film-wide';
+    const pack = openFramePack(`/demo/kerrow/${file}.bin`, cv, () => { el.dataset.film = 'ready'; });
     let goal = 0;
     let at = -1;
     let last = 0;
@@ -117,7 +118,7 @@ export default function HeroFilm() {
             <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/smoke-tall.webp" />
             <img className={s.layer} src="/demo/kerrow/smoke-wide.webp" alt="" />
           </picture>
-          {/* In two halves, so the strap runs between the Rs instead of over one. */}
+          {/* In two halves, either side of the watch, so no letter is ever behind it. */}
           <h1 className={s.name} aria-label="Kerrow"><span aria-hidden="true">Ker</span><span aria-hidden="true">row</span></h1>
           <div className={s.watch}>
             <canvas ref={canvas} className={s.layer} aria-hidden="true" />

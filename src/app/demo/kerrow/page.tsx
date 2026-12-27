@@ -3,6 +3,7 @@ import HeroFilm from './HeroFilm';
 import Turntable from './Turntable';
 import { Letters, ViewingForm } from './Contact';
 import { TAMAR_BOX, TAMAR_PATH } from './tamar-outline';
+import { Mark } from './Mark';
 import s from './kerrow.module.css';
 
 const WATCHES = [
@@ -64,7 +65,7 @@ export default function KerrowPage() {
         </section>
       </main>
       <footer className={s.footer}>
-        <p className={s.logo}>Kerrow</p>
+        <p className={s.logo}><Mark />Kerrow</p>
         <p className={s.note}>Kerrow is an invented brand. This is a concept site, designed and built by WebMinor, and the watch was modelled and filmed entirely on a computer.</p>
         <Letters />
       </footer>

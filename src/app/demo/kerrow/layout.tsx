@@ -9,6 +9,7 @@ const jost = localFont({
     { path: '../../../fonts/Jost-300.woff2', weight: '300', style: 'normal' },
     { path: '../../../fonts/Jost-400.woff2', weight: '400', style: 'normal' },
     { path: '../../../fonts/Jost-500.woff2', weight: '500', style: 'normal' },
+    { path: '../../../fonts/Jost-600.woff2', weight: '600', style: 'normal' },
   ],
   display: 'swap',
 });

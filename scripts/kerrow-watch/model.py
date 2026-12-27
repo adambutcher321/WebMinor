@@ -3,6 +3,7 @@ import bpy, math, random
 from math import pi, sin, cos, radians
 from mathutils import Vector, Euler
 
+SMOKED_BACK=False
 random.seed(7)
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -61,6 +62,8 @@ def materials(p):
     o=t.nodes.new('ShaderNodeOutputMaterial'); mx=t.nodes.new('ShaderNodeMixShader'); tr=t.nodes.new('ShaderNodeBsdfTransparent'); g=t.nodes.new('ShaderNodeBsdfGlossy'); f=t.nodes.new('ShaderNodeFresnel')
     f.inputs['IOR'].default_value=1.25; g.inputs['Roughness'].default_value=.02; tr.inputs[0].default_value=(.985,.98,.975,1)
     mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.30; t.links.new(f.outputs[0],mu.inputs[0]); t.links.new(mu.outputs[0],mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(g.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],o.inputs[0]); M['crystal']=m
+    # the same crystal, smoked: the case back, so the gaps in the movement read dark instead of showing the page through them
+    m=m.copy(); m.name='smoked'; next(n for n in m.node_tree.nodes if n.type=='BSDF_TRANSPARENT').inputs[0].default_value=(.10,.085,.075,1); M['smoked']=m
     # alligator leather, uses the strap's own UVs (u across, v along)
     m,t,b=mat('leather'); b.inputs['Roughness'].default_value=.36; b.inputs['Coat Weight'].default_value=.35; b.inputs['Coat Roughness'].default_value=.25
     uv=t.nodes.new('ShaderNodeUVMap'); mp=t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(4.6,3.3,1)
@@ -150,7 +153,7 @@ def build(pal='rose'):
     K.part('back',(0,0,-3.7),(.05,.75))
     K.lathe([(1.42,-.50),(1.78,-.50),(1.90,-.44),(1.92,-.36),(1.42,-.36)],'case')
     for i in range(6): a=2*pi*i/6+.3; screw(1.66*cos(a),1.66*sin(a),-.51)
-    K.disc(1.44,-.47,-.44,'crystal',ch=.01)
+    K.disc(1.44,-.47,-.44,'smoked' if SMOKED_BACK else 'crystal',ch=.01)
     K.ring(1.36,1.44,-.485,-.40,'brush')
     # ---- case middle with lugs
     K.part('case',(0,0,-2.35),(.08,.78))

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Mark } from './Mark';
 import s from './kerrow.module.css';
 
 const TABS = [
@@ -41,7 +42,7 @@ export default function Nav() {
 
   return (
     <header className={s.nav} data-open={open} data-past={past}>
-      <a className={s.logo} href="#calibre" onClick={() => setOpen(false)}>Kerrow</a>
+      <a className={s.logo} href="#calibre" onClick={() => setOpen(false)}><Mark />Kerrow</a>
       <button type="button" className={s.menu} aria-expanded={open} aria-controls="kerrow-tabs" onClick={() => setOpen(!open)}>
         {open ? 'Close' : 'Menu'}
       </button>

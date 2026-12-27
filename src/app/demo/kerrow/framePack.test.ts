@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { nearest, readFrames } from './framePack';
+import { FILE_HEAD, nearest, readFrames } from './framePack';
 
 function packed(frames: [number, number[]][]) {
-  const size = frames.reduce((n, [, d]) => n + 8 + d.length, 0);
+  const size = frames.reduce((n, [, d]) => n + 16 + d.length, 0);
   const out = new Uint8Array(size);
   const view = new DataView(out.buffer);
   let at = 0;
   for (const [i, d] of frames) {
     view.setUint32(at, i, true);
     view.setUint32(at + 4, d.length, true);
-    out.set(d, at + 8);
-    at += 8 + d.length;
+    view.setUint32(at + 8, 30 + i, true);
+    view.setUint32(at + 12, 40 + i, true);
+    out.set(d, at + 16);
+    at += 16 + d.length;
   }
   return out;
 }
@@ -26,11 +28,17 @@ describe('readFrames', () => {
     expect(seen).toEqual([[0, [1, 2, 3]], [16, [4, 5]]]);
   });
 
+  it('says where each trimmed frame belongs in the picture', () => {
+    const seen: [number, number][] = [];
+    readFrames(bytes, 0, (_, __, spot) => seen.push([spot.left, spot.top]));
+    expect(seen).toEqual([[30, 40], [46, 56]]);
+  });
+
   it('leaves a frame that has only partly arrived for next time', () => {
     const seen: number[] = [];
     const at = readFrames(bytes.slice(0, bytes.length - 1), 0, (i) => seen.push(i));
     expect(seen).toEqual([0]);
-    expect(at).toBe(11);
+    expect(at).toBe(19);
   });
 });
 
@@ -54,7 +62,7 @@ describe('the frame files', () => {
       const bytes = new Uint8Array(readFileSync(file));
       expect(new DataView(bytes.buffer).getUint32(0, true)).toBe(count);
       const seen = new Set<number>();
-      expect(readFrames(bytes, 4, (i) => seen.add(i))).toBe(bytes.length);
+      expect(readFrames(bytes, FILE_HEAD, (i) => seen.add(i))).toBe(bytes.length);
       expect(seen.size).toBe(count);
     },
   );

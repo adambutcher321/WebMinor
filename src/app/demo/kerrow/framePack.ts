@@ -7,7 +7,10 @@
   transparency, which is what lets the brand name sit behind the watch.
 
   File layout (scripts/kerrow-watch/pack.py writes it):
-    u32 frame count, then for each frame: u32 frame number, u32 length, bytes.
+    u32 frame count, u32 width, u32 height, then for each frame:
+    u32 frame number, u32 length, u32 left, u32 top, bytes.
+  Each frame is trimmed to the watch, and left/top say where it goes back. Most
+  of the picture is empty, so this is a good deal less to unpack.
   Frames are stored coarse to fine (every 16th, then every 8th…), so a visitor
   who scrolls before it has all arrived still sees the whole movement.
 */
@@ -18,18 +21,28 @@ type Picture = ImageBitmap | HTMLImageElement;
 const KEEP = 18;
 const AT_ONCE = 3;
 
+/** Bytes before the first frame, and before each frame's picture. */
+export const FILE_HEAD = 12;
+const FRAME_HEAD = 16;
+
+export interface Spot { left: number; top: number }
+
 export function readFrames(
   bytes: Uint8Array,
   from: number,
-  onFrame: (index: number, data: Uint8Array) => void,
+  onFrame: (index: number, data: Uint8Array, spot: Spot) => void,
 ): number {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = from;
-  while (at + 8 <= bytes.byteLength) {
+  while (at + FRAME_HEAD <= bytes.byteLength) {
     const size = view.getUint32(at + 4, true);
-    if (at + 8 + size > bytes.byteLength) break;
-    onFrame(view.getUint32(at, true), bytes.slice(at + 8, at + 8 + size));
-    at += 8 + size;
+    if (at + FRAME_HEAD + size > bytes.byteLength) break;
+    onFrame(
+      view.getUint32(at, true),
+      bytes.slice(at + FRAME_HEAD, at + FRAME_HEAD + size),
+      { left: view.getUint32(at + 8, true), top: view.getUint32(at + 12, true) },
+    );
+    at += FRAME_HEAD + size;
   }
   return at;
 }
@@ -70,6 +83,7 @@ export function openFramePack(
   const ctx = canvas.getContext('2d');
   const stop = new AbortController();
   const blobs = new Map<number, Blob>();
+  const spots = new Map<number, Spot>();
   const ready = new Map<number, Picture>();
   const busy = new Set<number>();
   let count = 0;
@@ -85,12 +99,9 @@ export function openFramePack(
     const best = nearest(target, count, (i) => ready.has(i));
     if (best < 0 || best === drawn) return;
     const pic = ready.get(best)!;
-    if (canvas.width !== pic.width || canvas.height !== pic.height) {
-      canvas.width = pic.width;
-      canvas.height = pic.height;
-    }
+    const spot = spots.get(best) ?? { left: 0, top: 0 };
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(pic, 0, 0);
+    ctx.drawImage(pic, spot.left, spot.top);
     if (drawn < 0) onFirstDraw?.();
     drawn = best;
   };
@@ -138,11 +149,17 @@ export function openFramePack(
       next.set(value, held.byteLength);
       let at = 0;
       if (!count) {
-        if (next.byteLength < 4) { held = next; continue; }
-        count = new DataView(next.buffer).getUint32(0, true);
-        at = 4;
+        if (next.byteLength < FILE_HEAD) { held = next; continue; }
+        const head = new DataView(next.buffer);
+        count = head.getUint32(0, true);
+        canvas.width = head.getUint32(4, true);
+        canvas.height = head.getUint32(8, true);
+        at = FILE_HEAD;
       }
-      at = readFrames(next, at, (i, data) => blobs.set(i, new Blob([data as BlobPart], { type: 'image/webp' })));
+      at = readFrames(next, at, (i, data, spot) => {
+        spots.set(i, spot);
+        blobs.set(i, new Blob([data as BlobPart], { type: 'image/webp' }));
+      });
       held = next.slice(at);
       fill();
     }

@@ -1,11 +1,13 @@
 """film.py <set> <outdir> <first> <last> <step> [scale] [spp]   Skips frames that already exist, so it can be stopped and resumed."""
 import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from model import *
+from bpy_extras.object_utils import world_to_camera_view
 kind,out,f0,f1,step=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:6]); scale=float(sys.argv[6]) if len(sys.argv)>6 else 1; spp=int(sys.argv[7]) if len(sys.argv)>7 else 24
 SETS={'hero-wide':(132,(2560,1440),'rose'),'hero-tall':(110,(1080,1920),'rose'), # frames, resolution, palette
- 'wide':(132,(1600,900),'rose'),'tall':(110,(720,1280),'rose'),
+ 'wide':(132,(2560,1440),'rose'),'tall':(110,(1080,1920),'rose'),
  'turn-rose':(60,(640,818),'rose'),'turn-steel':(60,(640,818),'steel'),'turn-noir':(60,(640,818),'noir')}
 N,res,pal=SETS[kind]; os.makedirs(out,exist_ok=True)
+import model; model.SMOKED_BACK=not kind.startswith('turn') # the turning watches are seen from behind too
 reset(); root,rig,K=build(pal); cam=stage(tuple(int(r*scale) for r in res),spp); s=bpy.context.scene; s.cycles.seed=3
 def mix(a,b,k): return a+(b-a)*k
 def ease(t,a,b): return smooth((t-a)/(b-a))
@@ -23,4 +25,11 @@ for f in range(f0,min(f1,N-1)+1,step):
         cam.location=(0,-dist,0)
     else:
         orient(-4,360*f/N,0,(0,0,.18)); cam.location=(0,-34,0); cam.data.lens=118
+    # only the part of the picture the watch is in needs tracing: project its corners and add a margin
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); P=[]
+    for i in dg.object_instances:
+        if i.object.type=='MESH': P+=[world_to_camera_view(s,cam,i.matrix_world@Vector(c)) for c in i.object.bound_box]
+    if P:
+        r=s.render; r.use_border=True; r.use_crop_to_border=False
+        r.border_min_x=max(0,min(v.x for v in P)-.02); r.border_max_x=min(1,max(v.x for v in P)+.02); r.border_min_y=max(0,min(v.y for v in P)-.02); r.border_max_y=min(1,max(v.y for v in P)+.02)
     s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.rename(p+'.tmp.png',p); print('frame',f,round(time.time()-a,1),flush=True)
