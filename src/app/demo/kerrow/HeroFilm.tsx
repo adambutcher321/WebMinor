@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../useClientEnv';
+import Dust from './Dust';
 import { openFramePack } from './framePack';
 import PLACES from './parts.json';
 import s from './kerrow.module.css';
@@ -141,19 +142,27 @@ export default function HeroFilm() {
   return (
     <>
       <section className={s.film} ref={section} id="calibre" data-section>
-        <div className={s.stage}>
-          <picture>
+        <div className={s.stage} data-lamp>
+          <picture className={s.smoke}>
             <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/smoke-tall.webp" />
             <img className={s.layer} src="/demo/kerrow/smoke-wide.webp" alt="" />
           </picture>
           {/* Two halves on wide screens, either side of the watch, so no letter is ever behind it. */}
           <h1 className={s.name} aria-label="Kerrow">
-            <picture>
-              <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/name.webp" />
-              <img src="/demo/kerrow/name-ker.webp" alt="" />
-            </picture>
-            <img src="/demo/kerrow/name-row.webp" alt="" loading="lazy" />
+            <span className={s.ker}>
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/name.webp" />
+                <img src="/demo/kerrow/name-ker.webp" alt="" />
+              </picture>
+              <i aria-hidden="true" />
+            </span>
+            <span className={s.row}>
+              <img src="/demo/kerrow/name-row.webp" alt="" />
+              <i aria-hidden="true" />
+            </span>
           </h1>
+          <span className={s.lamp} aria-hidden="true" />
+          <Dust />
           <div className={s.watch}>
             <canvas ref={canvas} className={s.layer} aria-hidden="true" />
             <picture>
@@ -176,7 +185,7 @@ export default function HeroFilm() {
 
           <div className={s.intro}>
             <p className={s.say}>A chronograph with nothing left to hide.</p>
-            <button type="button" className={s.enter} onClick={play}>Watch it come apart</button>
+            <button type="button" className={`${s.ghost} ${s.enter}`} data-press onClick={play}><span>Watch it come apart</span></button>
           </div>
 
           {CHAPTERS.map((c, i) => (

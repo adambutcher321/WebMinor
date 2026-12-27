@@ -1,0 +1,30 @@
+{
+ "width": 1049,
+ "height": 1824,
+ "hands": {
+  "hour": {
+   "left": 42.326,
+   "top": 37.993,
+   "width": 5.338,
+   "height": 15.296,
+   "pinX": 50.0,
+   "pinY": 80.5
+  },
+  "minute": {
+   "left": 42.326,
+   "top": 32.072,
+   "width": 5.338,
+   "height": 21.711,
+   "pinX": 50.0,
+   "pinY": 83.99
+  },
+  "second": {
+   "left": 42.421,
+   "top": 30.592,
+   "width": 5.148,
+   "height": 26.371,
+   "pinX": 50.0,
+   "pinY": 74.76
+  }
+ }
+}

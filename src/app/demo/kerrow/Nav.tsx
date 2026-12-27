@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mark } from './Mark';
 import s from './kerrow.module.css';
 
@@ -15,6 +15,23 @@ export default function Nav() {
   const [here, setHere] = useState('calibre');
   const [past, setPast] = useState(false);
   const [open, setOpen] = useState(false);
+  const tabs = useRef<HTMLElement>(null);
+
+  // One line under the menu that slides from tab to tab.
+  useEffect(() => {
+    const el = tabs.current;
+    if (!el) return;
+    const place = () => {
+      const tab = el.querySelector<HTMLElement>('[aria-current]');
+      if (!tab?.offsetWidth) return;
+      el.style.setProperty('--from', `${tab.offsetLeft}px`);
+      el.style.setProperty('--wide', String(tab.offsetWidth));
+    };
+    const size = new ResizeObserver(place);
+    size.observe(el);
+    place();
+    return () => size.disconnect();
+  }, [here]);
 
   useEffect(() => {
     const read = () => {
@@ -46,14 +63,14 @@ export default function Nav() {
       <button type="button" className={s.menu} aria-expanded={open} aria-controls="kerrow-tabs" onClick={() => setOpen(!open)}>
         {open ? 'Close' : 'Menu'}
       </button>
-      <nav id="kerrow-tabs" className={s.tabs} aria-label="Main">
+      <nav ref={tabs} id="kerrow-tabs" className={s.tabs} aria-label="Main">
         {TABS.map((t) => (
           <a key={t.id} href={`#${t.id}`} aria-current={here === t.id ? 'true' : undefined} onClick={() => setOpen(false)}>
             {t.label}
           </a>
         ))}
       </nav>
-      <a className={s.navCta} href="#contact">Book a viewing</a>
+      <a className={`${s.ghost} ${s.navCta}`} href="#contact" data-press><span>Book a viewing</span></a>
     </header>
   );
 }

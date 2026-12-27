@@ -15,6 +15,7 @@ python3 -m venv v && ./v/bin/pip install bpy numpy pillow shapely scipy
 - `still.py`: one picture from any angle.
 - `bg.py`: the smoke behind the watch.
 - `anchors.py`: works out where each named part is in every frame and writes `parts.json`, which places the labels beside the parts. Run it again after any change to the camera or the model.
+- `hands.py` then `handcut.py`: the watch from the front with its hands taken off, and each hand on its own, in all three metals. `LiveWatch.tsx` turns the hands, using the positions in `hands.json`.
 - `cutname.py`: the name on the opening screen as cut metal.
 - `pack.py`: puts the frames into the single file the page plays (format in `src/app/demo/kerrow/framePack.ts`).
 

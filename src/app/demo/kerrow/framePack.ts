@@ -74,6 +74,8 @@ async function decode(blob: Blob): Promise<Picture> {
 export interface FramePack {
   /** Ask for a frame. The closest one ready is drawn now, the exact one when it lands. */
   show(frame: number): void;
+  /** Whether a frame has arrived yet. */
+  has(frame: number): boolean;
   destroy(): void;
 }
 
@@ -173,6 +175,7 @@ export function openFramePack(
   })().catch(() => { /* left the page, or offline: the still picture stays up */ });
 
   return {
+    has: (frame) => blobs.has(frame),
     show(frame) {
       const f = Math.max(0, Math.round(count ? Math.min(frame, count - 1) : frame));
       if (f !== target) { previous = target; target = f; }
