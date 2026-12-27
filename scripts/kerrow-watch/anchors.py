@@ -4,7 +4,7 @@ src=open(here+'/film.py').read().split('for f in range(f0')[0]
 import bpy; from mathutils import Vector; from bpy_extras.object_utils import world_to_camera_view as W
 out={}
 for kind in('wide','tall'):
-    sys.argv=['film.py',kind,'/tmp/claude-0/s/543564769353/scratchpad/watch/anch','0','0','1']; g={'__file__':here+'/film.py'}; exec(src,g)
+    sys.argv=['film.py',kind,'/tmp/anchors','0','0','1']; g={'__file__':here+'/film.py'}; exec(src,g)
     body=open(here+'/film.py').read().split("t=f/(N-1); a=time.time()\n")[1].split('    # only the part')[0]
     N=g['N']; K=g['K']; print(kind,sorted(K.parts))
     PICK={'crystal':['crystal'],'bezel':['bezel'],'dial':['dial'],'hands':['second'],'bridges':['br_chrono' if kind=='wide' else 'br_barrel'],'wheels':['w_min' if kind=='wide' else 'w_a'],'plate':['plate']}
@@ -27,6 +27,6 @@ for kind in('wide','tall'):
     for f in range(N):
         go(f)
         for n,(o,co) in spot.items(): x,y=scr(o,co); out[kind][n]+=[round(x*1000),round(y*1000)]
-json.dump(out,open(here+'/parts.json','w'))
+json.dump(out,open(here+'/../../src/app/demo/kerrow/parts.json','w'))
 for k in out:
     for n in out[k]: print(k,n,out[k][n][-2:])
