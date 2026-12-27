@@ -47,11 +47,13 @@ export function readFrames(
   return at;
 }
 
-/** The nearest number to `target` that `has` accepts, or -1. */
-export function nearest(target: number, count: number, has: (i: number) => boolean): number {
+/** The nearest number to `target` that `has` accepts, or -1. With `loop`, the last is next to the first. */
+export function nearest(target: number, count: number, has: (i: number) => boolean, loop = false): number {
   for (let d = 0; d < count; d++) {
-    if (target - d >= 0 && has(target - d)) return target - d;
-    if (target + d < count && has(target + d)) return target + d;
+    for (const i of [target - d, target + d]) {
+      const at = loop ? (i + count) % count : i;
+      if (at >= 0 && at < count && has(at)) return at;
+    }
   }
   return -1;
 }
@@ -79,6 +81,8 @@ export function openFramePack(
   url: string,
   canvas: HTMLCanvasElement,
   onFirstDraw?: () => void,
+  /** The film goes all the way round, so the last frame leads back to the first. */
+  loop = false,
 ): FramePack {
   const ctx = canvas.getContext('2d');
   const stop = new AbortController();
@@ -96,7 +100,7 @@ export function openFramePack(
 
   const draw = () => {
     if (gone || !ctx || !count) return;
-    const best = nearest(target, count, (i) => ready.has(i));
+    const best = nearest(target, count, (i) => ready.has(i), loop);
     if (best < 0 || best === drawn) return;
     const pic = ready.get(best)!;
     const spot = spots.get(best) ?? { left: 0, top: 0 };
@@ -110,11 +114,14 @@ export function openFramePack(
     if (gone || !count) return;
     // The frame wanted, then the ones the visitor is heading towards, then one or
     // two behind in case they turn back.
-    const step = target >= previous ? 1 : -1;
-    const want = [nearest(target, count, (i) => blobs.has(i))];
+    let step = target >= previous ? 1 : -1;
+    if (loop && Math.abs(target - previous) > count / 2) step = -step;
+    const apart = (i: number) => { const d = Math.abs(i - target); return loop ? Math.min(d, count - d) : d; };
+    const want = [nearest(target, count, (i) => blobs.has(i), loop)];
     for (let d = 1; d <= 8; d++) want.push(target + d * step);
     want.push(target - step, target - 2 * step);
-    for (const i of want) {
+    for (const wanted of want) {
+      const i = loop ? (wanted + count) % count : wanted;
       if (busy.size >= AT_ONCE) return;
       const blob = blobs.get(i);
       if (!blob || ready.has(i) || busy.has(i)) continue;
@@ -125,7 +132,7 @@ export function openFramePack(
         ready.set(i, pic);
         while (ready.size > KEEP) {
           let far = i;
-          for (const k of ready.keys()) if (Math.abs(k - target) > Math.abs(far - target)) far = k;
+          for (const k of ready.keys()) if (apart(k) > apart(far)) far = k;
           free(ready.get(far)!);
           ready.delete(far);
           if (far === i) break;

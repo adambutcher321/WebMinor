@@ -7,7 +7,7 @@ SETS={'hero-wide':(132,(2560,1440),'rose'),'hero-tall':(110,(1080,1920),'rose'),
  'wide':(132,(2560,1440),'rose'),'tall':(110,(1080,1920),'rose'),
  'turn-rose':(113,(1000,1278),'rose'),'turn-steel':(113,(1000,1278),'steel'),'turn-noir':(113,(1000,1278),'noir')}
 # where each turning frame looks from, left to right: every degree across the front, where the watch sways, and every six round the back.
-# Turntable.tsx has the same list.
+# turning.ts has the same list.
 ANGLES=[*range(-178,-37,6),*range(-32,33),*range(38,177,6)]
 N,res,pal=SETS[kind]; os.makedirs(out,exist_ok=True)
 import model; model.SMOKED_BACK=not kind.startswith('turn') # the turning watches are seen from behind too

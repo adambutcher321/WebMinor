@@ -51,6 +51,8 @@ describe('nearest', () => {
     expect(nearest(20, 40, has)).toBe(16);
     expect(nearest(27, 40, has)).toBe(32);
     expect(nearest(5, 40, () => false)).toBe(-1);
+    expect(nearest(39, 40, has)).toBe(32);
+    expect(nearest(39, 40, has, true)).toBe(0);
   });
 });
 

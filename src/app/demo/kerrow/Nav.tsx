@@ -47,9 +47,9 @@ export default function Nav() {
         {open ? 'Close' : 'Menu'}
       </button>
       <nav id="kerrow-tabs" className={s.tabs} aria-label="Main">
-        {TABS.map((t, i) => (
+        {TABS.map((t) => (
           <a key={t.id} href={`#${t.id}`} aria-current={here === t.id ? 'true' : undefined} onClick={() => setOpen(false)}>
-            <span>0{i + 1}</span>{t.label}
+            {t.label}
           </a>
         ))}
       </nav>

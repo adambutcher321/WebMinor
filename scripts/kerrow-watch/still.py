@@ -1,4 +1,4 @@
-import sys,time; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import sys,time; sys.path.insert(0,'/tmp/claude-0/s/543564769353/scratchpad/watch')
 from model import *
 import argparse
 a=argparse.ArgumentParser(); a.add_argument('--p',type=float,default=0); a.add_argument('--rot',default='-14,18,-8'); a.add_argument('--res',default='1280,720'); a.add_argument('--spp',type=int,default=40); a.add_argument('--out'); a.add_argument('--pal',default='rose'); a.add_argument('--dist',type=float,default=23); a.add_argument('--shift',default='0,0,0'); a.add_argument('--lens',type=float,default=85); a.add_argument('--focus',default=''); a.add_argument('--fstop',type=float,default=.12); a.add_argument('--threads',type=int,default=0)

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../useClientEnv';
 import { openFramePack } from './framePack';
+import PLACES from './parts.json';
 import s from './kerrow.module.css';
 
 const CHAPTERS = [
@@ -23,6 +24,22 @@ const CHAPTERS = [
   },
 ];
 
+/*
+  The names that appear beside the parts as they come apart, as on a watchmaker's
+  drawing. `from` is when each has moved clear enough to name. `level` is how far
+  down the picture its name sits on wide screens; upright, names run down the left.
+  parts.json holds where each part is in every frame (scripts/kerrow-watch/anchors.py).
+*/
+const PARTS = [
+  { id: 'crystal', name: 'Sapphire crystal', from: 0.36, level: 0.105 },
+  { id: 'bezel', name: 'Bezel', from: 0.42, level: 0.145 },
+  { id: 'dial', name: 'Dial ring', from: 0.5, level: 0.185 },
+  { id: 'hands', name: 'Hands', from: 0.76, level: 0.77 },
+  { id: 'bridges', name: 'Four bridges', from: 0.66, level: 0.82 },
+  { id: 'wheels', name: 'Eight wheels', from: 0.6, level: 0.87 },
+  { id: 'plate', name: 'Main plate', from: 0.54, level: 0.92 },
+] as const;
+
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };
 /** 1 while t is inside the window, easing in and out over `edge`. */
@@ -35,6 +52,7 @@ const PLAY_SECONDS = 11;
 export default function HeroFilm() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const plan = useRef<HTMLDivElement>(null);
   const tall = useMediaQuery('(max-aspect-ratio: 4/5)');
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -74,6 +92,14 @@ export default function HeroFilm() {
       set('--name', 1 - smooth((at - 0.06) / 0.2));
       set('--aside', smooth(at / 0.6));
       CHAPTERS.forEach((c, i) => set(`--c${i}`, during(at, c.from, c.to)));
+      const places = tall ? PLACES.tall : PLACES.wide;
+      PARTS.forEach((p, i) => {
+        const tag = plan.current?.children[i] as HTMLElement | undefined;
+        if (!tag) return;
+        tag.style.setProperty('--x', String(places[p.id][frame * 2] / 1000));
+        tag.style.setProperty('--y', String(places[p.id][frame * 2 + 1] / 1000));
+        tag.style.setProperty('--on', smooth((at - p.from) / 0.05).toFixed(3));
+      });
       raf = at === goal ? 0 : requestAnimationFrame(tick);
     };
 
@@ -120,8 +146,14 @@ export default function HeroFilm() {
             <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/smoke-tall.webp" />
             <img className={s.layer} src="/demo/kerrow/smoke-wide.webp" alt="" />
           </picture>
-          {/* In two halves, either side of the watch, so no letter is ever behind it. */}
-          <h1 className={s.name} aria-label="Kerrow"><span aria-hidden="true">Ker</span><span aria-hidden="true">row</span></h1>
+          {/* Two halves on wide screens, either side of the watch, so no letter is ever behind it. */}
+          <h1 className={s.name} aria-label="Kerrow">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcSet="/demo/kerrow/name.webp" />
+              <img src="/demo/kerrow/name-ker.webp" alt="" />
+            </picture>
+            <img src="/demo/kerrow/name-row.webp" alt="" loading="lazy" />
+          </h1>
           <div className={s.watch}>
             <canvas ref={canvas} className={s.layer} aria-hidden="true" />
             <picture>
@@ -133,15 +165,17 @@ export default function HeroFilm() {
                 fetchPriority="high"
               />
             </picture>
+            <div className={s.plan} ref={plan} aria-hidden="true">
+              {PARTS.map((p) => (
+                <div key={p.id} className={s.tag} data-below={p.level > 0.5} style={{ '--level': p.level } as React.CSSProperties}>
+                  <span>{p.name}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className={s.intro}>
-            <p className={s.sayLeft}>A chronograph with nothing left to hide.</p>
-            <p className={s.sayRight}>Built by hand, and happy to be taken apart.</p>
-            <ul className={s.specs}>
-              <li><b>8</b><span>wheels in the train</span></li>
-              <li><b>60 h</b><span>power reserve</span></li>
-            </ul>
+            <p className={s.say}>A chronograph with nothing left to hide.</p>
             <button type="button" className={s.enter} onClick={play}>Watch it come apart</button>
           </div>
 
