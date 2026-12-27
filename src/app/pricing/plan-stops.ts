@@ -43,9 +43,9 @@ export const NARROW = 900;
 /** The view that stands a plan's machine in its place, for a window this size. */
 export function viewOf(stop: PlanStop, w: number, h: number): View {
   const narrow = w <= NARROW;
-  const foot = h * (narrow ? 0.43 : 0.67);
+  const foot = h * (narrow ? 0.46 : 0.67);
   const x = w * (narrow ? 0.5 : 0.67);
-  const z = Math.min((stop.tall * (narrow ? 0.72 : 1) * h) / (stop.foot - stop.top), 1.35);
+  const z = Math.min((stop.tall * (narrow ? 0.66 : 1) * h) / (stop.foot - stop.top), 1.35);
   const fs = h * (narrow ? 0.085 : 0.215);
   return {
     z,

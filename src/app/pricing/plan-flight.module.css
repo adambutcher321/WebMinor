@@ -35,7 +35,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(#0b0d10, transparent 15%),
+    linear-gradient(#0b0d10, transparent 11%),
     linear-gradient(90deg, #0b0d10 6%, rgba(11, 13, 16, 0.88) 32%, transparent 52%),
     linear-gradient(transparent 58%, #0b0d10 82%);
 }
@@ -80,7 +80,7 @@
 .all:hover { text-decoration-color: #40e0ff; }
 
 .deck { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 var(--edge) 22px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-.deck button { position: relative; padding: 16px 16px 12px 0; text-align: left; color: #c3ccd6; cursor: pointer; transition: color 0.3s; }
+.deck button { position: relative; align-self: start; padding: 16px 16px 12px 0; text-align: left; color: #c3ccd6; cursor: pointer; transition: color 0.3s; }
 .deck button::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: #40e0ff; transform-origin: 0 0; scale: 0 1; transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .deck button:hover, .deck button[aria-pressed='true'] { color: #fff; }
 .deck button:hover::before { scale: 0.25 1; }
@@ -94,17 +94,17 @@
 
 /* Picture on top, the four prices under it, then the plan. */
 @media (max-width: 900px) {
-  .stage { --edge: 20px; height: auto; min-height: 100svh; justify-content: flex-start; padding-top: 47svh; padding-bottom: 28px; }
+  .stage { --edge: 20px; height: auto; min-height: 100svh; justify-content: flex-start; padding-top: 50svh; padding-bottom: 28px; }
   /* svh, not the stage's own height: the words below can be any length. */
   .scene { inset: 0 0 auto; height: 100svh; }
   .haze { background: radial-gradient(80% 34% at 50% 30%, rgba(40, 96, 190, 0.3), transparent 72%); }
-  .veil { background: linear-gradient(#0b0d10, transparent 15%), linear-gradient(transparent 34%, #0b0d10 52%); }
+  .veil { background: linear-gradient(#0b0d10, transparent 11%), linear-gradient(transparent 37%, #0b0d10 55%); }
   .deck { order: 1; margin: 0 16px 18px; }
   .words { order: 2; width: auto; margin-bottom: 0; }
   .deck button { padding: 12px 4px 10px 0; }
   .who { font-size: 15px; }
   .much { font-size: 26px; }
-  .terms { display: none; }
+  .deck .terms { display: none; }
   .title { font-size: 16px; }
   .plan h2 { font-size: 32px; margin-top: 4px; }
   .plan > p { font-size: 17px; margin: 8px 0 12px; }

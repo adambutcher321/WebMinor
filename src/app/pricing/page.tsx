@@ -62,7 +62,7 @@ const faqs = [
 
 export default function PricingPage() {
   return (
-    <main className="pb-20">
+    <main className="pb-20 [overflow-x:clip]">
       <FAQPageSchema faqs={faqs} />
       <PricingSchema tiers={pricingTiers} bundle={socialBundle} />
       <PlanFlight />

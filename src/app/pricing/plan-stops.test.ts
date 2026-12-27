@@ -10,6 +10,7 @@ const screens = [
   [1024, 700],
   [820, 1180],
   [390, 800],
+  [360, 640],
 ];
 
 describe("the pricing flight", () => {
@@ -28,7 +29,7 @@ describe("the pricing flight", () => {
       for (const tier of pricingTiers) {
         const v = viewOf(planStops[tier.slug], w, h);
         const wide = v.fs * 0.6 * `£${tier.monthlyFee}`.length;
-        expect(v.py - v.fs * 0.8, `${tier.name} at ${w}x${h}`).toBeGreaterThan(w > 900 ? 56 : 48);
+        expect(v.py - v.fs * 0.8, `${tier.name} at ${w}x${h}`).toBeGreaterThan(w > 900 ? 56 : 76);
         expect(v.px - wide / 2).toBeGreaterThan(0);
         expect(v.px + wide / 2).toBeLessThan(w);
       }
