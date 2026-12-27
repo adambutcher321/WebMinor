@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import PlanFlight from "./PlanFlight";
 import PricingCards from "./PricingCards";
 import GoogleReviews from "@/components/sections/GoogleReviews";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
@@ -65,39 +65,22 @@ export default function PricingPage() {
     <main className="pb-20">
       <FAQPageSchema faqs={faqs} />
       <PricingSchema tiers={pricingTiers} bundle={socialBundle} />
-      {/* Hero */}
-      <section className="relative overflow-hidden mb-16">
-        <div className="relative h-[46vh] min-h-[340px] max-h-[560px] w-full">
-          <Image
-            src="/world/pricing-hero.webp"
-            alt=""
-            fill
-            priority
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/60 to-[#0B0D10]/10" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B0D10] via-transparent to-transparent h-24" />
-        </div>
-        <div className="relative -mt-24 px-6 text-center max-w-5xl mx-auto">
-          <p className="font-[family-name:var(--font-mono)] text-sm text-[#40E0FF] tracking-wider uppercase mb-4">
-            — Pricing
-          </p>
-          <h1 className="font-[family-name:var(--font-sora)] text-4xl sm:text-5xl font-bold text-white mb-6">
-            Simple, transparent{" "}
-            <span className="text-[#40E0FF]">pricing</span>
-          </h1>
-          <p className="text-lg text-[#9AA3AF] max-w-2xl mx-auto leading-relaxed">
-            Every price is on this page. Whichever one you choose, your
-            home page is designed first and sent to you as a private link.
-            Essential and Starter run month to month, and Growth and Dominate
-            have a three-month minimum.
-          </p>
-        </div>
-      </section>
+      <PlanFlight />
 
       <div className="px-6">
 
-      {/* Pricing Cards */}
+      {/* Every plan in full */}
+      <section className="max-w-7xl mx-auto pt-20 mb-10">
+        <h2 className="font-[family-name:var(--font-sora)] text-3xl sm:text-4xl font-bold text-white mb-4">
+          Everything in each plan
+        </h2>
+        <p className="text-lg text-[#9AA3AF] max-w-2xl leading-relaxed">
+          Every price is on this page. Whichever one you choose, your
+          home page is designed first and sent to you as a private link.
+          Essential and Starter run month to month, and Growth and Dominate
+          have a three-month minimum.
+        </p>
+      </section>
       <PricingCards />
 
       {/* Website and social bundle */}

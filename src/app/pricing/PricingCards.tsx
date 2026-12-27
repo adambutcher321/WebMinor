@@ -34,6 +34,7 @@ export default function PricingCards() {
         {pricingTiers.map((tier, i) => (
           <div
             key={tier.slug}
+            id={`plan-${tier.slug}`}
             className={styles.enter}
             style={{ "--i": i } as CSSProperties}
           >
@@ -44,7 +45,7 @@ export default function PricingCards() {
             >
               <div className={styles.head}>
                 <div className={styles.nameRow}>
-                  <h2 className={styles.name}>{tier.name}</h2>
+                  <h3 className={styles.name}>{tier.name}</h3>
                   {tier.badge && <span className={styles.badge}>{tier.badge}</span>}
                 </div>
 
