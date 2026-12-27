@@ -27,8 +27,9 @@
 .nav[data-past='true']::before { opacity: 1; }
 /* classes, not ids: CSS modules rename ids, so an id here matches nothing */
 .atelier, .partsStill { scroll-margin-top: 104px; }
-.logo { display: inline-flex; align-items: center; gap: 13px; font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase; }
-.mark { width: auto; height: 1.28em; color: var(--rose); flex: none; }
+.logo { display: inline-flex; align-items: center; gap: 14px; font-weight: 400; font-size: 19.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; }
+.logo span { background: linear-gradient(100deg, #f6ddb0, #d9ae70 45%, #f1d3a0 65%, #c99a5b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.mark { width: auto; height: 35px; flex: none; }
 .tabs { display: flex; gap: clamp(20px, 2.6vw, 44px); }
 .tabs a { position: relative; font-weight: 400; padding: 8px 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); transition: color 0.25s; }
 .tabs a span { margin-right: 9px; color: var(--rose); font-variant-numeric: tabular-nums; }
@@ -112,7 +113,7 @@
 .collection ul { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--hair); }
 .collection li { padding: 30px clamp(18px, 2.4vw, 40px) 38px; }
 .collection li + li { border-left: 1px solid var(--hair); }
-.turntable { position: relative; aspect-ratio: 360 / 460; margin-bottom: 26px; }
+.turntable { position: relative; aspect-ratio: 980 / 1252; margin-bottom: 26px; }
 .turntable::before { content: ''; position: absolute; inset: 4% -4% 10%; background: radial-gradient(closest-side, rgba(184, 106, 40, 0.3), transparent); }
 .turntable img, .turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .turntable[data-film='ready'] img { visibility: hidden; }

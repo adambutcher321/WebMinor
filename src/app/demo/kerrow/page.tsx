@@ -65,7 +65,7 @@ export default function KerrowPage() {
         </section>
       </main>
       <footer className={s.footer}>
-        <p className={s.logo}><Mark />Kerrow</p>
+        <p className={s.logo}><Mark /><span>Kerrow</span></p>
         <p className={s.note}>Kerrow is an invented brand. This is a concept site, designed and built by WebMinor, and the watch was modelled and filmed entirely on a computer.</p>
         <Letters />
       </footer>
