@@ -28,16 +28,16 @@ const SITES = [
   },
   {
     key: 'low',
-    href: '/case-studies/sw-food-waste',
-    name: 'SW Food Waste Collection, Plymouth',
-    src: '/work/sw-food-waste/home-desktop.webp',
+    href: '/case-studies/artisan-seamstress',
+    name: 'The Artisan Seamstress, Wembury',
+    src: '/work/artisan-seamstress/home-desktop.webp',
     sizes: '(max-width: 860px) 60vw, 34vw',
   },
   {
     key: 'front',
-    href: '/case-studies/artisan-seamstress',
-    name: 'The Artisan Seamstress, Wembury',
-    src: '/work/artisan-seamstress/home-desktop.webp',
+    href: '/case-studies/sw-food-waste',
+    name: 'SW Food Waste Collection, Plymouth',
+    src: '/work/sw-food-waste/home-desktop.webp',
     sizes: '(max-width: 860px) 84vw, 42vw',
   },
 ] as const;
@@ -155,7 +155,7 @@ export default function HomeHero() {
           <span className={`${styles.site} ${styles.phone}`} aria-hidden="true">
             <span className={styles.glass}>
               <Image
-                src="/work/artisan-seamstress/home-mobile.webp"
+                src="/work/sw-food-waste/home-mobile.webp"
                 alt=""
                 fill
                 loading="eager"
