@@ -47,8 +47,8 @@
 .stage::after { content: ''; position: absolute; inset: 0; border: 1px solid rgba(242, 239, 233, 0.55); border-radius: inherit; pointer-events: none; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; max-width: none; }
 .name {
-  position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center; gap: 1.1em;
-  font-weight: 500; font-size: min(18.2vw, 40vh); line-height: 0.9; letter-spacing: 0.005em; text-transform: uppercase; white-space: nowrap;
+  position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center; gap: 1.06em;
+  font-weight: 500; font-size: min(17.6vw, 39vh); line-height: 0.9; letter-spacing: 0.005em; text-transform: uppercase; white-space: nowrap;
   opacity: var(--name, 1);
 }
 .name span { color: #c88246; background: linear-gradient(#e2a26b, #a85c24 88%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -84,7 +84,7 @@
 .signature { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 46vw) 1fr; align-items: end; min-height: 100vh; padding: 14vh var(--gutter) 9vh; overflow: hidden; }
 .signature::before { content: ''; position: absolute; left: 50%; top: 52%; width: 90vw; height: 90vh; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(184, 106, 40, 0.34), transparent); }
 .page .outline {
-  position: absolute; left: 4vw; top: 40%; width: 92vw; height: auto; transform: translateY(-50%); overflow: visible;
+  position: absolute; left: 4vw; top: 38%; width: 92vw; height: auto; transform: translateY(-50%); overflow: visible;
   fill: none; stroke: rgba(216, 159, 114, 0.72); stroke-width: 1.5px;
 }
 .front { position: relative; grid-column: 2; grid-row: 1; width: 100%; height: auto; max-height: 76vh; object-fit: contain; }
