@@ -44,7 +44,9 @@ export default function HeroFilm() {
     if (!el || !cv || still) return;
 
     const frames = tall ? 110 : 132;
-    const file = tall ? 'film-tall' : 'film-wide';
+    // The wide film comes in two sizes. The larger is for screens that can show it.
+    const across = ((window.innerHeight * 16) / 9) * window.devicePixelRatio;
+    const file = tall ? 'film-tall' : across > 1900 ? 'film-wide-large' : 'film-wide';
     const pack = openFramePack(`/demo/kerrow/${file}.bin`, cv, () => { el.dataset.film = 'ready'; });
     let goal = 0;
     let at = -1;

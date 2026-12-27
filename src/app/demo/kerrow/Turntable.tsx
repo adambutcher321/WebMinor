@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '../useClientEnv';
 import { openFramePack, type FramePack } from './framePack';
+import { frameAt, SWAY } from './turning';
 import s from './kerrow.module.css';
 
-const FRAMES = 60;
-const SECONDS_PER_TURN = 14;
+/** There and back again. */
+const SECONDS_PER_SWAY = 11;
 
-/** A watch that turns slowly while it is on screen, until the visitor takes hold of it. */
+/** A watch that turns gently from side to side while it is on screen, until the visitor takes hold of it. */
 export default function Turntable({ id, label, still }: { id: string; label: string; still: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -23,20 +24,20 @@ export default function Turntable({ id, label, still }: { id: string; label: str
     if (!el || !cv) return;
     let raf = 0;
     let last = 0;
-    let turn = 0;
+    let clock = 0;
     const spin = (now: number) => {
-      turn = (turn + Math.min(0.05, (now - last) / 1000) / SECONDS_PER_TURN) % 1;
+      clock += Math.min(0.05, (now - last) / 1000);
       last = now;
       if (held.current) { raf = 0; return; }
-      const f = Math.floor(turn * FRAMES);
-      pack.current?.show(f);
-      setAngle(f);
+      const a = Math.round(SWAY * Math.sin((clock / SECONDS_PER_SWAY) * Math.PI * 2));
+      pack.current?.show(frameAt(a));
+      setAngle(a);
       raf = requestAnimationFrame(spin);
     };
     const near = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !pack.current) {
         pack.current = openFramePack(`/demo/kerrow/${id}.bin`, cv, () => { el.dataset.film = 'ready'; });
-        pack.current.show(0);
+        pack.current.show(frameAt(0));
       }
     }, { rootMargin: '60% 0px' });
     const seen = new IntersectionObserver(([e]) => {
@@ -62,17 +63,17 @@ export default function Turntable({ id, label, still }: { id: string; label: str
       <canvas ref={canvas} aria-hidden="true" />
       <input
         type="range"
-        min={0}
-        max={FRAMES - 1}
+        min={-180}
+        max={180}
         value={angle}
         aria-label={`Turn the ${label}`}
-        aria-valuetext={`${Math.round((angle / FRAMES) * 360)} degrees`}
+        aria-valuetext={`${angle} degrees`}
         onPointerDown={() => { held.current = true; }}
         onChange={(e) => {
           held.current = true;
-          const f = Number(e.target.value);
-          setAngle(f);
-          pack.current?.show(f);
+          const a = Number(e.target.value);
+          setAngle(a);
+          pack.current?.show(frameAt(a));
         }}
       />
     </div>

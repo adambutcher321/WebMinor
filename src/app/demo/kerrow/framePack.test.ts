@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FILE_HEAD, nearest, readFrames } from './framePack';
+import { ANGLES, frameAt } from './turning';
 
 function packed(frames: [number, number[]][]) {
   const size = frames.reduce((n, [, d]) => n + 16 + d.length, 0);
@@ -53,8 +54,17 @@ describe('nearest', () => {
   });
 });
 
+describe('the turning watches', () => {
+  it('have a frame for every degree they sway through, and one close by anywhere else', () => {
+    expect(ANGLES).toHaveLength(113);
+    expect(ANGLES[frameAt(0)]).toBe(0);
+    for (let a = -32; a <= 32; a++) expect(ANGLES[frameAt(a)]).toBe(a);
+    for (let a = -180; a <= 180; a++) expect(Math.abs(ANGLES[frameAt(a)] - a)).toBeLessThanOrEqual(4);
+  });
+});
+
 describe('the frame files', () => {
-  it.each([['film-wide', 132], ['film-tall', 110], ['turn-rose', 60], ['turn-steel', 60], ['turn-noir', 60]])(
+  it.each([['film-wide', 132], ['film-wide-large', 132], ['film-tall', 110], ['turn-rose', ANGLES.length], ['turn-steel', ANGLES.length], ['turn-noir', ANGLES.length]])(
     '%s holds every one of its %i frames',
     (name, count) => {
       const file = join(process.cwd(), 'public/demo/kerrow', `${name}.bin`);
