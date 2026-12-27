@@ -21,6 +21,7 @@ const BRANDS = [
   { slug: "lucid", match: "^lucid$" },
   { slug: "klik", match: "^klik$" },
   { slug: "burger-me", match: "^burger\\s*me$" },
+  { slug: "kerrow", match: "^kerrow$" },
 ];
 
 const browser = await puppeteer.launch({

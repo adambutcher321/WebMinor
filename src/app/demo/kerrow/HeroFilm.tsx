@@ -29,6 +29,9 @@ const smooth = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); 
 const during = (t: number, from: number, to: number, edge = 0.045) =>
   Math.min(smooth((t - from) / edge), smooth((to - t) / edge));
 
+/** How long the film takes when it is played rather than scrolled. */
+const PLAY_SECONDS = 11;
+
 export default function HeroFilm() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -83,6 +86,29 @@ export default function HeroFilm() {
     };
   }, [tall, still]);
 
+  /* Scrolls the page through the film at a steady pace. It is still the visitor's
+     page: the first touch, wheel or key press hands it straight back. */
+  const play = () => {
+    const el = section.current;
+    if (!el) return;
+    if (still) { document.getElementById('kerrow-parts')?.scrollIntoView(); return; }
+    const from = window.scrollY;
+    const to = el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.97;
+    const began = performance.now();
+    let raf = 0;
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const stop = () => { cancelAnimationFrame(raf); events.forEach((e) => window.removeEventListener(e, stop)); };
+    const step = (now: number) => {
+      const t = clamp((now - began) / 1000 / PLAY_SECONDS);
+      // Gentle at both ends, level in between.
+      const eased = t < 0.1 ? (t * t) / 0.18 : t > 0.9 ? 1 - ((1 - t) * (1 - t)) / 0.18 : (t - 0.05) / 0.9;
+      window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
+      if (t < 1) raf = requestAnimationFrame(step); else stop();
+    };
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    raf = requestAnimationFrame(step);
+  };
+
   return (
     <>
       <section className={s.film} ref={section} id="calibre" data-section>
@@ -113,7 +139,7 @@ export default function HeroFilm() {
               <li><b>8</b><span>wheels in the train</span></li>
               <li><b>60 h</b><span>power reserve</span></li>
             </ul>
-            <a className={s.enter} href="#signature">Meet the Tamar</a>
+            <button type="button" className={s.enter} onClick={play}>Watch it come apart</button>
           </div>
 
           {CHAPTERS.map((c, i) => (
@@ -126,7 +152,7 @@ export default function HeroFilm() {
       </section>
 
       {/* Shown in place of the film when a visitor has asked for less movement. */}
-      <section className={s.partsStill} aria-label="The Tamar taken apart">
+      <section className={s.partsStill} id="kerrow-parts" aria-label="The Tamar taken apart">
         <img src="/demo/kerrow/apart.webp" alt="The Tamar taken apart into its strap, case, movement, dial, hands and crystal" loading="lazy" />
         <div>
           {CHAPTERS.map((c) => (

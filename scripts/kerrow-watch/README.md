@@ -7,7 +7,7 @@ python3 -m venv v && ./v/bin/pip install bpy numpy pillow shapely
 ./v/bin/python film.py wide out/wide 0 131 1        # 1600x900, the desktop film
 ./v/bin/python film.py tall out/tall 0 109 1        # 720x1280, the phone film
 ./v/bin/python film.py turn-rose out/turn-rose 0 59 1   # also turn-steel, turn-noir
-./v/bin/python pack.py out/wide ../../public/demo/kerrow/film-wide.bin 80
+./v/bin/python pack.py out/wide ../../public/demo/kerrow/film-wide.bin 60
 ```
 
 - `model.py`: every part of the watch, its materials, its lights, and where each part goes when it comes apart (`off`) and when (`t`).

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { conceptBuilds, spellCount, type WorkEntry } from '@/app/case-studies/work-entries';
 import styles from '@/app/home.module.css';
 
-/* The ten concept builds drifting past between the steps and the reviews, so
+/* The eleven concept builds drifting past between the steps and the reviews, so
    the homepage shows the work rather than only describing it. The covers and
    pop-out cut-outs are the work page's own (public/work/pop): the subject
    rises out of its frame on hover, and on the card nearest the middle of the

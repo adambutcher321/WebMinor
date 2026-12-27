@@ -20,7 +20,7 @@ export default function KerrowPage() {
 
         <section className={s.signature} id="signature">
           <svg className={s.outline} viewBox={TAMAR_BOX} aria-hidden="true"><path d={TAMAR_PATH} vectorEffect="non-scaling-stroke" /></svg>
-          <img className={s.front} src="/demo/kerrow/front.webp" alt="The Tamar from the front, showing its three counters and open movement" width={1400} height={1600} loading="lazy" />
+          <img className={s.front} src="/demo/kerrow/front.webp" alt="The Tamar from the front, showing its three counters and open movement" width={1099} height={1829} loading="lazy" />
           <div className={s.sigCopy}>
             <h2>The Tamar</h2>
             <p>Named after a river that never runs the same way twice. Balance wheel at twelve, three counters below it, and no dial in the way.</p>

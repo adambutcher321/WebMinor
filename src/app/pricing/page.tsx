@@ -134,7 +134,7 @@ export default function PricingPage() {
           <p className="text-[#9AA3AF] text-base leading-relaxed max-w-2xl">
             Online shops, bespoke builds, automation and CRM set-ups, and
             brand work are quoted per job. The work page has live client
-            sites and ten concept builds to click through first.
+            sites and eleven concept builds to click through first.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">

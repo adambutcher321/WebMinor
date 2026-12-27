@@ -4,7 +4,7 @@ import { clientStudies, spellCount } from '@/app/case-studies/work-entries';
 import styles from '@/app/home.module.css';
 
 /* The real sites, straight after the flight: what a visitor most wants to see
-   and what the ten concept builds can't prove. Copy comes from the work page's
+   and what the eleven concept builds can't prove. Copy comes from the work page's
    own entries, so the two can't disagree. */
 
 export default function HomeClients() {

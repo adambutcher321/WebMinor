@@ -12,7 +12,7 @@ import s from "./case-studies.module.css";
 export const metadata: Metadata = {
   title: "Our Work: Live Client Websites and Concept Builds",
   description:
-    "Four live websites with a case study each: SW Food Waste Collection, Eye Love Frames in Saltash, The Artisan Seamstress near Plymouth, and PrintMinor, our own online print shop. Plus ten concept sites to click through.",
+    "Four live websites with a case study each: SW Food Waste Collection, Eye Love Frames in Saltash, The Artisan Seamstress near Plymouth, and PrintMinor, our own online print shop. Plus eleven concept sites to click through.",
 };
 
 /* ------------------------------------------------------------------ *
@@ -379,7 +379,7 @@ export default function CaseStudiesPage() {
           >
             Start with the real ones: three local clients and our own print
             shop, each with a case study and a link to the live site. Below
-            them are ten concept sites for made-up brands, built to show the
+            them are eleven concept sites for made-up brands, built to show the
             range.
           </p>
 

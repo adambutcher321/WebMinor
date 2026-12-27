@@ -43,6 +43,24 @@ export interface WorkEntry {
 
 export const conceptBuilds: WorkEntry[] = [
   {
+    name: "Kerrow",
+    href: "/demo/kerrow",
+    external: true,
+    disciplines: "Watchmaking · Luxury",
+    summary:
+      "A watchmaker's site built around one skeleton chronograph. Scroll and it comes apart piece by piece, down to the last wheel; scroll back and it goes home again.",
+    image: "/work/covers/kerrow.webp",
+    alt: "Kerrow cover — a rose gold skeleton chronograph floating in warm smoke",
+    logo: { src: "/work/logos/kerrow.webp", width: 720, height: 123 },
+    pop: { src: "/work/pop/kerrow.webp", ox: 50, oy: 95, plate: "/work/pop/kerrow-plate.webp", grow: 0.1 },
+    tag: "Concept",
+    spec: [
+      { term: "Scope", value: "Brand · 3D model · Film · Copy" },
+      { term: "Watch", value: "Built and filmed in 3D" },
+    ],
+    cta: "View the build",
+  },
+  {
     name: "Burger Me",
     href: "/demo/burger-me",
     external: true,
