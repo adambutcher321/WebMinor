@@ -43,18 +43,27 @@ declare global {
   client sites spend most of its first screen flying past the camera, and the
   room deserves a moment to itself once they have gone.
 */
+/*
+  `range` is the first and last frame of each clip that the flight uses. They were
+  picked by comparing pictures: the last frame of one clip is the closest match to
+  the first frame of the next, so the camera never appears to jump at a join. Each
+  `still` is the clip's own first frame, for the same reason. If a clip is ever
+  replaced, both need working out again.
+*/
+const CONNECTOR_RANGES = [[0, 120], [0, 117], [0, 120], [0, 120], [0, 120]];
+
 const SECTIONS = [
   {
     id: 'mission', label: 'Mission Control',
-    still: '/world/mission.webp', clip: '/world/vid/mission.mp4', clipMobile: '/world/vid/mission-m.mp4',
-    clipPortrait: '/world/vid/mission-p.mp4',
+    still: '/world/mission-open.webp', stillAlone: '/world/mission.webp', clip: '/world/vid/mission.mp4', clipMobile: '/world/vid/mission-m.mp4',
+    clipPortrait: '/world/vid/mission-p.mp4', range: [0, 189],
     accent: '#40E0FF', scroll: 1.5, linger: 0.35,
     eyebrow: '', title: '', body: '', tags: [] as string[],
   },
   {
     id: 'design', label: 'The Design Bay',
-    still: '/world/design.webp', clip: '/world/vid/design.mp4', clipMobile: '/world/vid/design-m.mp4',
-    clipPortrait: '/world/vid/design-p.mp4',
+    still: '/world/design-open.webp', stillAlone: '/world/design.webp', clip: '/world/vid/design.mp4', clipMobile: '/world/vid/design-m.mp4',
+    clipPortrait: '/world/vid/design-p.mp4', range: [0, 191],
     accent: '#5B3DF0', linger: 0.4,
     eyebrow: 'Website design', title: 'Designed around your business, not a template.',
     body: 'Your colours, your photos, your words. The home page comes first, as a private link, and the contact and about pages follow. It\u2019s usually live within seven working days of getting your words and photos.',
@@ -62,8 +71,8 @@ const SECTIONS = [
   },
   {
     id: 'cargo', label: 'The Cargo Bay',
-    still: '/world/cargo.webp', clip: '/world/vid/cargo.mp4', clipMobile: '/world/vid/cargo-m.mp4',
-    clipPortrait: '/world/vid/cargo-p.mp4',
+    still: '/world/cargo-open.webp', stillAlone: '/world/cargo.webp', clip: '/world/vid/cargo.mp4', clipMobile: '/world/vid/cargo-m.mp4',
+    clipPortrait: '/world/vid/cargo-p.mp4', range: [3, 190],
     accent: '#2563EB', linger: 0.4,
     eyebrow: 'Online shops', title: 'Selling online? The shop is built around your stock.',
     body: 'Shops are quoted per job, because forty products and four thousand are different builds. There are two on the work page to click through.',
@@ -71,8 +80,8 @@ const SECTIONS = [
   },
   {
     id: 'core', label: 'The AI Core',
-    still: '/world/core.webp', clip: '/world/vid/core.mp4', clipMobile: '/world/vid/core-m.mp4',
-    clipPortrait: '/world/vid/core-p.mp4',
+    still: '/world/core-open.webp', stillAlone: '/world/core.webp', clip: '/world/vid/core.mp4', clipMobile: '/world/vid/core-m.mp4',
+    clipPortrait: '/world/vid/core-p.mp4', range: [0, 190],
     accent: '#5B3DF0', linger: 0.4,
     eyebrow: 'Enquiries', title: 'Every enquiry lands on your phone.',
     body: 'Your number sits at the top of every page and rings when it\u2019s tapped. The Growth plan adds WhatsApp too, so a customer standing on a driveway in Torpoint can reach you either way.',
@@ -80,8 +89,8 @@ const SECTIONS = [
   },
   {
     id: 'signal', label: 'The Signal Tower',
-    still: '/world/signal.webp', clip: '/world/vid/signal.mp4', clipMobile: '/world/vid/signal-m.mp4',
-    clipPortrait: '/world/vid/signal-p.mp4',
+    still: '/world/signal-open.webp', stillAlone: '/world/signal.webp', clip: '/world/vid/signal.mp4', clipMobile: '/world/vid/signal-m.mp4',
+    clipPortrait: '/world/vid/signal-p.mp4', range: [0, 190],
     accent: '#40E0FF', linger: 0.4,
     eyebrow: 'Local SEO', title: 'Found by people in Saltash, not people in Swindon.',
     body: 'Local SEO and a properly set up Google Business Profile put you in front of people nearby who are searching for what you do.',
@@ -89,8 +98,8 @@ const SECTIONS = [
   },
   {
     id: 'finale', label: 'Deep Space',
-    still: '/world/finale.webp', clip: '/world/vid/finale.mp4', clipMobile: '/world/vid/finale-m.mp4',
-    clipPortrait: '/world/vid/finale-p.mp4',
+    still: '/world/finale-open.webp', stillAlone: '/world/finale.webp', clip: '/world/vid/finale.mp4', clipMobile: '/world/vid/finale-m.mp4',
+    clipPortrait: '/world/vid/finale-p.mp4', range: [0, 192],
     accent: '#2563EB', scroll: 1.05, linger: 0.4,
     eyebrow: 'Part of Able Print Ltd & PrintMinor · since 2004', title: 'Ready to see yours?',
     body: 'Tell me what you do and I\u2019ll design your home page first. One person designs it, builds it and picks up the phone.',
@@ -162,6 +171,7 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
       connectors: CONNECTORS,
       connectorsMobile: CONNECTORS_MOBILE,
       connectorsPortrait: CONNECTORS_PORTRAIT,
+      connectorRanges: CONNECTOR_RANGES,
     });
   }
 

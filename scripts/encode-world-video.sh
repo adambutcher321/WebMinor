@@ -14,6 +14,11 @@
 #   mobile   1280x720   CRF 30   -> <name>-m.mp4   (tablets, phones on their side)
 #   upright   440x720   CRF 29   -> <name>-p.mp4   the middle slice, which is all an
 #            upright phone shows. PORTRAIT_MAX in scrub-engine.js is this shape.
+#
+# All eleven clips in a set are played by one decoder as one film, so encode them
+# together with the same settings. If a clip is replaced, its `range` and its
+# opening still (public/world/<name>-open.webp, the first frame of that range at
+# 1920x1080) in src/app/HomeWorld.tsx need working out again.
 set -euo pipefail
 
 SRC="${1:?usage: encode-world-video.sh <masters-dir>}"

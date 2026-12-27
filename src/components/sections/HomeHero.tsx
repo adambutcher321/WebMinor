@@ -50,6 +50,7 @@ export default function HomeHero() {
     if (!root) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
+    let last = 0;
     let shown = -1;
     let px = 0;
     let py = 0;
@@ -58,15 +59,18 @@ export default function HomeHero() {
 
     const target = () => Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * TRAVEL)));
 
-    const tick = () => {
+    const tick = (now?: number) => {
       frame = 0;
+      // Timed, so the glide is the same on a 60Hz screen and a 120Hz one.
+      const dt = now && last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      const ease = (seconds: number) => 1 - Math.exp(-dt / seconds);
       const want = target();
       // Ease towards the scroll position, as the engine does with its video, so
       // a wheel's steps read as one movement. First write lands directly.
-      const next = shown < 0 || reduce ? want : shown + (want - shown) * 0.22;
+      const next = shown < 0 || reduce ? want : shown + (want - shown) * ease(0.067);
       shown = Math.abs(want - next) < 0.0008 ? want : next;
-      px += (tx - px) * 0.08;
-      py += (ty - py) * 0.08;
+      px += (tx - px) * ease(0.2);
+      py += (ty - py) * ease(0.2);
       const moving = Math.abs(tx - px) > 0.002 || Math.abs(ty - py) > 0.002;
 
       root.style.setProperty('--p', shown.toFixed(4));
@@ -75,7 +79,9 @@ export default function HomeHero() {
       root.style.setProperty('--py', py.toFixed(3));
       root.toggleAttribute('data-leaving', shown > 0.3);
       root.toggleAttribute('data-gone', shown >= 1);
-      if (shown !== want || (moving && shown < 1)) frame = requestAnimationFrame(tick);
+      const again = shown !== want || (moving && shown < 1);
+      last = again && now ? now : 0;
+      if (again) frame = requestAnimationFrame(tick);
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(tick);

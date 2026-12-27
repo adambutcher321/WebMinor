@@ -15,7 +15,9 @@
        nav: true,         // show the top section nav
        atmosphere: true,  // subtle gradient + drifting particles behind the clips
        sections: [
-         { id, label, still, clip, clipMobile, clipPortrait, accent,
+         { id, label, still, stillAlone, clip, clipMobile, clipPortrait, accent,
+           // stillAlone: a fuller picture for visitors who get no video (reduced motion)
+           range: [0, 189],  // first and last frame of the clip to use (see THE FILM)
            scroll: 1.6,   // optional per-section override of diveScroll — more scroll
                           // distance = a slower, longer dwell in this scene
            linger: 0.5,   // optional 0..1 — remaps time so the camera settles mid-scene
@@ -28,6 +30,19 @@
        connectors: [clipUrl, …],          // length = sections.length - 1 (nulls allowed)
        connectorsMobile: [clipUrl, …],    // optional lighter connectors for phones (same length)
        connectorsPortrait: [clipUrl, …],  // optional middle-slice connectors for upright phones
+       connectorRanges: [[first, last], …],   // frames of each connector to use (see THE FILM)
+       fps: 24,                           // frame rate of every clip
+
+   THE FILM
+   The clips are joined into one strip of film with one playhead. `range` says which
+   frames of each clip are in it: the last frame of one must be the same picture as
+   the first frame of the next, or the join shows. Scroll moves the playhead along a
+   curve with no corners in it, so the camera never changes speed abruptly at a join.
+
+   Where the browser has WebCodecs, frames are decoded ahead of the playhead and
+   drawn to a canvas, so every screen refresh gets the picture it should. Asking a
+   <video> to seek instead is several times slower and shows as lurching; it is kept
+   for browsers without WebCodecs, driven by the same playhead.
 
    MOBILE (the clipMobile/connectorsMobile variants are the opt-in "mobile beta";
    the rest of the phone handling below is always on)
@@ -97,8 +112,8 @@ function mountScrollWorld(container, config) {
   // ---- build the interleaved segment chain: dive0, conn0, dive1, … diveN-1 ----
   const SEGMENTS = [];
   SECTIONS.forEach((s, i) => {
-    const dive = { kind: 'dive', si: i, clip: s.clip, clipM: s.clipMobile, clipP: s.clipPortrait, still: s.still, accent: s.accent,
-                   w: s.scroll || DIVE_W, linger: s.linger || 0 };
+    const dive = { kind: 'dive', si: i, clip: s.clip, clipM: s.clipMobile, clipP: s.clipPortrait, still: (reduce && s.stillAlone) || s.still, accent: s.accent,
+                   w: s.scroll || DIVE_W, linger: s.linger || 0, range: s.range || [0, 191] };
     SEGMENTS.push(dive);
     s._seg = dive;
     // A connector is optional: if connectors[i] is falsy, the two dives simply
@@ -106,10 +121,44 @@ function mountScrollWorld(container, config) {
     // connector can't be generated (e.g. a content-filter false-positive).
     if (i < N - 1 && CONNECTORS[i]) {
       SEGMENTS.push({ kind: 'conn', si: i, clip: CONNECTORS[i], clipM: CONNECTORS_M[i], clipP: CONNECTORS_P[i],
-                      still: SECTIONS[i + 1].still, accent: SECTIONS[i + 1].accent, w: CONN_W });
+                      still: (reduce && SECTIONS[i + 1].stillAlone) || SECTIONS[i + 1].still, accent: SECTIONS[i + 1].accent, w: CONN_W, linger: 0,
+                      range: (config.connectorRanges || [])[i] || [0, 119] });
     }
   });
   const NSEG = SEGMENTS.length;
+
+  // ---- join the clips into one film, and work out how scroll moves through it ----
+  // s.f0 is where a clip starts on the film; s.a and s.b are the first and last of
+  // its own frames in use. FLOW is film frames against scroll (in viewport heights):
+  // a point at each join and mid-scene, with one agreed speed at each, so the camera
+  // glides through instead of changing gear.
+  const FPS = config.fps || 24;
+  let filmLength = 0;
+  SEGMENTS.forEach(s => { s.a = s.range[0]; s.b = s.range[1]; s.f0 = filmLength; filmLength += s.b - s.a; });
+  const segAt = f => { let i = NSEG - 1; while (i > 0 && SEGMENTS[i].f0 > f) i--; return i; };
+  const FLOW = [];
+  {
+    const speed = s => (s.b - s.a) / s.w;
+    let x = 0;
+    SEGMENTS.forEach((s, i) => {
+      FLOW.push({ x, f: s.f0, v: i ? (speed(SEGMENTS[i - 1]) + speed(s)) / 2 : speed(s) });
+      if (s.linger) FLOW.push({ x: x + s.w / 2, f: s.f0 + (s.b - s.a) / 2, v: speed(s) * (1 - s.linger) });
+      x += s.w;
+    });
+    FLOW.push({ x, f: filmLength, v: speed(SEGMENTS[NSEG - 1]) * 0.6 });
+    // Never steep enough for the curve to overshoot and run the film backwards.
+    FLOW.forEach((k, i) => [FLOW[i - 1], FLOW[i + 1]].forEach(n => {
+      if (n) k.v = Math.min(k.v, 3 * (n.f - k.f) / (n.x - k.x));
+    }));
+  }
+  function filmAt(x) {
+    const end = FLOW[FLOW.length - 1];
+    if (x <= 0) return 0;
+    if (x >= end.x) return end.f;
+    let i = 0; while (FLOW[i + 1].x <= x) i++;
+    const p = FLOW[i], q = FLOW[i + 1], h = q.x - p.x, t = (x - p.x) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * p.f + (t3 - 2 * t2 + t) * h * p.v + (3 * t2 - 2 * t3) * q.f + (t3 - t2) * h * q.v;
+  }
 
   // ---- DOM ----
   const sky = el('div', 'sw-sky');
@@ -168,8 +217,8 @@ function mountScrollWorld(container, config) {
     if (i === 0) { img.loading = 'eager'; img.fetchPriority = 'high'; if (s.still) img.src = s.still; }
     else { img.loading = 'lazy'; if (s.still) img.dataset.src = s.still; }
     scene.appendChild(img); stage.appendChild(scene);
-    s.el = scene; s.img = img; s.video = null; s.hasClip = false;
-    s.loading = false; s.ready = false; s.cur = 0; s.target = 0; s.visible = false;
+    s.el = scene; s.img = img; s.video = null; s.data = null; s.url = '';
+    s.loading = false; s.ready = false; s.painted = false;
   });
 
   function releaseMedia() {
@@ -227,10 +276,6 @@ function mountScrollWorld(container, config) {
   // ---- math ----
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
-  // Per-section dwell: monotone remap of scroll→time so the camera settles mid-scene
-  // (where the copy peaks) and moves quicker near the seams. L=0 linear, L=1 full
-  // mid-scene pause. f(0)=0, f(1)=1 always, so seam frames are untouched.
-  const lingerEase = (x, L) => { L = clamp(L); const c = x - 0.5; return (1 - L) * x + L * (4 * c * c * c + 0.5); };
   let vh = window.innerHeight, stageX = 0, totalW = 0, activeIndex = -1, ticking = false;
   let laidOutW = window.innerWidth;   // width the current layout was computed at (see onResize)
 
@@ -255,8 +300,9 @@ function mountScrollWorld(container, config) {
   }
 
   // The lightest encode that still fills this screen.
+  let slowMachine = false;   // set by the film player if full-size clips are too much for it
   function clipFor(s) {
-    if (!isMobile()) return s.clip;
+    if (!isMobile()) return (slowMachine && s.clipM) || s.clip;
     if (s.clipP && window.innerWidth / window.innerHeight <= PORTRAIT_MAX) return s.clipP;
     return s.clipM || s.clip;
   }
@@ -264,12 +310,18 @@ function mountScrollWorld(container, config) {
   // A phone turned on its side needs the full-width clip in place of the upright
   // one. The still covers the gap until read() has fetched it.
   function dropNarrowClips() {
+    if (SEGMENTS.some(s => s.url && s.url === s.clipP && clipFor(s) !== s.clipP)) dropClips();
+  }
+
+  // One film can't mix two sizes of picture, so the clips all go together.
+  function dropClips() {
+    if (film) film.clear();
     SEGMENTS.forEach(s => {
-      if (!s.url || s.url !== s.clipP || clipFor(s) === s.clipP) return;
       s.el.classList.remove('has-clip');
       if (s.video) { const old = s.video.src; s.video.remove(); URL.revokeObjectURL(old); }
-      s.video = null; s.url = ''; s.hasClip = false; s.ready = false; s.loading = false;
+      s.video = null; s.data = null; s.url = ''; s.ready = false; s.loading = false; s.painted = false;
     });
+    shown = -1;
   }
 
   function loadClip(s) {
@@ -279,31 +331,51 @@ function mountScrollWorld(container, config) {
     s.loading = true;
     const url = clipFor(s);
     s.url = url;
-    fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
-      .then(blob => {
+    fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('404')))
+      .then(data => {
         if (s.url !== url) return;   // turned round while this was on its way
-        const v = document.createElement('video');
-        v.className = 'sw-scene__video';
-        v.muted = true; v.playsInline = true; v.preload = 'auto';
-        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-        v.src = URL.createObjectURL(blob);
-        v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
-        // Reveal the video (hide the still poster) only once a real frame has
-        // painted — on iOS a seeked-but-never-played muted video stays blank, so
-        // hiding the still on metadata alone would flash an empty scene.
-        // `seeked` alone is still too early on a slow machine: the frame has been
-        // found but not drawn. So ask to be told when it is, and stop waiting
-        // after half a second for browsers that never say so while paused.
-        const reveal = () => s.el.classList.add('has-clip');
-        v.addEventListener('seeked', () => {
-          if (!('requestVideoFrameCallback' in v)) { reveal(); return; }
-          v.requestVideoFrameCallback(() => requestAnimationFrame(reveal));
-          setTimeout(reveal, 500);
-        }, { once: true });
-        v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); });
-        s.el.appendChild(v); s.video = v; s.hasClip = true;
+        s.data = data;
+        if (film) film.add(s); else addVideo(s);
+        wake();
       }).catch(() => { if (s.url === url) s.loading = false; });
   }
+
+  // ---- browsers without WebCodecs: one <video> per clip, seeked by the playhead ----
+  function addVideo(s) {
+    const url = s.url;
+    const v = document.createElement('video');
+    v.className = 'sw-scene__video';
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.src = URL.createObjectURL(new Blob([s.data], { type: 'video/mp4' }));
+    s.data = null;
+    v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
+    // Reveal the video (hide the still poster) only once a real frame has
+    // painted — on iOS a seeked-but-never-played muted video stays blank, so
+    // hiding the still on metadata alone would flash an empty scene.
+    // `seeked` alone is still too early on a slow machine: the frame has been
+    // found but not drawn. So ask to be told when it is, and stop waiting
+    // after half a second for browsers that never say so while paused.
+    const reveal = () => { if (s.url === url) { s.painted = true; s.el.classList.add('has-clip'); wake(); } };
+    v.addEventListener('seeked', () => {
+      if (!('requestVideoFrameCallback' in v)) { reveal(); return; }
+      v.requestVideoFrameCallback(() => requestAnimationFrame(reveal));
+      setTimeout(reveal, 500);
+    }, { once: true });
+    v.addEventListener('seeked', wake);
+    v.addEventListener('loadeddata', () => {
+      try { v.pause(); } catch (e) {}
+      if (userReady) primeVideo(v);
+      // Draw a frame now, while the clip is still off screen. Left until the
+      // clip was on screen, every join opened on a still picture.
+      try { v.currentTime = frameTime(s, restFrame(s)); } catch (e) {}
+    });
+    s.el.appendChild(v); s.video = v;
+  }
+  // The middle of a frame, so rounding can't land on its neighbour.
+  const frameTime = (s, f) => (Math.round(f) + 0.5) / FPS;
+  // Where a clip should be: on the playhead, or parked at the end it will be met from.
+  function restFrame(s) { return clamp(s.a + playhead - s.f0, s.a, s.b); }
 
   function read() {
     const y = window.scrollY || window.pageYOffset;
@@ -315,18 +387,21 @@ function mountScrollWorld(container, config) {
       const s = SEGMENTS[i];
       if (y > s.start - 1.6 * vh && y < s.end + 1.6 * vh) loadClip(s);
       const local = clamp((y - s.start) / (s.end - s.start), 0, 1);
-      s.target = s.linger ? lingerEase(local, s.linger) : local;
       let outside = 0;
       if (y < s.start) outside = s.start - y; else if (y > s.end) outside = y - s.end;
       const op = smooth(1 - outside / fade);
       if (op > peakScene) peakScene = op;
-      s.el.style.opacity = op; s.visible = op > 0.001;
-      s.el.style.zIndex = (i === ci) ? '120' : String(100 + Math.round(op * 10));
-      if (!s.hasClip || !s.ready) {
-        const sc = reduce ? 1 : 1.03 + local * 0.14;
-        s.img.style.transform = `translateX(${stageX - 2}vw) scale(${sc.toFixed(3)})`;
+      if (shown < 0) {
+        s.el.style.opacity = op;
+        s.el.style.zIndex = (i === ci) ? '120' : String(100 + Math.round(op * 10));
       }
+      // The still is the clip's own first frame, so it sits exactly where the clip
+      // will. It only drifts in while there is no clip to show.
+      if (!s.painted) s.img.style.transform = `scale(${reduce ? 1 : (1 + local * 0.14).toFixed(3)})`;
     }
+    sceneLight = peakScene;
+    scrolled = y / vh;
+    wake();
 
     let peakCop = 0;
     for (let i = 0; i < N; i++) {
@@ -395,22 +470,84 @@ function mountScrollWorld(container, config) {
     ticking = false;
   }
 
-  function raf() {
+  // ---- the playhead ----
+  let playhead = -1, pace = 0;       // position on the film, and speed in frames a second
+  let scrolled = 0, sceneLight = 1;  // from read(): scroll in viewport heights, and the final fade
+  let running = false, lastTick = 0;
+  const GLIDE = coarse ? 0.12 : 0.2; // seconds to catch up; touch scrolling is already smooth
+
+  function wake() {
+    if (running || reduce) return;
+    running = true; lastTick = 0;
+    requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (!container.isConnected) { if (film) film.destroy(); film = null; return; }  // left the page
+    const dt = lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 1 / 60;
+    lastTick = now;
+    // Always aim for a whole frame: the picture is only ever a mix of two while moving.
+    const aim = Math.round(filmAt(scrolled));
+    if (playhead < 0) playhead = aim;
+    // A critically damped spring: speed itself has no jumps, so a mouse wheel's
+    // steps arrive as one movement. Timed, so 60Hz and 120Hz screens feel the same.
+    const w = 2 / GLIDE, k = w * dt, decay = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k);
+    const gap = playhead - aim, push = (pace + w * gap) * dt;
+    pace = (pace - w * push) * decay;
+    playhead = aim + (gap + push) * decay;
+    let still = Math.abs(playhead - aim) < 0.03 && Math.abs(pace) < 1;
+    if (still) { playhead = aim; pace = 0; }
+
+    if (film) still = film.show(playhead, pace, aim, sceneLight, dt) && still;
+    else still = showVideos(dt) && still;
+    if (still) { running = false; return; }
+    requestAnimationFrame(tick);
+  }
+
+  let shown = -1, heldFor = 0;   // which clip's <video> is on screen, and how long it has overstayed
+  function showVideos(dt) {
     const eps = isMobile() ? 0.02 : 0.008;   // coarser seek step on phones = fewer decodes
-    for (let i = 0; i < NSEG; i++) {
+    const at = segAt(playhead);
+    let settled = true;
+    for (let i = Math.max(0, at - 1); i <= Math.min(NSEG - 1, at + 1); i++) {
       const s = SEGMENTS[i];
-      if (!s.hasClip || !s.ready || !s.video) continue;
+      if (!s.ready || !s.video) continue;
       // Never queue a seek while the decoder is still resolving the last one.
       // On phones a fast flick would otherwise pile up seeks and freeze the clip;
-      // cur keeps lerping, so we snap to the latest target the moment it's free.
-      if (s.video.seeking) continue;
-      if (!s.visible && Math.abs(s.cur - s.target) < 0.002) continue;
-      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.18);
-      const dur = s.video.duration || 1;
-      const t = clamp(s.cur, 0, 0.999) * dur;
-      if (Math.abs(s.video.currentTime - t) > eps) { try { s.video.currentTime = t; } catch (e) {} }
+      // the playhead moves on, so the next seek goes straight to the latest frame.
+      if (s.video.seeking) { settled = false; continue; }
+      const t = frameTime(s, restFrame(s));
+      if (Math.abs(s.video.currentTime - t) > eps) { settled = false; try { s.video.currentTime = t; } catch (e) {} }
     }
-    requestAnimationFrame(raf);
+    // Hold the last clip until the next has something to show. A flight between
+    // scenes has no still of its own, only the next scene's, so it waits longest.
+    if (at !== shown) {
+      const s = SEGMENTS[at];
+      heldFor += dt;
+      if (s.painted || (shown >= 0 && s.kind === 'dive' && heldFor > 0.4)) { shown = at; heldFor = 0; } else if (shown >= 0) settled = false;
+    }
+    if (shown >= 0) SEGMENTS.forEach((s, i) => {
+      s.el.style.opacity = i === shown ? sceneLight : 0;
+      s.el.style.zIndex = i === shown ? '120' : '100';
+    });
+    return settled;
+  }
+
+  // ---- decode ahead and draw to a canvas where the browser can ----
+  let film = null;
+  if (!reduce && 'VideoDecoder' in window && 'EncodedVideoChunk' in window) {
+    film = createFilm(stage, SEGMENTS, {
+      segAt, length: filmLength, light: coarse, wake,
+      onSlow() {   // smooth and slightly softer beats sharp and lurching
+        if (isMobile() || !SEGMENTS.every(s => s.clipM)) return;
+        slowMachine = true; dropClips(); read();
+      },
+      onFail() {   // hand what has arrived to the <video> player instead
+        film = null;
+        SEGMENTS.forEach(s => { if (s.data) addVideo(s); });
+        read();
+      },
+    });
   }
 
   // iOS needs a user gesture before a muted video will decode/paint reliably. On the
@@ -447,7 +584,6 @@ function mountScrollWorld(container, config) {
   window.addEventListener('orientationchange', layout);
   window.addEventListener('load', layout);
   layout();
-  requestAnimationFrame(raf);
 
   // ---- helpers ----
   function el(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
@@ -459,6 +595,304 @@ function mountScrollWorld(container, config) {
     if (cta.secondary) h += `<a class="sw-btn sw-btn--ghost" href="${esc(cta.secondary.href || '#')}">${esc(cta.secondary.label)}</a>`;
     return h;
   }
+}
+
+/*
+  The film player. Clips are H.264 in short runs of frames that each start with a
+  complete picture (a "run" below; 8 frames in ours). It keeps two things:
+
+    - runs: every frame at full size, for the few runs around the playhead
+    - strips: just the first frame of every run, small, for whole clips nearby
+
+  Decoding aims to stay ahead of the playhead. When a flick outruns it, the strip
+  fills in, and the time goes on the frames where the scroll is going to stop.
+*/
+function createFilm(stage, SEGMENTS, opts) {
+  const { segAt, wake } = opts;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'sw-film'; canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  stage.appendChild(canvas);
+
+  const ID = 4096;               // frame id = clip * ID + frame; also its decoder timestamp
+  const DISSOLVE = 4;            // frames over which one clip melts into the next
+  const NEAR = 3;                // a sharp frame this close beats a small exact one
+  let W = 0, H = 0, tw = 0, th = 0;
+  let decoder = null, config = null, job = null, jobAge = 0, faults = 0, dead = false;
+  let rate = 240, timed = 0;     // frames decoded a second, measured as we go
+  const SLOW = 110;              // below this, full-size clips can't keep up with a scroll
+  let runs = new Map(), pool = [], dirty = false, last = '', lastClip = -1, missing = 0, heading = 1;
+  SEGMENTS.forEach((s, i) => { s.i = i; s.mp4 = null; s.strip = null; });
+
+  // Full-size frames are 8MB each at 1080p, 1.3MB on an upright phone.
+  const maxRuns = () => Math.max(3, Math.min(opts.light ? 6 : 5, Math.floor((opts.light ? 110e6 : 280e6) / (W * H * 4 * 8))));
+
+  function add(s) {
+    let m;
+    try { m = readMp4(s.data); } catch (e) { fail(); return; }
+    if (!config) {
+      config = { codec: m.codec, description: m.description, codedWidth: m.width, codedHeight: m.height };
+      VideoDecoder.isConfigSupported(config).then(r => { if (!r.supported) fail(); else wake(); }, fail);
+      W = canvas.width = m.width; H = canvas.height = m.height;
+      const small = Math.min(1, (opts.light ? 460 : 800) / Math.max(W, H));
+      tw = Math.round(W * small); th = Math.round(H * small);
+    }
+    s.mp4 = m;
+  }
+
+  function fail() {
+    if (dead) return;
+    destroy(); opts.onFail();
+  }
+
+  function clear() {
+    job = null; config = null;
+    if (decoder) { try { decoder.close(); } catch (e) {} decoder = null; }
+    runs.clear(); pool = []; last = ''; lastClip = -1; missing = 0;
+    SEGMENTS.forEach(s => { s.mp4 = null; s.strip = null; });
+    canvas.style.opacity = 0;
+  }
+  function destroy() { dead = true; clear(); canvas.width = canvas.height = 0; canvas.remove(); }
+
+  // ---- decoding: one job at a time ----
+  function start(next, samples) {
+    if (!decoder || decoder.state === 'closed') {
+      const mine = decoder = new VideoDecoder({
+        output: f => { if (mine === decoder) keep(f); f.close(); },
+        // Browsers take a decoder back when a tab sits idle. That isn't a fault:
+        // the next job simply asks for a new one.
+        error: e => {
+          if (mine !== decoder) return;
+          decoder = null; job = null;
+          if (e.name !== 'QuotaExceededError' && ++faults > 2) fail(); else wake();
+        },
+      });
+      decoder.configure(config);
+    }
+    const mine = job = next; jobAge = 0;
+    const began = performance.now();
+    try {
+      samples.forEach(x => decoder.decode(new EncodedVideoChunk({
+        type: x.key ? 'key' : 'delta', timestamp: next.s.i * ID + x.frame,
+        data: new Uint8Array(next.s.data, x.at, x.size),
+      })));
+    } catch (e) { job = null; decoder = null; if (++faults > 2) fail(); return; }
+    decoder.flush().then(() => {
+      if (job !== mine) return;
+      job = null; faults = 0;
+      if (mine.run) {
+        mine.run.level = mine.level;
+        const r = samples.length / Math.max(0.002, (performance.now() - began) / 1000);
+        // The first job includes starting the decoder up, so it doesn't count.
+        if (++timed === 2) rate = r; else if (timed > 2) rate += (r - rate) * 0.2;
+        if (timed === 4 && rate < SLOW) { opts.onSlow(); return; }
+      }
+      wake();
+    }, () => {});   // closed or reset: the error handler, or clear(), has dealt with it
+  }
+
+  function keep(f) {
+    if (!job) return;
+    const n = f.timestamp % ID;
+    if (job.run) {
+      if (job.run.frames[n]) return;
+      const c = pool.pop() || document.createElement('canvas');
+      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      (c.ctx = c.ctx || c.getContext('2d', { alpha: false })).drawImage(f, 0, 0, W, H);
+      job.run.frames[n] = c;
+    } else {
+      const st = job.s.strip, r = job.s.mp4.runOf[n];
+      if (!st) return;
+      st.ctx.drawImage(f, (r % st.cols) * tw, Math.floor(r / st.cols) * th, tw, th);
+      st.has[r] = true;
+    }
+    dirty = true;
+  }
+
+  const runKey = (s, r) => s.i * ID + r;
+  function runAt(pos) {   // the run holding a place on the film, if its clip has arrived
+    const s = SEGMENTS[segAt(Math.max(0, Math.min(opts.length, pos)))];
+    if (!s.mp4) return null;
+    const f = Math.max(s.a, Math.min(s.b, Math.floor(s.a + pos - s.f0)));
+    return { s, r: s.mp4.runOf[f] };
+  }
+
+  // What to decode next, most wanted first.
+  function plan(pos, pace, aim) {
+    const v = Math.abs(pace), comfortable = rate * 0.6;
+    if (Math.abs(aim - pos) > 0.5) heading = aim > pos ? 1 : -1;
+    // Every frame if there's time; every other one (nothing else is built from the
+    // ones left out) if not; and past that the strip carries it, so work on the
+    // place it is going to stop.
+    const level = v < comfortable ? 0 : v / 2 < comfortable ? 1 : 0;
+    const from = v / 2 < comfortable ? pos + heading * v * 8 / rate : aim;
+    const want = [], room = maxRuns();
+    for (let k = 0; k < room - 1; k++) want.push(runAt(from + heading * k * 8));
+    want.push(runAt(pos - heading * 8));
+    const seen = new Set(), list = want.filter(w => w && !seen.has(runKey(w.s, w.r)) && seen.add(runKey(w.s, w.r)));
+
+    // Let go of the furthest runs once there are too many.
+    if (runs.size > room) {
+      const where = run => Math.abs(run.s.f0 + run.s.mp4.runs[run.r].first - run.s.a - pos);
+      [...runs.entries()].filter(([key, run]) => !seen.has(key) && !(job && job.run === run))
+        .sort((p, q) => where(q[1]) - where(p[1])).slice(0, runs.size - room)
+        .forEach(([key, run]) => { pool.push(...Object.values(run.frames)); runs.delete(key); });
+      pool.length = Math.min(pool.length, 16);
+    }
+    const here = segAt(pos);
+    SEGMENTS.forEach(s => { if (s.strip && Math.abs(s.i - here) > 2) s.strip = null; });
+
+    const needs = w => { const run = runs.get(runKey(w.s, w.r)); return !run || run.level > level; };
+    const takeRun = w => {
+      const key = runKey(w.s, w.r), run = runs.get(key) || { s: w.s, r: w.r, frames: {}, level: 9 };
+      runs.set(key, run);
+      start({ s: w.s, run, level }, w.s.mp4.runs[w.r].samples.filter(x => !level || !x.spare));
+      return true;
+    };
+    const takeStrip = i => {
+      const s = SEGMENTS[i];
+      if (!s || !s.mp4) return false;
+      const all = s.mp4.runs;
+      if (!s.strip) {
+        const cols = Math.ceil(Math.sqrt(all.length)), c = document.createElement('canvas');
+        c.width = cols * tw; c.height = Math.ceil(all.length / cols) * th;
+        s.strip = { c, cols, has: [], ctx: c.getContext('2d', { alpha: false }) };
+      }
+      const todo = all.map((x, r) => r).filter(r => !s.strip.has[r]).slice(0, 5);
+      if (!todo.length) return false;
+      start({ s }, todo.map(r => all[r].samples[0]));
+      return true;
+    };
+    // Moving fast, the strips are what keeps the picture going, so they come first.
+    if (v > comfortable && (takeStrip(here) || takeStrip(here + heading))) return true;
+    // Standing still, fill in what's around us first: that is what the next scroll
+    // needs, and how a slow machine is found out before it matters.
+    const first = v < 1 ? list.find(needs) : list[0];
+    if (first && needs(first)) return takeRun(first);
+    if (takeStrip(here) || takeStrip(here + heading)) return true;
+    const next = list.find(needs);
+    if (next) return takeRun(next);
+    return takeStrip(here + heading * 2) || takeStrip(here - heading);
+  }
+
+  // ---- drawing ----
+  const sharp = (s, n) => { const run = runs.get(runKey(s, s.mp4.runOf[n])); return run && run.frames[n]; };
+  // The best picture we have for a place in a clip: [canvas, its name, x, y, w, h].
+  function picture(s, f) {
+    const n = Math.round(f);
+    for (let d = 0; d <= NEAR; d++) for (const m of d ? [n - d, n + d] : [n]) {
+      const c = m >= s.a && m <= s.b && sharp(s, m);
+      if (c) return [c, s.i + ':' + m, 0, 0, W, H];
+    }
+    if (s.strip) {
+      const r = s.mp4.runOf[n], has = s.strip.has, cols = s.strip.cols;
+      const pick = [n - s.mp4.runs[r].first > 4 ? r + 1 : r, r, r + 1, r - 1, r + 2, r - 2].find(q => has[q]);
+      if (pick !== undefined) return [s.strip.c, s.i + 's' + pick, (pick % cols) * tw, Math.floor(pick / cols) * th, tw, th];
+    }
+    return null;
+  }
+
+  function show(pos, pace, aim, light, dt) {
+    if (dead) return true;
+    const i = segAt(pos), s = SEGMENTS[i], f = Math.min(s.b, s.a + pos - s.f0);
+    const layers = [];
+    if (s.mp4) {
+      const n = Math.floor(f + 0.001), mix = f - n;
+      const lo = mix > 0.02 && n + 1 <= s.b && sharp(s, n), hi = lo && sharp(s, n + 1);
+      if (hi) layers.push([[lo, i + ':' + n, 0, 0, W, H], 1], [[hi, i + ':' + (n + 1), 0, 0, W, H], mix]);
+      else { const p = picture(s, f); if (p) layers.push([p, 1]); }
+      // Melt into the next clip over its last few frames, so that what little
+      // difference there is between the two pictures never shows as a cut.
+      const next = SEGMENTS[i + 1], left = s.b - f;
+      if (layers.length && next && next.mp4 && left < DISSOLVE) {
+        const p = picture(next, next.a);
+        if (p) layers.push([p, 1 - left / DISSOLVE]);
+      }
+    }
+    if (layers.length) {
+      missing = 0; lastClip = i;
+      const name = layers.map(l => l[0][1] + '@' + l[1].toFixed(2)).join();
+      if (name !== last || dirty) {
+        last = name;
+        layers.forEach(([p, alpha]) => { ctx.globalAlpha = alpha; ctx.drawImage(p[0], p[2], p[3], p[4], p[5], 0, 0, W, H); });
+      }
+    } else missing += dt;
+    dirty = false;
+    // Nothing for this place yet (a slow connection): hold the last picture for a
+    // moment, then let the still underneath show.
+    const covered = lastClip >= 0 && (layers.length || lastClip === i || missing < 0.4);
+    canvas.style.opacity = covered ? light : 0;
+
+    if (job) {
+      jobAge += dt;
+      if (jobAge > 4) { fail(); return true; }   // a decoder that never answers
+      return false;
+    }
+    return !(config && plan(pos, pace, aim)) && (layers.length > 0 || missing > 0.4 || lastClip < 0);
+  }
+
+  return { add, clear, destroy, show };
+}
+
+// Just enough of the MP4 format to find every frame of a one-track H.264 clip.
+function readMp4(data) {
+  const d = new DataView(data), u32 = p => d.getUint32(p);
+  const boxes = (p, end) => {
+    const out = {};
+    while (p + 8 <= end) {
+      const size = u32(p) || end - p, name = String.fromCharCode(d.getUint8(p + 4), d.getUint8(p + 5), d.getUint8(p + 6), d.getUint8(p + 7));
+      if (size < 8) break;
+      if (!out[name]) out[name] = [p + 8, p + size];
+      p += size;
+    }
+    return out;
+  };
+  let at = [0, data.byteLength];
+  for (const name of ['moov', 'trak', 'mdia', 'minf', 'stbl']) at = boxes(...at)[name];
+  const t = boxes(...at), entry = t.stsd[0] + 8;
+  const width = d.getUint16(entry + 32), height = d.getUint16(entry + 34);
+  const avcC = boxes(entry + 86, entry + u32(entry)).avcC;
+  const description = new Uint8Array(data.slice(avcC[0], avcC[1]));
+  const codec = 'avc1.' + [1, 2, 3].map(i => description[i].toString(16).padStart(2, '0')).join('');
+  const lengthSize = (description[4] & 3) + 1;
+
+  const expand = (box, read) => {   // run-length tables: [how many, value]
+    const out = [];
+    for (let i = 0, p = box[0] + 8; i < u32(box[0] + 4); i++, p += 8) for (let k = u32(p); k > 0; k--) out.push(read(p + 4));
+    return out;
+  };
+  const steps = expand(t.stts, u32), shifts = t.ctts ? expand(t.ctts, p => d.getInt32(p)) : [];
+  const keys = new Set();
+  if (t.stss) for (let i = 0; i < u32(t.stss[0] + 4); i++) keys.add(u32(t.stss[0] + 8 + i * 4) - 1);
+
+  const fixed = u32(t.stsz[0] + 4), count = u32(t.stsz[0] + 8), samples = [];
+  let time = 0;
+  for (let chunk = 0, rule = 0; samples.length < count; chunk++) {
+    const rules = u32(t.stsc[0] + 4), ruleAt = k => t.stsc[0] + 8 + k * 12;
+    while (rule + 1 < rules && u32(ruleAt(rule + 1)) <= chunk + 1) rule++;
+    let p = u32(t.stco[0] + 8 + chunk * 4);
+    for (let k = u32(ruleAt(rule) + 4); k > 0 && samples.length < count; k--) {
+      const i = samples.length, size = fixed || u32(t.stsz[0] + 12 + i * 4);
+      // "Spare" frames are ones no other frame is built from, so can be left out.
+      let spare = true;
+      for (let q = p; q + lengthSize < p + size;) {
+        let len = 0; for (let b = 0; b < lengthSize; b++) len = len * 256 + d.getUint8(q + b);
+        const head = d.getUint8(q + lengthSize), type = head & 31;
+        if (type >= 1 && type <= 5 && (head & 96)) spare = false;
+        q += lengthSize + len;
+      }
+      samples.push({ at: p, size, key: !t.stss || keys.has(i), spare, shown: time + (shifts[i] || 0) });
+      time += steps[i]; p += size;
+    }
+  }
+  samples.slice().sort((a, b) => a.shown - b.shown).forEach((x, i) => { x.frame = i; });
+  const runs = [], runOf = [];
+  samples.forEach(x => {
+    if (x.key) runs.push({ first: x.frame, samples: [] });
+    runs[runs.length - 1].samples.push(x);
+    runOf[x.frame] = runs.length - 1;
+  });
+  return { width, height, codec, description, runs, runOf };
 }
 
 function seedParticles(host, reduce) {
@@ -512,6 +946,7 @@ function injectCSS() {
   .sw-scene{position:absolute;inset:0;opacity:0;overflow:hidden;will-change:opacity;}
   .sw-scene__video,.sw-scene__still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;}
   .sw-scene__still{will-change:transform;} .sw-scene__video{z-index:1;opacity:0;transition:opacity .25s linear;} .sw-scene.has-clip .sw-scene__video{opacity:1;}
+  .sw-film{position:absolute;inset:0;z-index:130;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:0;transition:opacity .25s linear;}
   .sw-copylayer{position:fixed;inset:0;z-index:20;pointer-events:none;}
   .sw-copylayer::before{content:"";position:absolute;inset:0;opacity:var(--sw-scrim,1);transition:none;width:min(58vw,780px);background:linear-gradient(90deg,var(--sw-bg) 0%,color-mix(in srgb,var(--sw-bg) 82%,transparent) 34%,color-mix(in srgb,var(--sw-bg) 40%,transparent) 62%,transparent 100%);}
   .sw-copy{position:absolute;left:clamp(18px,5vw,64px);top:50%;transform:translateY(-50%);width:min(42vw,460px);opacity:0;will-change:opacity,transform;}
