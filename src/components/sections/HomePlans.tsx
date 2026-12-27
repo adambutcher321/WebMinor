@@ -1,0 +1,42 @@
+import { useId } from 'react';
+import Link from 'next/link';
+import { pricingTiers } from '@/data/pricing';
+import { ENQUIRY_PATH, HOME_PAGE_OFFER } from '@/data/offers';
+import styles from '@/app/home.module.css';
+
+/* Every plan and price on the homepage, read from the pricing page's data. */
+
+export default function HomePlans() {
+  // Rendered twice on the homepage (hidden copy + visible tail), so no fixed id.
+  const headingId = useId();
+  return (
+    <section className={styles.plans} aria-labelledby={headingId}>
+      <p className={styles.stripLabel}>Plans and prices</p>
+      <h2 id={headingId} className={styles.howHeading}>
+        Start at £{pricingTiers[0].monthlyFee} a month. Move up when you need more.
+      </h2>
+      <ul className={styles.planGrid}>
+        {pricingTiers.map((tier) => (
+          <li key={tier.slug}>
+            <h3>{tier.name}</h3>
+            <p className={styles.planPrice}>
+              £{tier.monthlyFee} <span>a month + VAT</span>
+            </p>
+            <p className={styles.planSetup}>
+              {tier.setupFee > 0 ? `£${tier.setupFee} + VAT to set up` : 'No design or set-up fee'}
+            </p>
+            <p className={styles.planLine}>{tier.tagline}</p>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.planActions}>
+        <Link href={ENQUIRY_PATH} className={styles.planCta}>
+          {HOME_PAGE_OFFER.cta}
+        </Link>
+        <Link href="/pricing" className={styles.workAll}>
+          What&rsquo;s in each plan
+        </Link>
+      </div>
+    </section>
+  );
+}

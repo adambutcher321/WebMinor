@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Phone, MessageCircle } from 'lucide-react';
+import { ENQUIRY_PATH, HOME_PAGE_OFFER } from '@/data/offers';
 import styles from './mobile-nav.module.css';
 
 // Same order as the desktop nav, so the two never disagree.
@@ -91,8 +92,8 @@ export default function MobileNav({ id, pathname, onNavigate }: MobileNavProps) 
           <MessageCircle className={styles.actionIcon} aria-hidden="true" />
           WhatsApp
         </a>
-        <Link href="/free-website-review" onClick={onNavigate} className={`${styles.action} ${styles.cta}`}>
-          Get my free website review
+        <Link href={ENQUIRY_PATH} onClick={onNavigate} className={`${styles.action} ${styles.cta}`}>
+          {HOME_PAGE_OFFER.cta}
           <ArrowRight className={styles.actionIcon} aria-hidden="true" />
         </Link>
       </div>

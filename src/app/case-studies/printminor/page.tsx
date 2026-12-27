@@ -250,7 +250,7 @@ export default function PrintMinorCaseStudy() {
             <h2 className={s.section}>Selling online, or need a site that gets found?</h2>
             <p className={s.small} style={{ marginTop: 20 }}>
               Online shops are quoted per job, because forty products and four thousand are different builds. For
-              most local businesses the three-page website design is free, with hosting at £50 a month + VAT.
+              most local businesses a three-page website is £50 a month + VAT, with no design fee.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-10 gap-y-5" style={{ marginTop: 32 }}>

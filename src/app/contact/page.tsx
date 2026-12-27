@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
+import ContactEnquiry from "./ContactEnquiry";
 import GoogleReviews from "@/components/sections/GoogleReviews";
 import { LocalBusinessSchema } from "@/components/seo/JsonLd";
+import { REPLY_TIME } from "@/data/offers";
 import s from "./contact.module.css";
 
 export const metadata: Metadata = {
   title: "Contact WebMinor — Get in Touch",
   description:
-    "Get in touch with WebMinor. Call 01752 845258, email hello@webminor.co.uk, or fill out the form for a free website review. Based in Saltash, Cornwall.",
+    "Get in touch with WebMinor. Call 01752 845258, email hello@webminor.co.uk, or fill in the form and see your new home page before you pay for it. Based in Saltash, Cornwall.",
 };
 
 type ContactRow = {
@@ -30,7 +31,7 @@ const contactRows: ContactRow[] = [
     label: "Email",
     value: "hello@webminor.co.uk",
     href: "mailto:hello@webminor.co.uk",
-    note: "Replies in under 2 hours",
+    note: "Opens your email",
   },
   {
     label: "WhatsApp",
@@ -83,8 +84,7 @@ export default function ContactPage() {
             </h1>
             <p className={`${s.body} mt-8 max-w-[54ch]`}>
               A new website, better Google rankings, or honest advice on what you
-              already have. Tell us which and we&apos;ll come back the same working
-              day.
+              already have. Tell me which and I&apos;ll come back to you {REPLY_TIME}.
             </p>
           </div>
         </section>
@@ -109,9 +109,9 @@ export default function ContactPage() {
             </div>
 
             <div className="pb-8">
-              <p className={s.micro}>Average reply</p>
+              <p className={s.micro}>Reply time</p>
               <p className={`${s.value} mt-3`}>
-                Under 2 hours, Monday to Friday
+                {REPLY_TIME.charAt(0).toUpperCase() + REPLY_TIME.slice(1)}, Monday to Friday
               </p>
             </div>
 
@@ -135,15 +135,8 @@ export default function ContactPage() {
 
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#F5F7FA1A] bg-[#151A21] p-6 sm:p-10">
-              <h2 className={s.section}>Get your free website review</h2>
-              <p className={`${s.body} mt-5 mb-10 max-w-[52ch]`}>
-                Fill this in and we&apos;ll look over your current site — or talk
-                through building one from scratch — and come back within two hours.
-              </p>
-              <LeadCaptureForm />
-            </div>
+          <div id="enquiry" className="order-first scroll-mt-28 lg:order-none lg:col-span-7">
+            <ContactEnquiry />
           </div>
         </section>
 

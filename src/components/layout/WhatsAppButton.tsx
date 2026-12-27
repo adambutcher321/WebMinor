@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 export default function WhatsAppButton() {
   const pathname = usePathname();
 
-  if (pathname?.startsWith('/launch') || pathname?.startsWith('/demo') || pathname === '/') {
+  if (pathname?.startsWith('/launch') || pathname?.startsWith('/demo')) {
     return null;
   }
 

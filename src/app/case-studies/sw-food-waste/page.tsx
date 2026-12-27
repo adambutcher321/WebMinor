@@ -123,7 +123,7 @@ export default function SwFoodWasteCaseStudy() {
       visit={{ label: "Visit swfoodwastecollection.co.uk", url: SITE }}
       cta={{
         heading: "Selling something people don't know they need yet?",
-        body: "If a rule change or a deadline creates your market, the site has to explain it before it sells anything. For most local businesses the three-page website design is free, with hosting at £50 a month + VAT.",
+        body: "If a rule change or a deadline creates your market, the site has to explain it before it sells anything. For most local businesses a three-page website is £50 a month + VAT, with no design fee.",
       }}
     />
   );

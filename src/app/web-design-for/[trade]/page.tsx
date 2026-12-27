@@ -5,7 +5,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { tradePages, findTradePage } from "@/data/tradePages";
 import { towns } from "@/data/towns";
 import { planSummary } from "@/data/pricing";
-import { FREE_DESIGN_OFFER } from "@/data/offers";
+import { HOME_PAGE_OFFER } from "@/data/offers";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 import { BreadcrumbSchema, FAQPageSchema, ServiceSchema } from "@/components/seo/JsonLd";
 
@@ -150,7 +150,7 @@ export default async function TradePage(props: PageProps<"/web-design-for/[trade
         <p className={`mt-6 ${prose}`}>
           Every plan, with what&apos;s included and the notice periods, is on the{" "}
           <Link href="/pricing" className="text-[#40E0FF] underline-offset-4 hover:underline">pricing page</Link>.
-          Not sure about free design against a monthly builder or doing it yourself?{" "}
+          Weighing this up against a cheaper monthly designer or doing it yourself?{" "}
           <Link
             href="/compare/free-website-design-vs-pay-monthly-vs-diy"
             className="text-[#40E0FF] underline-offset-4 hover:underline"
@@ -207,14 +207,14 @@ export default async function TradePage(props: PageProps<"/web-design-for/[trade
       {/* Lead capture */}
       <section className="max-w-4xl mx-auto mb-16 rounded-2xl border border-[#40E0FF]/20 bg-[#151A21] p-6 sm:p-14">
         <div className="text-center mb-8">
-          <p className={`${micro} text-[#40E0FF]`}>— Free website design</p>
-          <h2 className={`mt-3 ${h2}`}>Claim your free design</h2>
+          <p className={`${micro} text-[#40E0FF]`}>— See it before you pay</p>
+          <h2 className={`mt-3 ${h2}`}>Your home page, designed first</h2>
           <p className="mt-4 max-w-xl mx-auto text-[16px] leading-relaxed text-[#9AA3AF]">
             Tell me about your business and I&apos;ll design your home page first and send it to you as a private
-            link. The design is free; hosting is £50 a month + VAT once it&apos;s live.
+            link. If it isn&apos;t for you, you&apos;ve paid nothing. If it is, it&apos;s £50 a month + VAT once it&apos;s live.
           </p>
         </div>
-        <LeadCaptureForm prefilledBusiness={trade.formLabel} offer={FREE_DESIGN_OFFER} />
+        <LeadCaptureForm prefilledBusiness={trade.formLabel} offer={HOME_PAGE_OFFER} />
       </section>
 
       {/* Other trades */}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pricingTiers, socialBundleMonthly } from "@/data/pricing";
-import { FREE_DESIGN_OFFER } from "@/data/offers";
+import { HOME_PAGE_OFFER } from "@/data/offers";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 import { ArticleSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 
-/* Free design vs a pay-monthly designer vs a DIY builder. WebMinor's terms come
+/* WebMinor's no-design-fee plan vs a pay-monthly designer vs a DIY builder. WebMinor's terms come
    from src/data/pricing.ts so they can't drift from /pricing. Other providers
    are described by their model, not by name, using prices from their own public
    pages as checked on the dates given; DIY prices link to Squarespace's own
@@ -15,7 +15,7 @@ const PATH = "/compare/free-website-design-vs-pay-monthly-vs-diy";
 const PUBLISHED = "2026-11-26";
 
 const free = pricingTiers.find((t) => t.slug === "free")!;
-const starter = pricingTiers.find((t) => t.slug === "starter")!;
+const growth = pricingTiers.find((t) => t.slug === "growth")!;
 
 const title = "Free website design vs £20 a month vs DIY builders";
 const description =
@@ -31,7 +31,7 @@ const h2 = "text-[28px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em
 const prose = "text-[16px] sm:text-[17px] leading-[1.7] text-[#C4CAD3]";
 const link = "text-[#40E0FF] underline-offset-4 hover:underline";
 
-const columns = ["WebMinor free design", "Pay-monthly designer", "DIY builder"] as const;
+const columns = ["WebMinor Essential", "Pay-monthly designer", "DIY builder"] as const;
 
 const rows: { label: string; cells: [string, string, string] }[] = [
   {
@@ -85,7 +85,7 @@ const rows: { label: string; cells: [string, string, string] }[] = [
   {
     label: "Pages",
     cells: [
-      `Three: home, about and contact. More pages start on Starter at £${starter.setupFee} + £${starter.monthlyFee} a month + VAT.`,
+      `Three: home, about and contact. More pages start on Growth at £${growth.setupFee} + £${growth.monthlyFee} a month + VAT.`,
       "Varies, from a few pages to unlimited within a fair-use limit.",
       "As many as you have time to make.",
     ],
@@ -109,6 +109,7 @@ export default function ComparePage() {
         path={PATH}
         image="/images/og-default.jpg"
         datePublished={PUBLISHED}
+        dateModified="2026-12-27"
       />
       <BreadcrumbSchema trail={[{ name: "Free design vs pay monthly vs DIY", path: PATH }]} />
 
@@ -129,7 +130,7 @@ export default function ComparePage() {
           </p>
           <p className={`mt-5 ${prose}`}>
             I sell one of them, so read this knowing that. I&apos;ve described the other two by how they work
-            rather than by company, used prices from their own public pages, and said where my free plan is the
+            rather than by company, used prices from their own public pages, and said where my own plan is the
             worse choice. Prices were checked in September and November 2026 and exclude VAT unless I say so.
           </p>
         </header>
@@ -175,9 +176,9 @@ export default function ComparePage() {
         </section>
 
         <section className="max-w-3xl mx-auto mb-14">
-          <h2 className={h2}>Free design: how it works and what it costs</h2>
+          <h2 className={h2}>No design fee: how it works and what it costs</h2>
           <p className={`mt-6 ${prose}`}>
-            A designer builds your site for nothing and charges for hosting instead. With WebMinor that&apos;s
+            The designer charges nothing up front and earns from the hosting instead. With WebMinor that&apos;s
             three pages, home, about and contact, designed for your business, with your home page sent as a
             private link before the rest is built. {`Hosting is £${free.monthlyFee} a month plus VAT`} and you can
             leave with 30 days&apos; notice.
@@ -236,7 +237,7 @@ export default function ComparePage() {
             and don&apos;t mind learning the builder.{" "}
             <strong className="text-[#F5F7FA]">Choose a pay-monthly designer</strong> if the low monthly price
             matters most and you&apos;re happy to commit for a year or two.{" "}
-            <strong className="text-[#F5F7FA]">Choose the free design</strong> if you want someone else to design
+            <strong className="text-[#F5F7FA]">Choose WebMinor Essential</strong> if you want someone else to design
             and look after it, want to see it before paying anything, and want to be able to leave on a
             month&apos;s notice.
           </p>
@@ -254,14 +255,14 @@ export default function ComparePage() {
 
       <section className="max-w-4xl mx-auto rounded-2xl border border-[#40E0FF]/20 bg-[#151A21] p-6 sm:p-14">
         <div className="text-center mb-8">
-          <p className={`${micro} text-[#40E0FF]`}>— Free website design</p>
+          <p className={`${micro} text-[#40E0FF]`}>— See it before you pay</p>
           <h2 className={`mt-3 ${h2}`}>See your home page before you decide</h2>
           <p className="mt-4 max-w-xl mx-auto text-[16px] leading-relaxed text-[#9AA3AF]">
             Tell me about your business and I&apos;ll design the home page first and send it as a private link.
             If it isn&apos;t for you, you&apos;ve paid nothing.
           </p>
         </div>
-        <LeadCaptureForm offer={FREE_DESIGN_OFFER} />
+        <LeadCaptureForm offer={HOME_PAGE_OFFER} />
       </section>
     </main>
   );

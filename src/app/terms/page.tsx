@@ -1,3 +1,4 @@
+import { REPLY_TIME } from "@/data/offers";
 import type { Metadata } from "next";
 import LegalPageLayout, { type LegalSection } from "@/components/legal/LegalPageLayout";
 
@@ -46,7 +47,7 @@ const sections: LegalSection[] = [
         Where we offer a free website review or similar service, this is
         provided as a goodwill introduction to our services and doesn&apos;t
         create any binding obligation on either side. We aim to respond to
-        enquiries within 2 hours during business hours, but this is a target
+        enquiries {REPLY_TIME}, but this is a target
         rather than a guarantee.
       </p>
     ),

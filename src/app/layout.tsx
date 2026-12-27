@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import VideoBackground from "@/components/sections/VideoBackground";
+import PageBackground from "@/components/sections/PageBackground";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | WebMinor",
   },
   description:
-    "Free website design for Cornwall and Devon businesses, with hosting at £50 a month plus VAT, local SEO and Google Ads. A one-person studio in Saltash.",
+    "See your new website before you pay for it. Then it's £50 a month plus VAT, with no design fee. Web design for Cornwall and Devon from a one-person studio in Saltash.",
   metadataBase: new URL("https://www.webminor.co.uk"),
   // "./" resolves against each route's own path, so every page inherits a
   // self-referencing canonical without having to declare one.
@@ -56,23 +56,23 @@ export const metadata: Metadata = {
     locale: "en_GB",
     url: "https://www.webminor.co.uk",
     siteName: "WebMinor",
-    title: "WebMinor — Free Website Design for Local Businesses",
+    title: "WebMinor: see your new website before you pay for it",
     description:
-      "Your website designed free, hosting £50 a month plus VAT, and you see your home page first. A one-person studio in Saltash, Cornwall.",
+      "Your home page designed first and sent as a private link. Then it's £50 a month plus VAT, with no design fee. A one-person studio in Saltash, Cornwall.",
     images: [
       {
         url: "/images/og-default.jpg",
         width: 1200,
         height: 630,
-        alt: "WebMinor — Free Website Design for Local Businesses",
+        alt: "WebMinor: see your new website before you pay for it",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "WebMinor — Free Website Design for Local Businesses",
+    title: "WebMinor: see your new website before you pay for it",
     description:
-      "Your website designed free, hosting £50 a month plus VAT, and you see your home page first. A one-person studio in Saltash, Cornwall.",
+      "Your home page designed first and sent as a private link. Then it's £50 a month plus VAT, with no design fee. A one-person studio in Saltash, Cornwall.",
     images: ["/images/og-default.jpg"],
   },
   robots: {
@@ -95,7 +95,7 @@ export default function RootLayout({
         <OrganizationSchema />
         <WebSiteSchema />
         <FirstTouch />
-        <VideoBackground />
+        <PageBackground />
         <Header />
         <div className="relative z-10 flex flex-col min-h-full">
           {children}

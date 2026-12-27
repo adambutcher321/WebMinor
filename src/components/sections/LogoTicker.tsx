@@ -5,9 +5,9 @@ import { MapPin, History, PenTool, Server, Rocket, CalendarX, Phone } from 'luci
 const tools = [
   { name: 'Saltash, Cornwall', icon: MapPin },
   { name: 'In business since 2004', icon: History },
-  { name: 'Free website design', icon: PenTool },
-  { name: 'Hosting \u00a350 a month + VAT', icon: Server },
-  { name: 'Free sites live in seven working days', icon: Rocket },
+  { name: 'See your home page first', icon: PenTool },
+  { name: '\u00a350 a month + VAT, no design fee', icon: Server },
+  { name: 'Usually live in seven working days', icon: Rocket },
   { name: 'Cancel with 30 days\u2019 notice', icon: CalendarX },
   { name: '01752 845258', icon: Phone },
 ];

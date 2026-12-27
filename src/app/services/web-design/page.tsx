@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   // Written for the search result, not copied from the on-page subheading.
   title: "Website design for local businesses",
   description:
-    "Websites for local businesses and trades, designed and built in Saltash. The three-page design is free and hosting is £50 a month + VAT.",
+    "Websites for local businesses and trades, designed and built in Saltash. Three pages for £50 a month + VAT, no design fee, and you see the home page first.",
 };
 
 export default function WebDesignPage() {
@@ -20,9 +20,9 @@ export default function WebDesignPage() {
       hero="/world/svc-web-design-hero.webp"
       offers={{
         "@type": "Offer",
-        name: "Free website design",
+        name: "Essential website",
         description:
-          "A home page, a contact page and an about page, designed and built free. Hosting is £50 a month plus VAT; the domain name is paid for separately and changes after launch start at £25 plus VAT.",
+          "A home page, a contact page and an about page, with no design fee. £50 a month plus VAT including hosting; the domain name is paid for separately and changes after launch start at £25 plus VAT.",
         url: "https://www.webminor.co.uk/pricing",
         priceSpecification: [
           { "@type": "PriceSpecification", name: "Design and build", price: 0, priceCurrency: "GBP" },

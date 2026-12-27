@@ -5,12 +5,16 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Script from 'next/script';
 import LogoTicker from '@/components/sections/LogoTicker';
+import HomeHero from '@/components/sections/HomeHero';
+import HomeClients from '@/components/sections/HomeClients';
 import HomeHowItWorks from '@/components/sections/HomeHowItWorks';
+import HomePlans from '@/components/sections/HomePlans';
 import HomeWorkStrip from '@/components/sections/HomeWorkStrip';
 import HomeTechStrip from '@/components/sections/HomeTechStrip';
 import Footer from '@/components/layout/Footer';
 import { LocalBusinessSchema } from '@/components/seo/JsonLd';
 import { towns } from '@/data/towns';
+import { ENQUIRY_PATH, HOME_PAGE_OFFER } from '@/data/offers';
 import styles from './home.module.css';
 
 declare global {
@@ -32,23 +36,27 @@ declare global {
   holds on each scene for about as long as it did before, inside two-thirds of
   the page height. Connectors are pure transit between scenes and carry no copy,
   so they are the cheapest thing on the page to shorten.
+
+  The first scene is Mission Control seen through the opening screen
+  (HomeHero): it carries the headline, the price and the buttons, so the scene
+  itself has no copy. It runs a little longer than the others because the
+  client sites spend most of its first screen flying past the camera, and the
+  room deserves a moment to itself once they have gone.
 */
 const SECTIONS = [
   {
     id: 'mission', label: 'Mission Control',
     still: '/world/mission.webp', clip: '/world/vid/mission.mp4', clipMobile: '/world/vid/mission-m.mp4',
-    accent: '#40E0FF', scroll: 1.05, linger: 0.45,
-    eyebrow: 'WebMinor · Saltash, Cornwall', title: 'Your website, designed free.',
-    body: 'Hosting is £50 a month plus VAT. That gets you a home page, a contact page and an about page, usually live within seven working days of getting your words and photos.',
-    tags: [] as string[],
+    accent: '#40E0FF', scroll: 1.5, linger: 0.35,
+    eyebrow: '', title: '', body: '', tags: [] as string[],
   },
   {
     id: 'design', label: 'The Design Bay',
     still: '/world/design.webp', clip: '/world/vid/design.mp4', clipMobile: '/world/vid/design-m.mp4',
     accent: '#5B3DF0', linger: 0.4,
-    eyebrow: 'Website design', title: 'See your home page first.',
-    body: 'Your home page gets designed first and sent to you as a private link, so you can see where it\u2019s heading before the rest is built.',
-    tags: ['Designed in Saltash', 'Private link first'],
+    eyebrow: 'Website design', title: 'Designed around your business, not a template.',
+    body: 'Your colours, your photos, your words. The home page comes first, as a private link, and the contact and about pages follow. It\u2019s usually live within seven working days of getting your words and photos.',
+    tags: ['Home page first', 'Private link'],
   },
   {
     id: 'cargo', label: 'The Cargo Bay',
@@ -63,8 +71,8 @@ const SECTIONS = [
     still: '/world/core.webp', clip: '/world/vid/core.mp4', clipMobile: '/world/vid/core-m.mp4',
     accent: '#5B3DF0', linger: 0.4,
     eyebrow: 'Enquiries', title: 'Every enquiry lands on your phone.',
-    body: 'The Growth plan adds click-to-call and WhatsApp buttons, so a customer standing on a driveway in Torpoint reaches you in one tap.',
-    tags: ['Click-to-call', 'WhatsApp'],
+    body: 'Your number sits at the top of every page and rings when it\u2019s tapped. The Growth plan adds WhatsApp too, so a customer standing on a driveway in Torpoint can reach you either way.',
+    tags: ['Tap to call', 'WhatsApp on Growth'],
   },
   {
     id: 'signal', label: 'The Signal Tower',
@@ -78,11 +86,11 @@ const SECTIONS = [
     id: 'finale', label: 'Deep Space',
     still: '/world/finale.webp', clip: '/world/vid/finale.mp4', clipMobile: '/world/vid/finale-m.mp4',
     accent: '#2563EB', scroll: 1.05, linger: 0.4,
-    eyebrow: 'Part of Able Print Ltd & PrintMinor · since 2004', title: 'We don\u2019t build websites. We launch businesses.',
-    body: 'Over twenty years of making things look right. One person designs it, builds it and picks up the phone. Shops, automation and bigger builds are quoted per job.',
+    eyebrow: 'Part of Able Print Ltd & PrintMinor · since 2004', title: 'Ready to see yours?',
+    body: 'Tell me what you do and I\u2019ll design your home page first. One person designs it, builds it and picks up the phone.',
     tags: [] as string[],
     cta: {
-      primary: { label: 'Claim your free design', href: '/contact' },
+      primary: { label: HOME_PAGE_OFFER.cta, href: ENQUIRY_PATH },
       secondary: { label: 'See pricing', href: '/pricing' },
     },
   },
@@ -138,7 +146,6 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
       // The engine's own topbar (brand / nav / filled CTA) is switched off:
       // this page renders its own header as plain text.
       nav: false,
-      hint: 'scroll to fly in',
       diveScroll: 0.9,
       connScroll: 0.4,
       sections: SECTIONS,
@@ -163,6 +170,7 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
   return (
     <>
       <LocalBusinessSchema />
+      <HomeHero />
       {/*
         The scroll-world experience below is built entirely client-side by a
         vanilla-JS canvas/video engine, so a crawler or AI bot that doesn't
@@ -172,8 +180,8 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
         crawlable rather than a JS-only page.
       */}
       <div className="sr-only">
-        <h1>{SECTIONS[0].title}</h1>
-        {SECTIONS.map((s) => (
+        {/* The first scene's copy is HomeHero's, which is real HTML already. */}
+        {SECTIONS.slice(1).map((s) => (
           <section key={s.id} aria-label={s.label}>
             <h2>{s.eyebrow}: {s.title}</h2>
             <p>{s.body}</p>
@@ -184,11 +192,12 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
             )}
           </section>
         ))}
-        <Link href="/contact">Claim your free design</Link>
+        <Link href={ENQUIRY_PATH}>{HOME_PAGE_OFFER.cta}</Link>
         <Link href="/pricing">See pricing</Link>
         {/* The tail below is portalled after hydration, so its copy is
             repeated here for crawlers that read the server HTML only. */}
         <HomeHowItWorks />
+        <HomePlans />
         {/* Likewise the footer's town links: without these the homepage's
             server HTML links to none of the /web-design/<town> pages. */}
         <nav aria-label="Areas covered">
@@ -229,15 +238,17 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
       />
       {hydrated && createPortal(
         <div className={styles.tail} style={{ zIndex: 45 }}>
-          {/* The work comes first, straight off the end of the flight: below
-              the steps it sat about 9,000px down and most visitors never got there. */}
+          {/* Real clients straight off the end of the flight, then their
+              reviews, then the concept builds that show the range. */}
+          <HomeClients />
+          {reviews}
           <HomeWorkStrip />
           <div className={styles.strip}>
             <p className={styles.stripLabel}>The short version</p>
             <LogoTicker />
           </div>
           <HomeHowItWorks motion />
-          {reviews}
+          <HomePlans />
           <HomeTechStrip />
           <Footer force />
         </div>,

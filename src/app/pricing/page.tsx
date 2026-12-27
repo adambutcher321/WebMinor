@@ -5,32 +5,33 @@ import PricingCards from "./PricingCards";
 import GoogleReviews from "@/components/sections/GoogleReviews";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 import { FAQPageSchema, PricingSchema } from "@/components/seo/JsonLd";
+import { HOME_PAGE_OFFER } from "@/data/offers";
 import { pricingTiers, socialBundle, socialBundleMonthly } from "@/data/pricing";
 
 export const metadata: Metadata = {
-  title: "Website Prices: Free Design, £50/mo Hosting",
-  description: `Free website design with hosting at £${socialBundle.hostingFee} a month + VAT, or £${socialBundleMonthly} with ${socialBundle.postsPerWeek} social posts a week. Bigger plans from £69 to £199 a month + VAT.`,
+  title: "Website Prices: £50 a Month, No Design Fee",
+  description: `A three-page website for £${socialBundle.hostingFee} a month + VAT with no design fee, or £${socialBundleMonthly} with ${socialBundle.postsPerWeek} social posts a week. Bigger plans from £69 to £199 a month + VAT.`,
 };
 
 const faqs = [
   {
-    question: "What exactly do I get with the free website design?",
+    question: "What exactly do I get for £50 a month?",
     answer:
-      "Three pages: a home page, a contact us page and an about us page. We design and build them for free, the way you want them: your colours, your images, and a video or a still picture at the top of the home page. You then pay £50 a month plus VAT for hosting, which covers the server and the SSL certificate. You also pay for your domain name. Changes after the site is live are £25 + VAT for a small one, such as new wording or a photo swap, and £50 an hour + VAT for anything bigger, quoted before we start. Extra pages, SEO and ads are not part of the free design; they start on Starter.",
+      "Three pages: a home page, a contact us page and an about us page. They're designed and built the way you want them: your colours, your images, and a video or a still picture at the top of the home page. There's no design fee. It's £50 a month plus VAT, which covers the server and the security certificate. You also pay for your domain name. Changes after the site is live are £25 + VAT for a small one, such as new wording or a photo swap, and £50 an hour + VAT for anything bigger, quoted before I start. SEO starts on Starter, extra pages on Growth and Google Ads on Dominate.",
   },
   {
-    question: "How can the design be free?",
+    question: "Why is there no design fee?",
     answer:
-      "Because you stay for the hosting. The design costs you nothing and the £50 a month plus VAT is where we earn our keep, so it only works if the site is good enough that you want to keep it. Your home page is designed first and sent to you as a private link, so you can see where it's heading before the rest is built.",
+      "Because you stay for the hosting. The £50 a month plus VAT is where I earn my keep, so it only works if the site is good enough that you want to keep it. Your home page is designed first and sent to you as a private link. If it isn't for you, you've paid nothing.",
   },
   {
     question: "Can you look after my social media as well?",
-    answer: `Yes. Add ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms} to the free website and it's £${socialBundleMonthly} a month plus VAT altogether: the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. You send photos of your work and a few notes, and the posts are written, designed and scheduled for you. It runs month to month with 30 days' notice, on the same terms as the free plan. Social media on its own, without a website, is quoted separately.`,
+    answer: `Yes. Add ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms} to the Essential website and it's £${socialBundleMonthly} a month plus VAT altogether: the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. You send photos of your work and a few notes, and the posts are written, designed and scheduled for you. It runs month to month with 30 days' notice, on the same terms as Essential. Social media on its own, without a website, is quoted separately.`,
   },
   {
     question: "Are there any hidden costs or setup fees I should know about?",
     answer:
-      "No hidden costs, ever. The setup fee and monthly fee are clearly listed for each plan. Hosting, SSL, and support are all included in your monthly fee. On the free design plan, your domain name is paid for separately, and changes after launch are £25 + VAT for a small one or £50 an hour + VAT for bigger work, always quoted first. The only optional extra is Google Ads spend if you're on the Dominate plan — and we'll agree a budget with you before spending a penny.",
+      "No hidden costs, ever. The setup fee and monthly fee are clearly listed for each plan. Hosting, SSL, and support are all included in your monthly fee. On Essential, your domain name is paid for separately, and changes after launch are £25 + VAT for a small one or £50 an hour + VAT for bigger work, always quoted first. The only optional extra is Google Ads spend if you're on the Dominate plan — and we'll agree a budget with you before spending a penny.",
   },
   {
     question: "Can I upgrade or downgrade my plan later?",
@@ -40,22 +41,22 @@ const faqs = [
   {
     question: "What happens if I cancel?",
     answer:
-      "You can cancel any time with 30 days' notice. On the free design plan the site stays with us, because the design was free in return for the hosting. On paid plans, what you take with you is set out in the written agreement for your project.",
+      "You can cancel any time with 30 days' notice. On Essential the site stays with me, because the hosting is what pays for the design. On paid plans, what you take with you is set out in the written agreement for your project.",
   },
   {
     question: "Do I own my website?",
     answer:
-      "On the free design plan, no. We design and build the site for nothing, and in return it stays ours while you pay to host it. On paid plans, ownership is set out in the written agreement for your project, before any work starts.",
+      "On Essential, no. There's no design fee, and in return the site stays mine while you pay to host it. On paid plans, ownership is set out in the written agreement for your project, before any work starts.",
   },
   {
     question: "How quickly will I get my website?",
     answer:
-      "Free sites are usually live within 7 working days of receiving your content, and most Starter and Growth sites within 5. Dominate builds with custom copywriting and multi-page sites typically take 10–14 days. We'll give you a clear timeline before we start.",
+      "Essential sites are usually live within 7 working days of receiving your content, and most Starter and Growth sites within 5. Dominate builds with custom copywriting and multi-page sites typically take 10–14 days. We'll give you a clear timeline before we start.",
   },
   {
     question: "Is there a contract or minimum term?",
     answer:
-      "No long-term contracts. The free design plan and Starter are rolling monthly. Growth and Dominate have a 3-month minimum, because SEO and ads take a few months to start working, and are rolling monthly after that. Whichever plan you are on, you can cancel with 30 days' notice once any minimum term is up.",
+      "No long-term contracts. Essential and Starter are rolling monthly. Growth and Dominate have a 3-month minimum, because SEO and ads take a few months to start working, and are rolling monthly after that. Whichever plan you are on, you can cancel with 30 days' notice once any minimum term is up.",
   },
 ];
 
@@ -86,10 +87,10 @@ export default function PricingPage() {
             <span className="text-[#40E0FF]">pricing</span>
           </h1>
           <p className="text-lg text-[#9AA3AF] max-w-2xl mx-auto leading-relaxed">
-            Every price is on this page. The free plan and Starter run month
-            to month, and Growth and Dominate have a three-month minimum. The
-            website design is free, and your home page is sent to you as a
-            private link before the rest is built.
+            Every price is on this page. Whichever one you choose, your
+            home page is designed first and sent to you as a private link.
+            Essential and Starter run month to month, and Growth and Dominate
+            have a three-month minimum.
           </p>
         </div>
       </section>
@@ -109,7 +110,7 @@ export default function PricingPage() {
             </span>
           </h2>
           <p className="text-[#9AA3AF] text-base leading-relaxed max-w-2xl">
-            {`The free website design, plus ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms}, written, designed and scheduled from the photos and notes you send. That's the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. Month to month with 30 days' notice, on the same terms as the free plan.`}
+            {`The Essential website, plus ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms}, written, designed and scheduled from the photos and notes you send. That's the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. Month to month with 30 days' notice, on the same terms as Essential.`}
           </p>
         </div>
         <div className="flex shrink-0 gap-3">
@@ -132,8 +133,8 @@ export default function PricingPage() {
           </h2>
           <p className="text-[#9AA3AF] text-base leading-relaxed max-w-2xl">
             Online shops, bespoke builds, automation and CRM set-ups, and
-            brand work are quoted per job. The work page has ten builds to
-            click through first.
+            brand work are quoted per job. The work page has live client
+            sites and ten concept builds to click through first.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">
@@ -144,7 +145,7 @@ export default function PricingPage() {
             See the work
           </Link>
           <Link
-            href="/contact"
+            href="/contact#enquiry"
             className="rounded-xl bg-[#40E0FF] px-5 py-3 font-[family-name:var(--font-sora)] text-base font-semibold text-[#0B0D10] transition-colors hover:bg-[#7AEAFF]"
           >
             Talk it through
@@ -193,16 +194,17 @@ export default function PricingPage() {
             — Get Started
           </p>
           <h2 className="font-[family-name:var(--font-sora)] text-3xl sm:text-4xl font-bold text-white mb-4">
-            Ready to grow your{" "}
-            <span className="text-[#40E0FF]">business?</span>
+            Ready to see{" "}
+            <span className="text-[#40E0FF]">yours?</span>
           </h2>
           <p className="text-[#9AA3AF] max-w-xl mx-auto">
-            Start with a free website review. We&apos;ll show you exactly
-            what&apos;s holding you back and recommend the right plan for your
-            business.
+            Tell me about your business and I&apos;ll design your home page
+            first and send it as a private link. If it isn&apos;t for you,
+            you&apos;ve paid nothing. Not sure which plan? Say so and
+            I&apos;ll suggest one.
           </p>
         </div>
-        <LeadCaptureForm />
+        <LeadCaptureForm offer={HOME_PAGE_OFFER} />
       </section>
       </div>
     </main>

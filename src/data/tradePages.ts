@@ -48,11 +48,11 @@ export const tradePages: TradePage[] = [
     cardLine: "Emergency call-outs, boiler work and the towns you'll drive to.",
     metaTitle: "Websites for Plumbers in Cornwall and Devon",
     metaDescription:
-      "What a plumber's website needs: a number that rings in one tap, a page per service, your Gas Safe details and the towns you cover. Design free, hosting £50/mo + VAT.",
+      "What a plumber's website needs: a number that rings in one tap, a page per service, your Gas Safe details and the towns you cover. No design fee, £50/mo + VAT.",
     h1: "Websites for plumbers",
     intro: [
       "Most people find a plumber in one of two moods. Either water is coming through the ceiling and they want someone today, or they're planning a bathroom or a new boiler and they're comparing three firms over a week. A plumber's website has to work for both, and the first one decides more jobs than the second.",
-      "I design plumbing websites from Saltash for firms across Cornwall and Devon. The three-page design is free and hosting is £50 a month plus VAT, or there are plans with more pages and local SEO if you want to be found beyond your own name.",
+      "I design plumbing websites from Saltash for firms across Cornwall and Devon. A three-page site is £50 a month plus VAT with no design fee, or there are plans with more pages and local SEO if you want to be found beyond your own name.",
     ],
     needsHeading: "What a plumber's website has to do",
     needs: [
@@ -100,7 +100,7 @@ export const tradePages: TradePage[] = [
     },
     altPlan: {
       slug: "free",
-      why: "If you're already busy from recommendations and just need somewhere for people to check you're real, the free three-page design does that: what you do, where you work, who you are and how to ring you.",
+      why: "If you're already busy from recommendations and just need somewhere for people to check you're real, the three-page Essential plan does that: what you do, where you work, who you are and how to ring you.",
     },
     questions: [
       {
@@ -117,7 +117,7 @@ export const tradePages: TradePage[] = [
       },
     ],
     readMore: { href: "/blog/plumbers-plymouth-local-jobs", title: "How Plymouth plumbers get more local jobs from Google" },
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
   {
     slug: "electricians",
@@ -127,11 +127,11 @@ export const tradePages: TradePage[] = [
     cardLine: "EICRs, rewires and consumer units, each with its own page.",
     metaTitle: "Websites for Electricians in Cornwall and Devon",
     metaDescription:
-      "What an electrician's website needs: a page per service, your scheme registration, landlord EICRs and the towns you cover. Design free, hosting £50/mo + VAT.",
+      "What an electrician's website needs: a page per service, your scheme registration, landlord EICRs and the towns you cover. No design fee, £50/mo + VAT.",
     h1: "Websites for electricians",
     intro: [
       "People hiring an electrician are letting someone into their home to work on something that can hurt them, so they want to see who you are and that you're registered before they ring. A good electrician's website answers those questions in the first screen and then gets out of the way.",
-      "I design electricians' websites from Saltash for firms in Cornwall and Devon. The three-page design is free with hosting at £50 a month plus VAT, and the bigger plans add pages for each service and local SEO.",
+      "I design electricians' websites from Saltash for firms in Cornwall and Devon. A three-page site is £50 a month plus VAT with no design fee, and the bigger plans add pages for each service and local SEO.",
     ],
     needsHeading: "What an electrician's website has to do",
     needs: [
@@ -188,11 +188,11 @@ export const tradePages: TradePage[] = [
       },
       {
         q: "What will it cost me?",
-        a: "The three-page design is free and hosting is £50 a month plus VAT. Growth, with five pages and local SEO, is £299 to set up and £99 a month plus VAT, with a three-month minimum. Every price is on the pricing page.",
+        a: "A three-page site is £50 a month plus VAT with no design fee. Growth, with five pages and local SEO, is £299 to set up and £99 a month plus VAT, with a three-month minimum. Every price is on the pricing page.",
       },
     ],
     readMore: { href: "/blog/electricians-website-guide-2026", title: "5 things every South West electrician's website needs in 2026" },
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
   {
     slug: "roofers",
@@ -202,11 +202,11 @@ export const tradePages: TradePage[] = [
     cardLine: "Storm repairs now, new roofs later, and photos that prove the work.",
     metaTitle: "Websites for Roofers in Cornwall and Devon",
     metaDescription:
-      "What a roofer's website needs: storm-repair calls, photos of finished roofs, the roof types you do and where you work. Design free, hosting £50/mo + VAT.",
+      "What a roofer's website needs: storm-repair calls, photos of finished roofs, the roof types you do and where you work. No design fee, £50/mo + VAT.",
     h1: "Websites for roofers",
     intro: [
       "In Cornwall and Devon roofing work comes in waves. A winter gale brings a week of slipped slates and leaking valleys, and the rest of the year is re-roofs, flat roofs, chimneys and guttering that people plan and compare. A roofer's website has to catch the first and win the second.",
-      "I design roofers' websites from Saltash. The three-page design is free with hosting at £50 a month plus VAT, and the bigger plans add a page for each kind of roof and local SEO.",
+      "I design roofers' websites from Saltash. A three-page site is £50 a month plus VAT with no design fee, and the bigger plans add a page for each kind of roof and local SEO.",
     ],
     needsHeading: "What a roofer's website has to do",
     needs: [
@@ -258,14 +258,14 @@ export const tradePages: TradePage[] = [
       },
       {
         q: "Can I update the gallery myself?",
-        a: "Send me the photos and I'll add them; small changes are £25 plus VAT on the free plan. On Dominate, monthly updates are part of the plan.",
+        a: "Send me the photos and I'll add them; small changes are £25 plus VAT on the Essential plan. On Dominate, monthly updates are part of the plan.",
       },
       {
         q: "Will you write the pages about flat roofs and so on?",
         a: "On Dominate the copywriting is included. On the other plans I'll shape and tidy what you send, so it helps if you tell me in your own words how you do each job.",
       },
     ],
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
   {
     slug: "builders",
@@ -275,11 +275,11 @@ export const tradePages: TradePage[] = [
     cardLine: "Extensions, conversions and renovations, shown project by project.",
     metaTitle: "Websites for Builders in Cornwall and Devon",
     metaDescription:
-      "What a builder's website needs: project pages with photos, the work you want more of, and the towns you build in. Design free, hosting £50/mo + VAT.",
+      "What a builder's website needs: project pages with photos, the work you want more of, and the towns you build in. No design fee, £50/mo + VAT.",
     h1: "Websites for builders",
     intro: [
       "Nobody hires a builder for an extension after one look at a website. They read, they compare, they ask around and they come back to your site two or three times before they ring. That makes a builder's website less about grabbing a call and more about showing, project by project, what you've done and how you work.",
-      "I design builders' websites from Saltash for firms across Cornwall and Devon. The three-page design is free with hosting at £50 a month plus VAT, and the bigger plans have room for project pages and local SEO.",
+      "I design builders' websites from Saltash for firms across Cornwall and Devon. A three-page site is £50 a month plus VAT with no design fee, and the bigger plans have room for project pages and local SEO.",
     ],
     needsHeading: "What a builder's website has to do",
     needs: [
@@ -338,7 +338,7 @@ export const tradePages: TradePage[] = [
         a: "Yes. Dominate includes multi-town local SEO, so the places you work get their own mentions and, where there's enough to say, their own pages.",
       },
     ],
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
   {
     slug: "cafes",
@@ -348,11 +348,11 @@ export const tradePages: TradePage[] = [
     cardLine: "Opening hours that match Google, and a menu people can read.",
     metaTitle: "Websites for Cafés in Cornwall and Devon",
     metaDescription:
-      "What a café's website needs: opening hours that match Google, a menu as text not a PDF, directions and your Instagram. Design free, hosting £50/mo + VAT.",
+      "What a café's website needs: opening hours that match Google, a menu as text not a PDF, directions and your Instagram. No design fee, £50/mo + VAT.",
     h1: "Websites for cafés",
     intro: [
       "A café's customers mostly want three things from its website: are you open, what's on the menu, and how do I get there. Visitors to Looe, Newquay or Wadebridge ask those questions on their phones, often from the car park or the beach, and pick whoever answers fastest.",
-      "I design café websites from Saltash for independents across Cornwall and Devon. The three-page design is free with hosting at £50 a month plus VAT, and there's a plan that adds your social media for £89 a month plus VAT altogether.",
+      "I design café websites from Saltash for independents across Cornwall and Devon. A three-page site is £50 a month plus VAT with no design fee, and there's a plan that adds your social media for £89 a month plus VAT altogether.",
     ],
     needsHeading: "What a café's website has to do",
     needs: [
@@ -396,16 +396,16 @@ export const tradePages: TradePage[] = [
       "Most of these are decided on Google Maps, by your Business Profile, its photos and reviews, and whether you're open at the time. The website backs the profile up and answers the questions the profile can't, such as the full menu.",
     plan: {
       slug: "bundle",
-      why: "The website and social media plan suits most cafés: the free three-page design, hosted, plus three posts a week on your Facebook and Instagram, written, designed and scheduled from the photos and notes you send. It's £89 a month plus VAT altogether, month to month.",
+      why: "The website and social media plan suits most cafés: a three-page website, hosted, plus three posts a week on your Facebook and Instagram, written, designed and scheduled from the photos and notes you send. It's £89 a month plus VAT altogether, month to month.",
     },
     altPlan: {
       slug: "free",
-      why: "If you already handle your own social media, the free design on its own gives you a home page with your hours and menu, an about page and a contact page for £50 a month plus VAT.",
+      why: "If you already handle your own social media, Essential on its own gives you a home page with your hours and menu, an about page and a contact page for £50 a month plus VAT.",
     },
     questions: [
       {
         q: "Can I change the menu myself?",
-        a: "On the free plan, send me the changes and a small one is £25 plus VAT. If your menu changes every week, it's better to keep a core menu on the site and put the specials on Instagram, which the site links to.",
+        a: "On the Essential plan, send me the changes and a small one is £25 plus VAT. If your menu changes every week, it's better to keep a core menu on the site and put the specials on Instagram, which the site links to.",
       },
       {
         q: "Should I display my food hygiene rating?",
@@ -416,7 +416,7 @@ export const tradePages: TradePage[] = [
         a: "If you already use a booking service, the site can link to it from every page. A booking system built into the site is a bigger job and is quoted separately.",
       },
     ],
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
   {
     slug: "salons",
@@ -426,11 +426,11 @@ export const tradePages: TradePage[] = [
     cardLine: "A price list, a booking button and your work on show.",
     metaTitle: "Websites for Hair and Beauty Salons in Cornwall and Devon",
     metaDescription:
-      "What a salon's website needs: a clear price list, a booking button that goes to your booking system, and your work on show. Design free, hosting £50/mo + VAT.",
+      "What a salon's website needs: a clear price list, a booking button that goes to your booking system, and your work on show. No design fee, £50/mo + VAT.",
     h1: "Websites for hair and beauty salons",
     intro: [
       "A salon's website has one job above the rest: get someone from 'I need a cut' to a booked appointment with as few taps as possible. Most clients look at your prices and your work, then want a button that books them in.",
-      "I design salon websites from Saltash for hairdressers, barbers, nail and beauty salons across Cornwall and Devon. The three-page design is free with hosting at £50 a month plus VAT, and there's a plan that adds your social media for £89 a month plus VAT altogether.",
+      "I design salon websites from Saltash for hairdressers, barbers, nail and beauty salons across Cornwall and Devon. A three-page site is £50 a month plus VAT with no design fee, and there's a plan that adds your social media for £89 a month plus VAT altogether.",
     ],
     needsHeading: "What a salon's website has to do",
     needs: [
@@ -469,7 +469,7 @@ export const tradePages: TradePage[] = [
       "Treatment-and-town searches like 'balayage Truro' are where a page on your own site helps. 'Near me' searches lean on your Google Business Profile, its photos and its reviews.",
     plan: {
       slug: "bundle",
-      why: "The website and social media plan suits most salons: the free three-page design, hosted, plus three posts a week on your Facebook and Instagram made from the photos of your work you send. £89 a month plus VAT altogether, month to month.",
+      why: "The website and social media plan suits most salons: a three-page website, hosted, plus three posts a week on your Facebook and Instagram made from the photos of your work you send. £89 a month plus VAT altogether, month to month.",
     },
     altPlan: {
       slug: "starter",
@@ -489,7 +489,7 @@ export const tradePages: TradePage[] = [
         a: "Yes, and you can keep your address private: the site can show the area you work in rather than your street, and your Google Business Profile can be set up the same way.",
       },
     ],
-    updated: "2026-11-26",
+    updated: "2026-12-27",
   },
 ];
 

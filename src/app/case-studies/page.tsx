@@ -10,9 +10,9 @@ import WorkMotion from "./WorkMotion";
 import s from "./case-studies.module.css";
 
 export const metadata: Metadata = {
-  title: "Work: Concept Builds and Case Studies",
+  title: "Our Work: Live Client Websites and Concept Builds",
   description:
-    "Ten concept brands designed and built end to end by WebMinor, and case studies of four real sites: SW Food Waste Collection, Eye Love Frames in Saltash, The Artisan Seamstress near Plymouth, and PrintMinor, our sister business's online print shop.",
+    "Four live websites with a case study each: SW Food Waste Collection, Eye Love Frames in Saltash, The Artisan Seamstress near Plymouth, and PrintMinor, our own online print shop. Plus ten concept sites to click through.",
 };
 
 /* ------------------------------------------------------------------ *
@@ -323,21 +323,24 @@ export default function CaseStudiesPage() {
 
   const meta = [
     {
-      term: "Concept builds",
-      value: String(conceptBuilds.length).padStart(2, "0"),
-      count: conceptBuilds.length,
-    },
-    {
-      term: "Client studies",
+      term: "Live sites",
       value: hasStudies
         ? String(studies.length).padStart(2, "0")
         : "In preparation",
+      ...(hasStudies ? { count: studies.length } : {}),
+    },
+    {
+      term: "Concept builds",
+      value: String(conceptBuilds.length).padStart(2, "0"),
+      count: conceptBuilds.length,
     },
     { term: "Practice", value: "Design · Build · SEO" },
     { term: "Based", value: "Saltash, Cornwall" },
   ];
 
-  const statement = `${spellCount(conceptBuilds.length)} brands, built end to end.`;
+  const statement = hasStudies
+    ? `${spellCount(studies.length)} live sites for real businesses.`
+    : `${spellCount(conceptBuilds.length)} brands, built end to end.`;
 
   return (
     <main className={`px-6 pt-28 pb-24 relative ${s.root}`} data-work-root>
@@ -374,8 +377,10 @@ export default function CaseStudiesPage() {
             className={`${s.body} ${s.rise}`}
             style={{ marginTop: 32, maxWidth: "52ch", ...step(8) }}
           >
-            Concept sites we designed, wrote and shipped to show the range —
-            brand, interface, motion and copy, from a blank page.
+            Start with the real ones: three local clients and our own print
+            shop, each with a case study and a link to the live site. Below
+            them are ten concept sites for made-up brands, built to show the
+            range.
           </p>
 
           {/* Masthead spec strip — runs the full measure so the display
@@ -406,7 +411,7 @@ export default function CaseStudiesPage() {
             className={`${s.micro} ${s.microAccent}`}
             style={{ marginBottom: 20 }}
           >
-            — Client case studies
+            — Real businesses, live now
           </p>
           {hasStudies ? (
             <>
@@ -428,9 +433,13 @@ export default function CaseStudiesPage() {
         {/* Concept builds — the work index, after the real client work. */}
         {/* The rows' oversized ghost numbers rise above their top rule, so
             the label needs more room here than above the client studies. */}
-        <p className={`${s.micro} ${s.microAccent}`} style={{ marginBottom: 64 }}>
-          — Concept builds
-        </p>
+        <div style={{ marginBottom: 88 }}>
+          <p className={`${s.micro} ${s.microAccent}`}>— Concept builds</p>
+          <p className={s.body} style={{ marginTop: 20, maxWidth: "52ch" }}>
+            These brands are invented. The sites are real and working, so open
+            one and click around.
+          </p>
+        </div>
         <section className={s.builds}>
           <WorkRail total={conceptBuilds.length} />
           <div>

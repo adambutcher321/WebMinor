@@ -18,6 +18,13 @@
 
 /* ── The diorama world ─────────────────────────────────────────────────────── */
 
+/* The engine gives the world its height once it loads. Holding a screen's worth
+   until then keeps the sections below from jumping out from behind the opening
+   screen. */
+.world {
+  min-height: 100vh;
+}
+
 /* The engine builds its own topbar (brand / nav / CTA). This page supplies its
    own header above, so the engine's is emptied out and hidden. */
 .world :global(.sw-topbar) {
@@ -94,18 +101,10 @@
   margin-top: 10px;
 }
 
-/* 56px — the page's single display statement, on scene 01 only. Phones take the
-   same statement at 40px: five lines of 56px is most of a 390px-wide screen. */
-.world :global(.sw-copy:first-child .sw-copy__title) {
-  font-size: 40px;
-  line-height: 1.06;
-}
-
-@media (min-width: 861px) {
-  .world :global(.sw-copy:first-child .sw-copy__title) {
-    font-size: 56px;
-    line-height: 1.02;
-  }
+/* Scene 01's headline, price and buttons are HomeHero's, laid over the scene as
+   real HTML, so the engine's empty first copy block is switched off. */
+.world :global(.sw-copy:first-child) {
+  display: none;
 }
 
 /* 16px — the only prose on the page. */
@@ -194,21 +193,19 @@
   padding: 6px 12px;
 }
 
-/* bar.md §7: nothing is centred except the hero statement. The engine parks the
-   scroll hint dead centre; it belongs on the same left rail as everything else. */
+/* The opening screen (HomeHero) carries its own invitation to scroll. */
 .world :global(.sw-hint) {
-  left: clamp(18px, 5vw, 64px);
-  transform: none;
-  align-items: flex-start;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: #9aa3af;
+  display: none;
 }
 
-.world :global(.sw-hint i)::after {
-  background: #9aa3af;
+/* The scene dots belong to the flight, so they arrive with it instead of
+   showing through between the client sites. */
+.world :global(.sw-route) {
+  transition: opacity 500ms ease;
+}
+
+:global([data-home-hero]:not([data-leaving])) ~ .world :global(.sw-route) {
+  opacity: 0;
 }
 
 /* ── The tail: tech strip + footer ─────────────────────────────────────────── */
@@ -651,10 +648,283 @@
   }
 }
 
-/* First in the tail, the strip takes over the room the ticker kept for the
-   diorama to dissolve under; the ticker below it closes up. */
-.tail > .work:first-child {
-  padding-top: 132px;
+/* ── Client sites ──────────────────────────────────────────────────────────
+   The four real sites, first thing after the flight. Each rises and settles
+   flat as it comes into view, with the same site on a phone leaning out of the
+   frame, as on the work page. First in the tail, so it keeps the room the
+   diorama needs to dissolve under. */
+
+.clients {
+  padding: 132px clamp(18px, 5vw, 64px) 72px;
+}
+
+.clients .stripLabel {
+  padding-left: 0;
+  margin-bottom: 18px;
+}
+
+.clientGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 72px clamp(40px, 5vw, 84px);
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The right-hand column hangs lower, so the pairs read as a wall of work
+   rather than a table. */
+.clientGrid > li:nth-child(even) {
+  margin-top: 88px;
+}
+
+.clientGrid > li:nth-child(n + 3) {
+  margin-top: 0;
+}
+
+.clientGrid > li:nth-child(4) {
+  margin-top: 88px;
+}
+
+.clientCard {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.clientFrame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+}
+
+.clientShot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #151a21;
+  box-shadow: 0 0 0 1px rgba(245, 247, 250, 0.1), 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.clientShot img {
+  object-fit: cover;
+  object-position: top;
+  transition: scale 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clientPhone {
+  position: absolute;
+  right: -3.5%;
+  bottom: -9%;
+  width: 19%;
+  aspect-ratio: 780 / 1688;
+  overflow: hidden;
+  border-radius: clamp(10px, 1.4vw, 20px);
+  border: clamp(2px, 0.3vw, 4px) solid #1b2027;
+  background: #151a21;
+  box-shadow: 0 0 0 1px rgba(245, 247, 250, 0.14), 0 26px 50px -12px rgba(0, 0, 0, 0.85);
+  rotate: 4deg;
+  transition: rotate 700ms cubic-bezier(0.22, 1, 0.36, 1), translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clientPhone img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.clientCard:hover .clientShot img {
+  scale: 1.03;
+}
+
+.clientCard:hover .clientPhone {
+  rotate: 0deg;
+  translate: 0 -10px;
+}
+
+.clientCard:focus-visible {
+  outline: none;
+}
+
+.clientCard:focus-visible .clientShot {
+  outline: 2px solid #40e0ff;
+  outline-offset: 3px;
+}
+
+.clientMeta {
+  display: block;
+  max-width: 78%;
+  margin-top: 26px;
+}
+
+.clientName {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5f7fa;
+}
+
+.clientDisc {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9aa3af;
+}
+
+.clientFact {
+  display: block;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #9aa3af;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .clientFrame {
+      animation: clientSettle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    @keyframes clientSettle {
+      from {
+        opacity: 0.2;
+        transform: perspective(1400px) translateY(70px) rotateX(14deg) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(1400px);
+      }
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .clients {
+    padding-bottom: 56px;
+  }
+  .clientGrid {
+    grid-template-columns: 1fr;
+    gap: 56px;
+    margin-top: 40px;
+  }
+  .clientGrid > li:nth-child(n) {
+    margin-top: 0;
+  }
+  .clientPhone {
+    right: 0;
+  }
+}
+
+/* ── Plans ─────────────────────────────────────────────────────────────────
+   Every price on the homepage, as a ledger: four columns on one rule. */
+
+.plans {
+  padding: 24px clamp(18px, 5vw, 64px) 88px;
+}
+
+.plans .stripLabel {
+  padding-left: 0;
+  margin-bottom: 18px;
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planGrid li {
+  padding-top: 20px;
+  border-top: 1px solid rgba(245, 247, 250, 0.16);
+}
+
+.planGrid h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5f7fa;
+}
+
+.planPrice {
+  margin-top: 14px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #f5f7fa;
+  font-variant-numeric: tabular-nums;
+}
+
+.planPrice span {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #9aa3af;
+}
+
+.planSetup {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #9aa3af;
+}
+
+.planLine {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #9aa3af;
+}
+
+.planActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 44px;
+}
+
+.planCta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: #40e0ff;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 250ms ease;
+}
+
+.planCta:hover {
+  background: #7aeaff;
+}
+
+.planActions .workAll {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .planGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .plans {
+    padding-bottom: 64px;
+  }
+  .planGrid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    margin-top: 32px;
+  }
 }
 
 .work + .strip {

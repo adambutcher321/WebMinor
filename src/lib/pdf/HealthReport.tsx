@@ -515,11 +515,11 @@ function NextSteps({ report }: { report: SiteReport }) {
         <Text style={[s.h1, { fontSize: 28, marginBottom: 20 }]}>Most of this is a day or two’s work.</Text>
         <Text style={{ fontSize: 12, color: '#C4CAD3', lineHeight: 1.6, marginBottom: 14 }}>
           If someone looks after your website, send them this report: every item says what to do. If nobody does, or you’d rather not
-          deal with it, ring us and we’ll go through it with you.
+          deal with it, ring me and I’ll go through it with you.
         </Text>
         <Text style={{ fontSize: 12, color: '#C4CAD3', lineHeight: 1.6 }}>
-          And if starting again makes more sense than patching, we design three-page websites for free. You see your home page as a
-          private link before anything else is built, and hosting is £50 a month + VAT.
+          And if starting again makes more sense than patching, I design three-page websites for £50 a month + VAT, with no design
+          fee. You see your home page as a private link before you pay anything.
         </Text>
       </View>
       <View style={{ borderTopWidth: 1, borderTopColor: '#232A33', paddingTop: 20 }}>

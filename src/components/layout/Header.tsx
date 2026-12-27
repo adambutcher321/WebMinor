@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Phone } from 'lucide-react';
 import MobileNav from './MobileNav';
 import Logo from './Logo';
+import { ENQUIRY_PATH, HOME_PAGE_OFFER } from '@/data/offers';
 import styles from './header.module.css';
 
 // webminor-bar.md §5 — the header is plain text links and a wordmark, with no
@@ -74,7 +75,7 @@ export default function Header() {
   // The homepage's diorama is its own ground, so the header stays transparent
   // over it for the whole scroll rather than plating itself below the fold.
   const isHome = pathname === '/';
-  const showCta = pastFirstScene && pathname !== '/free-website-review';
+  const showCta = pastFirstScene && pathname !== '/contact';
 
   return (
     <>
@@ -105,12 +106,12 @@ export default function Header() {
           </nav>
 
           <Link
-            href="/free-website-review"
+            href={ENQUIRY_PATH}
             className={`${styles.cta} ${showCta ? styles.ctaShown : ''}`}
             aria-hidden={!showCta}
             tabIndex={showCta ? undefined : -1}
           >
-            Free website review <span aria-hidden="true">&rarr;</span>
+            {HOME_PAGE_OFFER.cta} <span aria-hidden="true">&rarr;</span>
           </Link>
 
           <a href="tel:01752845258" className={styles.phone} aria-label="Call 01752 845258">

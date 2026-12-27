@@ -5,7 +5,7 @@ import { tradePages } from "@/data/tradePages";
 import { towns, townPlace, townDescriptor } from "@/data/towns";
 import { AreaServiceSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
-import { FREE_DESIGN_OFFER } from "@/data/offers";
+import { HOME_PAGE_OFFER } from "@/data/offers";
 import { TownLocal, TownFaqs } from "@/components/sections/TownLocal";
 import { townContent } from "@/data/townContent";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({
 
   return {
     title: `Web Design in ${town.displayName}`,
-    description: `Free website design for local businesses in ${townPlace(town)}. Hosting £50/mo + VAT, local SEO and Google Business Profile set-up from WebMinor${town.slug === "saltash" ? "" : " in Saltash"}.`,
+    description: `Web design for local businesses in ${townPlace(town)}. See your home page first, then £50/mo + VAT. Local SEO and Google Business Profile set-up from WebMinor${town.slug === "saltash" ? "" : " in Saltash"}.`,
     // Next replaces the root openGraph rather than merging it, so restate the
     // site fields. The share image is this segment's opengraph-image route.
     openGraph: {
@@ -37,13 +37,13 @@ export async function generateMetadata({
       locale: "en_GB",
       siteName: "WebMinor",
       title: `Web Design in ${town.displayName} | WebMinor`,
-      description: `Free website design for local businesses in ${town.displayName}. Hosting £50/mo + VAT.`,
+      description: `Web design for local businesses in ${town.displayName}. See your home page first, then £50/mo + VAT.`,
       url: `https://www.webminor.co.uk/web-design/${town.slug}`,
     },
     twitter: {
       card: "summary_large_image",
       title: `Web Design in ${town.displayName} | WebMinor`,
-      description: `Free website design for local businesses in ${town.displayName}. Hosting £50/mo + VAT.`,
+      description: `Web design for local businesses in ${town.displayName}. See your home page first, then £50/mo + VAT.`,
     },
   };
 }
@@ -88,10 +88,10 @@ export default async function TownPage({ params }: TownPageProps) {
           <span className="text-[#40E0FF]">{town.displayName}</span>
         </h1>
         <p className="text-lg text-[#9AA3AF] max-w-3xl mx-auto leading-relaxed">
-          {town.displayName} is {townDescriptor(town)}. WebMinor designs
-          websites free for businesses here, with hosting at £50 a month plus
-          VAT, and your home page is sent to you as a private link before
-          the rest is built.
+          {town.displayName} is {townDescriptor(town)}. I design
+          websites for businesses here from just over in Saltash. You see your
+          home page as a private link before you pay for it, then it&apos;s £50
+          a month plus VAT with no design fee.
         </p>
       </section>
 
@@ -171,24 +171,24 @@ export default async function TownPage({ params }: TownPageProps) {
         </section>
       )}
 
-      {/* Lead Capture: the same offer the page leads with, the free design */}
+      {/* Lead Capture: the same offer the page leads with */}
       <section className="max-w-4xl mx-auto bg-[#0B0D10]/80 border border-[#40E0FF]/20 rounded-2xl p-6 sm:p-14 shadow-[0_0_60px_rgba(64,224,255,0.06)]">
         <div className="text-center mb-8">
           <p className="font-[family-name:var(--font-mono)] text-sm text-[#40E0FF] tracking-wider uppercase mb-3">
-            — Free website design
+            — See it before you pay
           </p>
           <h2 className="font-[family-name:var(--font-sora)] text-3xl sm:text-4xl font-bold text-white mb-4">
-            Claim your free design in{" "}
+            Your new home page, for {" "}
             <span className="text-[#40E0FF]">{town.displayName}</span>
           </h2>
           <p className="text-[#9AA3AF] max-w-xl mx-auto">
-            Tell us what you do and we&apos;ll design your home page first and
-            send it to you as a private link. The design is free; hosting is
-            £50 a month + VAT once it&apos;s live, with 30 days&apos; notice to
-            leave.
+            Tell me what you do and I&apos;ll design your home page first and
+            send it to you as a private link. If it isn&apos;t for you,
+            you&apos;ve paid nothing. If it is, it&apos;s £50 a month + VAT once
+            it&apos;s live, with 30 days&apos; notice to leave.
           </p>
         </div>
-        <LeadCaptureForm prefilledTown={town.slug} offer={FREE_DESIGN_OFFER} />
+        <LeadCaptureForm prefilledTown={town.slug} offer={HOME_PAGE_OFFER} />
         <p className="mt-6 text-center text-[#9AA3AF] text-base">
           Already have a website?{" "}
           <Link href="/free-website-review" className="text-[#40E0FF] underline-offset-4 hover:underline">

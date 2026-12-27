@@ -12,6 +12,13 @@ beforeAll(() => {
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(performance.now() + 5000); return 1; });
 });
 
+/* The form refuses a start date in the past, so a fixed one would expire. */
+const soon = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 14);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 const ui = () => render(<BookingProvider><Membership /><JoinFlow /></BookingProvider>);
 
 describe("Membership", () => {
@@ -38,7 +45,7 @@ describe("Membership", () => {
     fireEvent.click(within(d).getByRole("button", { name: /Continue/ }));
     fireEvent.change(within(d).getByLabelText("Name"), { target: { value: "Ada" } });
     fireEvent.change(within(d).getByLabelText("Email"), { target: { value: "ada@x.com" } });
-    fireEvent.change(within(d).getByLabelText("Start date"), { target: { value: "2026-10-01" } });
+    fireEvent.change(within(d).getByLabelText("Start date"), { target: { value: soon() } });
     fireEvent.click(within(d).getByRole("button", { name: /Join/ }));
     expect(within(d).getByText(/Welcome/)).toBeInTheDocument();
     expect(localStorage.getItem("threshold.membership")).toContain("ada@x.com");

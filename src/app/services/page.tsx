@@ -51,8 +51,9 @@ export default function ServicesPage() {
             <span className="text-[#40E0FF]">customers to go with it</span>
           </h1>
           <p className="text-lg text-[#9AA3AF] max-w-2xl mx-auto leading-relaxed">
-            The website design is free. Local SEO, a Google Business Profile
-            and Google Ads are there for when you want more people in
+            You see your website before you pay for it, and it&apos;s £50 a
+            month + VAT with no design fee. Local SEO, a Google Business
+            Profile and Google Ads are there for when you want more people in
             Cornwall and Devon to find it.
           </p>
         </div>
@@ -125,7 +126,7 @@ export default function ServicesPage() {
           ))}
         </ul>
         <p className="mt-8 text-[16px] leading-relaxed text-[#9AA3AF]">
-          Weighing a free design against a £20-a-month builder or doing it yourself?{" "}
+          Weighing this up against a £20-a-month designer or doing it yourself?{" "}
           <Link href={COMPARE_PATH} className="text-[#40E0FF] underline-offset-4 hover:underline">
             The three compared honestly
           </Link>

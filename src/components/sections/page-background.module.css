@@ -1,0 +1,45 @@
+.ground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #0b0d10;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A flat dim, a centre wash so text reads, and a vignette. The centre is
+   darker than the old sequence's, because a sharp still is busier behind words. */
+.wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 50%, rgba(11, 13, 16, 0.66) 0%, rgba(11, 13, 16, 0.36) 60%, transparent 100%),
+    rgba(11, 13, 16, 0.3);
+  box-shadow: inset 0 0 200px 80px rgba(11, 13, 16, 0.4);
+}
+
+/* Flying down the tunnel: the camera closes on the vanishing point over the
+   length of the page. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .still {
+      animation: fly linear both;
+      animation-timeline: scroll(root block);
+      will-change: scale;
+    }
+  }
+}
+
+@keyframes fly {
+  to {
+    scale: 1.45;
+    rotate: 2deg;
+  }
+}

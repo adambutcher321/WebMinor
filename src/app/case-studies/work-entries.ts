@@ -36,6 +36,9 @@ export interface WorkEntry {
    *  concept build, and it shows the site is built for a phone — which is
    *  most of the traffic these businesses get. */
   phone?: { src: string; alt: string };
+  /** One checkable line about the site for the homepage, where the full
+   *  summary is too long. */
+  fact?: string;
 }
 
 export const conceptBuilds: WorkEntry[] = [
@@ -234,6 +237,7 @@ export const clientStudies: WorkEntry[] = [
     image: "/work/sw-food-waste/home-desktop.webp",
     phone: { src: "/work/sw-food-waste/home-mobile.webp", alt: "SW Food Waste Collection on a phone" },
     alt: "The SW Food Waste Collection home page on a desktop screen, captured 14 December 2026",
+    fact: "Every price published, and a page of its own for each town on the round.",
     tag: "Client",
     spec: [
       { term: "Pages", value: "Ten" },
@@ -251,6 +255,7 @@ export const clientStudies: WorkEntry[] = [
     image: "/work/eye-love-frames/home-desktop.webp",
     phone: { src: "/work/eye-love-frames/home-mobile.webp", alt: "Eye Love Frames on a phone" },
     alt: "The Eye Love Frames home page on a desktop screen, captured 14 December 2026",
+    fact: "Frame and lens prices in the open, and prescriptions uploaded before the appointment.",
     tag: "Client",
     spec: [
       { term: "Pages", value: "Fourteen" },
@@ -279,6 +284,7 @@ export const clientStudies: WorkEntry[] = [
       // default to clear the edge: 0.42 lifts it about 13% above it.
       grow: 0.42,
     },
+    fact: "The making shown on the bench, and every page leading to a booked home visit.",
     tag: "Client",
     spec: [
       { term: "Pages", value: "Eight" },
@@ -296,6 +302,7 @@ export const clientStudies: WorkEntry[] = [
     image: "/work/printminor/home-desktop.webp",
     phone: { src: "/work/printminor/home-mobile.webp", alt: "PrintMinor on a phone" },
     alt: "The PrintMinor home page on a desktop screen, captured 14 December 2026",
+    fact: "Around seventy products that price themselves, with a basket, checkout and artwork upload. Our own print shop.",
     tag: "Sister business",
     spec: [
       { term: "Live", value: "15 Oct 2026" },

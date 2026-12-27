@@ -4,6 +4,7 @@ import type { CSSProperties, PointerEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { pricingTiers } from "@/data/pricing";
+import { ENQUIRY_PATH } from "@/data/offers";
 import styles from "./pricing.module.css";
 
 const MAX_TILT = 3.5;
@@ -49,24 +50,20 @@ export default function PricingCards() {
 
                 <div className={styles.price}>
                   <span className={styles.amount}>
-                    {tier.freeBuild ? "Free" : `£${tier.monthlyFee}`}
+                    £{tier.monthlyFee}
                   </span>
                   <span className={styles.unit}>
-                    {tier.freeBuild ? "setup" : "/mo + VAT"}
+                    /mo + VAT
                   </span>
                 </div>
 
                 <p className={styles.terms}>
-                  {tier.freeBuild
-                    ? `then £${tier.monthlyFee}/mo + VAT hosting`
-                    : tier.setupFee > 0
-                      ? `£${tier.setupFee} + VAT setup fee`
-                      : "No setup fee"}
+                  {tier.setupFee > 0 ? `£${tier.setupFee} + VAT setup fee` : "No design or setup fee"}
                 </p>
 
                 <p className={styles.tagline}>{tier.tagline}</p>
 
-                <Link href="/free-website-review" className={styles.cta}>
+                <Link href={ENQUIRY_PATH} className={styles.cta}>
                   {tier.cta}
                   <ArrowRight className={styles.ctaArrow} />
                 </Link>

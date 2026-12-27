@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, Layers, MapPin } from "lucide-react";
 import { PersonSchema } from "@/components/seo/JsonLd";
+import { ENQUIRY_PATH, HOME_PAGE_OFFER } from "@/data/offers";
 import LivingPortrait from "@/components/ui/LivingPortrait";
 
 export const metadata: Metadata = {
   title: "About WebMinor — Adam Butcher, Designer & Developer",
   description:
-    "Meet Adam Butcher — 25+ years in graphic design and web development. WebMinor delivers agency-quality websites for tradespeople without the agency price tag.",
+    "Meet Adam Butcher — 25+ years in graphic design and web development. I design websites for local businesses in Cornwall and Devon, and you see yours before you pay for it.",
 };
 
 const highlights = [
@@ -27,7 +29,7 @@ const highlights = [
     icon: MapPin,
     label: "Based in Saltash",
     description:
-      "Working from Gwel Avon Business Park in Saltash, Cornwall — serving trades businesses across the South West and beyond.",
+      "Working from Gwel Avon Business Park in Saltash, Cornwall — working with local businesses across Cornwall and Devon.",
   },
 ];
 
@@ -140,6 +142,35 @@ export default function AboutPage() {
             </p>
           </div>
         ))}
+      </section>
+
+      <section className="px-6 max-w-5xl mx-auto mt-24">
+        <div className="flex flex-col gap-8 rounded-2xl border border-[#40E0FF]/20 bg-[#151A21] p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              See your new website before you pay for it
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#9AA3AF]">
+              I design your home page first and send it as a private link. If it
+              isn&apos;t for you, you&apos;ve paid nothing. If it is, it&apos;s £50 a month
+              + VAT, with no design fee and no long contract.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link
+              href={ENQUIRY_PATH}
+              className="inline-flex min-h-[52px] items-center rounded-full bg-[#40E0FF] px-6 text-[16px] font-semibold text-[#0B0D10] transition-colors hover:bg-[#7AEAFF]"
+            >
+              {HOME_PAGE_OFFER.cta}
+            </Link>
+            <Link
+              href="/case-studies"
+              className="inline-flex min-h-[52px] items-center rounded-full border border-[#F5F7FA]/25 px-6 text-[16px] font-semibold text-white transition-colors hover:border-[#F5F7FA]/60"
+            >
+              See sites I&apos;ve built
+            </Link>
+          </div>
+        </div>
       </section>
     </main>
   );

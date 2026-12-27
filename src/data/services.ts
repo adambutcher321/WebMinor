@@ -11,10 +11,10 @@ export const services: Service[] = [
     slug: "web-design-for-trades",
     name: "Web design",
     shortDescription:
-      "A three-page website, designed in Saltash for nothing, then £50 a month + VAT to keep it online.",
+      "A three-page website, designed in Saltash, for £50 a month + VAT. No design fee, and you see the home page first.",
     body: [
-      "We design your home page first and send it to you as a private link, so you can see where it's heading before the rest is built. The contact and about pages follow, and the site is usually live within seven working days of us getting your words and photos.",
-      "The design is free because you stay for the hosting: £50 a month plus VAT, which covers the server and the security certificate. That only works for us if the site is good enough that you want to keep it, which is a useful thing for a web designer to be stuck with.",
+      "I design your home page first and send it to you as a private link, so you can see it before you pay for it. If it isn't for you, you've paid nothing. The contact and about pages follow, and the site is usually live within seven working days of me getting your words and photos.",
+      "There's no design fee because you stay for the hosting: £50 a month plus VAT, which covers the server and the security certificate. That only works for me if the site is good enough that you want to keep it, which is a useful thing for a web designer to be stuck with.",
       "It's built for the phone first, because that's where someone in Torpoint with a leaking tap is looking. Your number sits at the top of every page and rings when it's tapped.",
     ],
     included: {
@@ -40,13 +40,13 @@ export const services: Service[] = [
       },
       {
         title: "The contact and about pages follow",
-        body: "The site is usually live within seven working days of us getting your words and photos, and hosting is £50 a month + VAT to keep it online.",
+        body: "The site is usually live within seven working days of me getting your words and photos, and it's £50 a month + VAT from there.",
       },
     ],
     questions: [
       {
-        q: "What exactly is free?",
-        a: "Designing and building three pages: a home page, a contact page and an about page. They're designed from scratch the way you want them, in your colours, with your images, and with a video or a still picture at the top of the home page. There is no setup fee on this plan.",
+        q: "What do I get?",
+        a: "Three pages: a home page, a contact page and an about page. They're designed from scratch the way you want them, in your colours, with your images, and with a video or a still picture at the top of the home page. There's no design or set-up fee on this plan.",
       },
       {
         q: "What will I pay?",
@@ -54,28 +54,28 @@ export const services: Service[] = [
       },
       {
         q: "What isn't included?",
-        a: "Extra pages, SEO and Google Ads, which start on Starter at £149 + VAT to set up and £69 a month + VAT. Changes after launch are charged too, from £25 + VAT. Online shops are quoted per job, because forty products and four thousand are different builds.",
+        a: "SEO, extra pages and Google Ads. Basic SEO starts on Starter, at £149 + VAT to set up and £69 a month + VAT; more pages start on Growth and Google Ads on Dominate. Changes after launch are charged too, from £25 + VAT. Online shops are quoted per job, because forty products and four thousand are different builds.",
       },
       {
-        q: "Why would you design it for nothing?",
-        a: "Because you stay for the hosting. The design costs you nothing and the £50 a month is where we earn our keep, so it only works if the site is good enough that you want to keep it.",
+        q: "Why is there no design fee?",
+        a: "Because you stay for the hosting. The £50 a month is where I earn my keep, so it only works if the site is good enough that you want to keep it.",
       },
       {
         q: "What happens if I want to leave?",
-        a: "Give 30 days' notice. The site stays with us, because the design was free in return for the hosting.",
+        a: "Give 30 days' notice. The site stays with me, because the hosting is what pays for the design.",
       },
       {
         q: "Who is it for?",
-        a: "Local businesses in Cornwall and Devon: trades, shops, cafés, salons and anyone else whose customers are nearby. We're in Saltash and cover Saltash, Plymouth, Torpoint, Callington, Liskeard, Tavistock, Truro, Looe, Newquay and Wadebridge.",
+        a: "Local businesses in Cornwall and Devon: trades, shops, cafés, salons and anyone else whose customers are nearby. I'm in Saltash and cover Saltash, Plymouth, Torpoint, Callington, Liskeard, Tavistock, Truro, Looe, Newquay and Wadebridge.",
       },
     ],
-    price: "Free design, then £50 a month + VAT",
+    price: "£50 a month + VAT, no design fee",
     planNote:
-      "Need more than three pages, or want SEO from the start? Starter is £149 to set up and £69 a month + VAT, rolling monthly.",
+      "Want basic SEO and a contact form from the start? Starter is £149 to set up and £69 a month + VAT, rolling monthly. More than three pages starts on Growth.",
     offer: {
       ...WEBSITE_REVIEW_OFFER,
       heading: "How’s your current site doing?",
-      lede: "Type in your address for a free score and the three things we’d fix first. No website yet? Ring 01752 845258 and we’ll start with your home page.",
+      lede: "Type in your address for a free score and the three things I’d fix first. No website yet? Ring 01752 845258 and I’ll start with your home page.",
     },
     icon: "Monitor",
   },

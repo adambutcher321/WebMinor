@@ -52,7 +52,7 @@ export function OrganizationSchema({ url = 'https://www.webminor.co.uk' }: Organ
     name: 'WebMinor',
     url,
     logo: `${url}/images/w-mark-768.png`,
-    description: 'Free website design, local SEO and Google Business Profile set-up for local businesses in Cornwall and Devon, from a one-person studio in Saltash.',
+    description: 'Website design, local SEO and Google Business Profile set-up for local businesses in Cornwall and Devon, from a one-person studio in Saltash.',
     founder: { '@id': PERSON_ID, '@type': 'Person', name: 'Adam Butcher', url: `${SITE}/about` },
     telephone: TELEPHONE,
     email: 'hello@webminor.co.uk',
@@ -126,7 +126,7 @@ export function PricingSchema({ tiers, bundle }: { tiers: PricingTier[]; bundle:
   const bundleOffer = {
     '@type': 'Offer',
     name: bundle.name,
-    description: `The free website design with ${bundle.postsPerWeek} posts a week on ${bundle.platforms}. Month to month, 30 days' notice.`,
+    description: `The Essential website with ${bundle.postsPerWeek} posts a week on ${bundle.platforms}. Month to month, 30 days' notice.`,
     url: `${SITE}/pricing`,
     priceCurrency: 'GBP',
     price: 0,
@@ -169,14 +169,14 @@ export function PricingSchema({ tiers, bundle }: { tiers: PricingTier[]; bundle:
           priceSpecification: [
             {
               '@type': 'PriceSpecification',
-              name: tier.freeBuild ? 'Design and build' : 'Setup fee',
+              name: 'Setup fee',
               price: tier.setupFee,
               priceCurrency: 'GBP',
               valueAddedTaxIncluded: false,
             },
             {
               '@type': 'UnitPriceSpecification',
-              name: tier.freeBuild ? 'Hosting' : 'Monthly plan',
+              name: 'Monthly plan',
               price: tier.monthlyFee,
               priceCurrency: 'GBP',
               unitText: 'month',
@@ -284,7 +284,7 @@ export function LocalBusinessSchema() {
         parentOrganization: ORG_REF,
         name: 'WebMinor',
         description:
-          'Free website design for local businesses in Cornwall and Devon, with hosting at £50 a month plus VAT. A one-person studio in Saltash.',
+          'Website design for local businesses in Cornwall and Devon: £50 a month plus VAT, no design fee, and you see your home page first. A one-person studio in Saltash.',
         url: SITE,
         image: `${SITE}/images/w-mark-768.png`,
         telephone: TELEPHONE,
@@ -299,7 +299,7 @@ export function LocalBusinessSchema() {
         },
         geo: { '@type': 'GeoCoordinates', ...GEO },
         hasMap: `https://www.google.com/maps?q=${GEO.latitude},${GEO.longitude}`,
-        priceRange: 'Design free; hosting £50 a month + VAT',
+        priceRange: 'From £50 a month + VAT, no design fee',
         areaServed: AREA_SERVED,
         // Saturday is by appointment and Sunday closed, so neither is listed.
         openingHoursSpecification: [

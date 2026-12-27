@@ -6,7 +6,7 @@ import { services } from '@/data/services';
 import styles from '@/app/home.module.css';
 
 /* The world above sells the offer in six headlines; this is the plain answer
-   underneath: who it's for, what's free, what's paid for and what happens
+   underneath: who it's for, what's included, what's paid for and what happens
    after you ring. The steps are the web design page's own, so the two can't
    drift apart. */
 
@@ -70,7 +70,7 @@ export default function HomeHowItWorks({ motion = false }: { motion?: boolean })
     <section className={styles.how} aria-labelledby={headingId}>
       <p className={styles.stripLabel}>For local businesses in Cornwall and Devon</p>
       <h2 id={headingId} className={styles.howHeading}>
-        Three pages designed free, then £50 a month + VAT for hosting.
+        You see it first. Then it’s £50 a month + VAT, with no design fee.
       </h2>
       <ol
         ref={listRef}
@@ -86,7 +86,7 @@ export default function HomeHowItWorks({ motion = false }: { motion?: boolean })
         ))}
       </ol>
       <p className={styles.howNote}>
-        Your domain name and changes after launch are paid for separately. Extra pages, SEO and Google Ads start on Starter, and online shops are quoted per job.{' '}
+        Your domain name and changes after launch are paid for separately. SEO starts on Starter, extra pages on Growth and Google Ads on Dominate. Online shops are quoted per job.{' '}
         <Link href="/services/web-design">What&rsquo;s included</Link>
         {' · '}
         <Link href="/pricing">Every price</Link>

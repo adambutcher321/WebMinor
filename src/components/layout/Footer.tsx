@@ -55,7 +55,7 @@ const SERVICES_LINKS = [
   { label: 'Local SEO', href: '/services/local-seo' },
   { label: 'Google Ads', href: '/services/lead-generation' },
   { label: 'Google Business Profile', href: '/services/google-business-profile' },
-  { label: 'Free design vs DIY', href: COMPARE_PATH },
+  { label: 'Compare your options', href: COMPARE_PATH },
 ];
 
 const COMPANY_LINKS = [
@@ -101,8 +101,8 @@ export default function Footer({ force = false }: { force?: boolean }) {
               className="mt-4 max-w-xs text-base leading-relaxed text-[#9AA3AF]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              Free website design for local businesses in Cornwall and
-              Devon, from a one-person studio in Saltash.
+              Websites for local businesses in Cornwall and Devon, from a
+              one-person studio in Saltash. See yours before you pay for it.
             </p>
 
             {/* Contact info */}

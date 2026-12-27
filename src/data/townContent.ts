@@ -24,7 +24,7 @@ export const townContent: Record<string, TownContent> = {
     "faqs": [
       {
         "q": "Is a website worth it if most of my work comes by word of mouth?",
-        "a": "Word of mouth usually ends with someone typing your name into Google. If all they find is a Facebook page that went quiet years ago, some ring the next name. The design is free and hosting is £50 a month plus VAT."
+        "a": "Word of mouth usually ends with someone typing your name into Google. If all they find is a Facebook page that went quiet years ago, some ring the next name. There's no design fee, and the site is £50 a month plus VAT."
       },
       {
         "q": "Can I show up in Plymouth searches as well as Saltash ones?",
@@ -50,7 +50,7 @@ export const townContent: Record<string, TownContent> = {
     "faqs": [
       {
         "q": "Why use a one-person studio instead of a Plymouth agency?",
-        "a": "You deal with the person doing the work. I design it, I build it, and I'm just over the Tamar Bridge in Saltash. The design is free and hosting is £50 a month plus VAT, so there's no agency fee up front."
+        "a": "You deal with the person doing the work. I design it, I build it, and I'm just over the Tamar Bridge in Saltash. There's no design fee, and the site is £50 a month plus VAT, with nothing to find up front."
       },
       {
         "q": "Should I try to rank across the whole city or pick areas?",
@@ -84,7 +84,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "What does it cost to keep a site going each month?",
-        "a": "Hosting is £50 a month plus VAT, and the design is free. Starter, at £69 a month, adds pages; Growth, at £99, adds local SEO and a managed Google Business Profile; Dominate, at £199, adds Google Ads. Before any of that, you see the home page on a private link."
+        "a": "Three pages are £50 a month plus VAT, with no design fee. Starter, at £69 a month, adds a contact form, SEO set-up and support; Growth, at £99, adds local SEO and a managed Google Business Profile; Dominate, at £199, adds Google Ads. Before any of that, you see the home page on a private link."
       }
     ]
   },
@@ -106,7 +106,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "Is a website worth it for a small sideline to the farm?",
-        "a": "Often, because a sideline is exactly what people struggle to find. Logs, livery or a holiday cottage all get searched for, and one clear page does most of the work. Designing it costs you nothing, and hosting is £50 a month plus VAT."
+        "a": "Often, because a sideline is exactly what people struggle to find. Logs, livery or a holiday cottage all get searched for, and one clear page does most of the work. There's no design fee, and it's £50 a month plus VAT."
       },
       {
         "q": "How long before a new site shows up on Google?",
@@ -136,7 +136,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "What do I pay before I know whether I like it?",
-        "a": "Nothing. I design the site free and send you the home page as a private link before building the rest. If you go ahead, hosting is £50 a month plus VAT, and if you ever leave, you give 30 days' notice."
+        "a": "Nothing. I design the home page first and send it to you as a private link. If it isn't for you, you've paid nothing. If you go ahead, it's £50 a month plus VAT, and if you ever leave, you give 30 days' notice."
       }
     ]
   },
@@ -188,7 +188,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "Do I need a website if I already have a Facebook page?",
-        "a": "Facebook is useful, but you don't own it, and it rarely comes up when someone searches Google for a service in Truro. A proper site gives Google something to rank. I design it free and send the home page as a private link first, and hosting is £50 a month plus VAT."
+        "a": "Facebook is useful, but you don't own it, and it rarely comes up when someone searches Google for a service in Truro. A proper site gives Google something to rank. I send you the home page as a private link before you pay for it, then it's £50 a month plus VAT with no design fee."
       }
     ]
   },
@@ -240,7 +240,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "Can the site handle a rush of bookings in August?",
-        "a": "It can, if bookings go through a proper online system rather than a phone line, so the site takes them while you're in the water. We'd agree which booking system to use at the start. I design the site free and send you the home page as a private link first; hosting is £50 a month plus VAT."
+        "a": "It can, if bookings go through a proper online system rather than a phone line, so the site takes them while you're in the water. We'd agree which booking system to use at the start. You see the home page as a private link before you pay for it, then it's £50 a month plus VAT with no design fee."
       }
     ]
   },
@@ -266,7 +266,7 @@ export const townContent: Record<string, TownContent> = {
       },
       {
         "q": "I've done fine on word of mouth. Why change now?",
-        "a": "Word of mouth still works, but the person who hears your name will often check you on Google before ringing. If what they find is thin or out of date, the recommendation loses force. I'll design the site free and send the home page first; hosting is £50 a month plus VAT."
+        "a": "Word of mouth still works, but the person who hears your name will often check you on Google before ringing. If what they find is thin or out of date, the recommendation loses force. I'll design the home page first and send it to you before you pay for it; after that it's £50 a month plus VAT."
       }
     ]
   },

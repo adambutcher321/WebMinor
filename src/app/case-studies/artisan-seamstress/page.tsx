@@ -115,7 +115,7 @@ export default function ArtisanSeamstressCaseStudy() {
       visit={{ label: "Visit theartisanseamstress.co.uk", url: SITE }}
       cta={{
         heading: "Sell a skill rather than a price list?",
-        body: "If what you do is worth more than the cheap version, the site has to show the difference. For most local businesses the three-page website design is free, with hosting at £50 a month + VAT.",
+        body: "If what you do is worth more than the cheap version, the site has to show the difference. For most local businesses a three-page website is £50 a month + VAT, with no design fee.",
       }}
     />
   );

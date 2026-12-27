@@ -145,10 +145,11 @@ const ARCHIVE: BlogPostData[] = [
     title: "How much does a website cost in Cornwall and Devon in 2026?",
     metaTitle: "Website costs in Cornwall and Devon (2026)",
     excerpt:
-      "What a small business website costs to build and to keep running in 2026: freelancers, agencies, DIY builders and a free design plan, with every figure sourced.",
+      "What a small business website costs to build and to keep running in 2026: freelancers, agencies, DIY builders and a no-design-fee plan, with every figure sourced.",
     date: "2026-09-27",
+    updated: "2026-12-27",
     readingTime: "6 min read",
-    content: `<p>A small business website in Cornwall or Devon usually costs somewhere between a few hundred pounds and a few thousand to build, then £5 to £50 a month to keep online. A freelancer typically charges £300 to £3,000 for a site of around five pages, and an agency more. A DIY builder such as Squarespace starts at £12 a month plus VAT, but you build it yourself. A fourth option is a designer who builds the site for free and charges for hosting instead, which is how my own free plan works.</p>
+    content: `<p>A small business website in Cornwall or Devon usually costs somewhere between a few hundred pounds and a few thousand to build, then £5 to £50 a month to keep online. A freelancer typically charges £300 to £3,000 for a site of around five pages, and an agency more. A DIY builder such as Squarespace starts at £12 a month plus VAT, but you build it yourself. A fourth option is a designer who charges no design fee and earns from the hosting instead, which is how my own Essential plan works.</p>
 
 <h2>Where these figures come from</h2>
 
@@ -186,7 +187,7 @@ const ARCHIVE: BlogPostData[] = [
 <table>
 <thead><tr><th>Plan</th><th>To build</th><th>Each month</th><th>What it covers</th></tr></thead>
 <tbody>
-<tr><td>Free Website Design</td><td>£0</td><td>£50</td><td>Home, about and contact pages, hosting and security certificate</td></tr>
+<tr><td>Essential</td><td>£0</td><td>£50</td><td>Home, about and contact pages, hosting and security certificate</td></tr>
 <tr><td>Starter</td><td>£149</td><td>£69</td><td>Three pages, basic SEO, a contact form and support</td></tr>
 <tr><td>Growth</td><td>£299</td><td>£99</td><td>Five pages, local SEO and your Google Business Profile</td></tr>
 <tr><td>Dominate</td><td>£499</td><td>£199</td><td>As many pages as you need, Google Ads, copywriting and monthly updates</td></tr>
@@ -194,13 +195,13 @@ const ARCHIVE: BlogPostData[] = [
 </table>
 </div>
 
-<p>On the free plan you see your home page as a private link before you pay anything, and the site is usually live within seven working days of me getting your content. The terms are worth knowing before you choose it. The domain name is paid for separately, changes after launch start at £25, and you can cancel with 30 days' notice. The site stays mine for as long as you host it with me, because the hosting is what pays for the design.</p>
+<p>On the Essential plan you see your home page as a private link before you pay anything, and the site is usually live within seven working days of me getting your content. The terms are worth knowing before you choose it. The domain name is paid for separately, changes after launch start at £25, and you can cancel with 30 days' notice. The site stays mine for as long as you host it with me, because the hosting is what pays for the design.</p>
 
-<p>That makes the free plan the cheapest way to start, but not always the cheapest over time. A year costs £600 plus VAT, and four years £2,400. A £1,500 freelance site with £10 a month of hosting comes to £1,980 over the same four years, and you'd own it. The free plan makes sense if paying a lump sum up front is the problem, or if you'd rather someone else looked after the hosting, security and changes. If owning the site outright matters to you, a paid plan or a one-off build fits better.</p>
+<p>That makes Essential the cheapest way to start, but not always the cheapest over time. A year costs £600 plus VAT, and four years £2,400. A £1,500 freelance site with £10 a month of hosting comes to £1,980 over the same four years, and you'd own it. Essential makes sense if paying a lump sum up front is the problem, or if you'd rather someone else looked after the hosting, security and changes. If owning the site outright matters to you, a paid plan or a one-off build fits better.</p>
 
 <h2>Which option suits you</h2>
 
-<p>Build it yourself if you have the time and only need a few simple pages. Pay a freelancer if you want to own the site and have £1,000 to £3,000 to spend. Go to an agency if you need a shop, a booking system or a lot of pages. If the cost up front is what's stopping you, the free plan gets you a designed site for £50 a month.</p>
+<p>Build it yourself if you have the time and only need a few simple pages. Pay a freelancer if you want to own the site and have £1,000 to £3,000 to spend. Go to an agency if you need a shop, a booking system or a lot of pages. If the cost up front is what's stopping you, the Essential plan gets you a designed site for £50 a month.</p>
 
 <p>If you're a business in Cornwall or Devon and want a figure for your own site, ring me on <a href="tel:01752845258">01752 845258</a>.</p>`,
   },
@@ -243,7 +244,7 @@ const ARCHIVE: BlogPostData[] = [
 
 <p>If you're a plumber in Plymouth and you're not getting regular enquiries from your website, something's wrong. It's not that online marketing doesn't work for plumbers — it's that your current setup isn't doing its job.</p>
 
-<p>We design websites for local businesses in Cornwall and Devon, plumbers included, and the three-page design is free. If you want to know what's holding your website back, get in touch for a free review.</p>`,
+<p>We design websites for local businesses in Cornwall and Devon, plumbers included, from £50 a month plus VAT with no design fee. If you want to know what's holding your website back, get in touch for a free review.</p>`,
   },
   {
     slug: "electricians-website-guide-2026",

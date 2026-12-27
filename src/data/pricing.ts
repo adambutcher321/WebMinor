@@ -1,7 +1,7 @@
 import type { PricingTier, SocialBundle } from "@/types";
 
-/** The free website with social posts on top. Shown as a band under the cards,
- *  not a fifth card, because it is the free plan plus an add-on. */
+/** The Essential website with social posts on top. Shown as a band under the
+ *  cards, not a fifth card, because it is Essential plus an add-on. */
 export const socialBundle: SocialBundle = {
   name: "Website and social media",
   hostingFee: 50,
@@ -15,20 +15,21 @@ export const socialBundleMonthly = socialBundle.hostingFee + socialBundle.social
 export const pricingTiers: PricingTier[] = [
   {
     slug: "free",
-    name: "Free Website Design",
+    name: "Essential",
     setupFee: 0,
     monthlyFee: 50,
     freeBuild: true,
-    tagline: "You see your home page first, as a private link.",
+    tagline: "Three pages that say what you do, where you do it and how to reach you.",
     features: [
-      "Home page",
-      "Contact us page",
-      "About us page",
-      "Hosting and SSL certificate, £50 a month + VAT",
+      "Your home page designed first and sent as a private link",
+      "Three pages: home, about and contact",
+      "Built for phones first, and works on every screen",
+      "Your number at the top of every page, ready to tap",
+      "Hosting and security certificate included",
     ],
-    note: "The design is free because you stay for the hosting. Cancel with 30 days' notice. The site stays ours, your domain is paid for separately, and changes after launch start at £25 + VAT. Extra pages, SEO and ads start on Starter.",
+    note: "There's no design fee because you stay for the hosting. Cancel with 30 days' notice. The site stays mine, your domain is paid for separately, and changes after launch start at £25 + VAT.",
     highlighted: true,
-    cta: "Claim your free site",
+    cta: "Design my home page",
   },
   {
     slug: "starter",
@@ -36,15 +37,14 @@ export const pricingTiers: PricingTier[] = [
     setupFee: 149,
     monthlyFee: 69,
     features: [
-      "3-page professional website (Home, Services, Contact)",
-      "Mobile-responsive design that works on all devices",
-      "Hosting and SSL certificate included",
-      "Basic on-page SEO setup",
-      "Contact form with email notifications",
-      "Google Analytics installed",
+      "Three pages: home, services and contact",
+      "A contact form that emails you every enquiry",
+      "Basic on-page SEO, so Google knows what you do and where",
+      "Google Analytics, so you can see who's visiting",
+      "Hosting and security certificate included",
       "48-hour support response time",
     ],
-    tagline: "A fuller site with SEO, a contact form and support.",
+    tagline: "A services page, a contact form, basic SEO and support.",
     highlighted: false,
     cta: "Get started",
   },
@@ -60,7 +60,7 @@ export const pricingTiers: PricingTier[] = [
       "Monthly performance reporting with actionable insights",
       "Project gallery or portfolio section",
       "Review generation strategy and setup",
-      "Click-to-call and WhatsApp integration",
+      "A WhatsApp button beside your tap-to-call number",
       "24-hour support response time",
     ],
     tagline: "Built to be found by people nearby.",
@@ -97,11 +97,11 @@ export function planSummary(slug: "free" | "starter" | "growth" | "dominate" | "
   if (slug === "bundle") {
     return {
       name: socialBundle.name,
-      price: `Design free, then £${socialBundleMonthly} a month + VAT with ${socialBundle.postsPerWeek} posts a week`,
+      price: `No design fee, £${socialBundleMonthly} a month + VAT with ${socialBundle.postsPerWeek} posts a week`,
     };
   }
   const tier = pricingTiers.find((t) => t.slug === slug)!;
-  if (tier.freeBuild) return { name: tier.name, price: `Design free, then £${tier.monthlyFee} a month + VAT` };
+  if (tier.freeBuild) return { name: tier.name, price: `No design fee, £${tier.monthlyFee} a month + VAT` };
   const minimum = tier.note?.includes("3-month minimum") ? ", three-month minimum" : ", rolling monthly";
   return { name: tier.name, price: `£${tier.setupFee} to set up, then £${tier.monthlyFee} a month + VAT${minimum}` };
 }

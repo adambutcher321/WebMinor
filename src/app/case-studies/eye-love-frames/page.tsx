@@ -116,7 +116,7 @@ export default function EyeLoveFramesCaseStudy() {
       visit={{ label: "Visit eyeloveframes.co.uk", url: SITE }}
       cta={{
         heading: "Competing with a chain on something other than price?",
-        body: "If your advantage is that a real person does the work, the site has to say so above the fold. For most local businesses the three-page website design is free, with hosting at £50 a month + VAT.",
+        body: "If your advantage is that a real person does the work, the site has to say so above the fold. For most local businesses a three-page website is £50 a month + VAT, with no design fee.",
       }}
     />
   );

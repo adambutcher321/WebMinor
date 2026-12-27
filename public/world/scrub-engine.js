@@ -265,7 +265,15 @@ function mountScrollWorld(container, config) {
         // Reveal the video (hide the still poster) only once a real frame has
         // painted — on iOS a seeked-but-never-played muted video stays blank, so
         // hiding the still on metadata alone would flash an empty scene.
-        v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); }, { once: true });
+        // `seeked` alone is still too early on a slow machine: the frame has been
+        // found but not drawn. So ask to be told when it is, and stop waiting
+        // after half a second for browsers that never say so while paused.
+        const reveal = () => s.el.classList.add('has-clip');
+        v.addEventListener('seeked', () => {
+          if (!('requestVideoFrameCallback' in v)) { reveal(); return; }
+          v.requestVideoFrameCallback(() => requestAnimationFrame(reveal));
+          setTimeout(reveal, 500);
+        }, { once: true });
         v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); });
         s.el.appendChild(v); s.video = v; s.hasClip = true;
       }).catch(() => { s.loading = false; });
@@ -477,7 +485,7 @@ function injectCSS() {
   .sw-stage{position:fixed;inset:0;transform:translateZ(0);backface-visibility:hidden;z-index:10;pointer-events:none;}
   .sw-scene{position:absolute;inset:0;opacity:0;overflow:hidden;will-change:opacity;}
   .sw-scene__video,.sw-scene__still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;}
-  .sw-scene__still{will-change:transform;} .sw-scene.has-clip .sw-scene__still{opacity:0;} .sw-scene__video{z-index:1;}
+  .sw-scene__still{will-change:transform;} .sw-scene__video{z-index:1;opacity:0;transition:opacity .25s linear;} .sw-scene.has-clip .sw-scene__video{opacity:1;}
   .sw-copylayer{position:fixed;inset:0;z-index:20;pointer-events:none;}
   .sw-copylayer::before{content:"";position:absolute;inset:0;opacity:var(--sw-scrim,1);transition:none;width:min(58vw,780px);background:linear-gradient(90deg,var(--sw-bg) 0%,color-mix(in srgb,var(--sw-bg) 82%,transparent) 34%,color-mix(in srgb,var(--sw-bg) 40%,transparent) 62%,transparent 100%);}
   .sw-copy{position:absolute;left:clamp(18px,5vw,64px);top:50%;transform:translateY(-50%);width:min(42vw,460px);opacity:0;will-change:opacity,transform;}

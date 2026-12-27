@@ -22,8 +22,8 @@ export default function WebDesignForIndex() {
         <p className="mt-8 text-[17px] leading-[1.7] text-[#C4CAD3]">
           A plumber&apos;s customers search in a hurry, a builder&apos;s take weeks to decide, and a café&apos;s want
           to know if you&apos;re open. Each page below says what the site needs for that kind of business, the
-          searches its customers make and which plan fits. The design is free for all of them, with hosting at £50 a
-          month + VAT.
+          searches its customers make and which plan fits. All of them start at £50 a month + VAT with no
+          design fee, and you see your home page before you pay for it.
         </p>
       </section>
       <ul className="max-w-3xl mx-auto border-t border-[#F5F7FA]/10">

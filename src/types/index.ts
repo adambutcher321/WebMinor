@@ -64,7 +64,7 @@ export interface PricingTier {
   highlighted: boolean;
   cta: string;
   tagline: string;
-  /** Build costs nothing; monthlyFee is hosting only. */
+  /** No design or set-up fee; monthlyFee covers the hosting. */
   freeBuild?: boolean;
   badge?: string;
   note?: string;
@@ -72,7 +72,7 @@ export interface PricingTier {
 
 export interface SocialBundle {
   name: string;
-  /** The free plan's hosting, carried into the bundle unchanged. */
+  /** The Essential plan's hosting, carried into the bundle unchanged. */
   hostingFee: number;
   socialFee: number;
   /** In words, as the copy reads it: "three". */
