@@ -109,7 +109,7 @@ export default function ServicePage({
       <section className="px-6 max-w-3xl mx-auto mb-20">
         <p className="text-[#9AA3AF] text-base leading-relaxed border-l-2 border-[#40E0FF]/60 pl-5">
           {service.planNote}{" "}
-          <Link href="/pricing" className="text-[#40E0FF] underline-offset-4 hover:underline whitespace-nowrap">
+          <Link href="/pricing" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF] whitespace-nowrap">
             See every plan &rarr;
           </Link>
         </p>
@@ -147,8 +147,8 @@ export default function ServicePage({
         <WebsiteHealthCheck compact />
         <p className="mt-6 text-center text-[#768393] text-base">
           Rather talk to someone? Ring{" "}
-          <a href="tel:01752845258" className="text-[#40E0FF] underline-offset-4 hover:underline">01752 845258</a> or{" "}
-          <Link href="/contact" className="text-[#40E0FF] underline-offset-4 hover:underline">send a message</Link>.
+          <a href="tel:01752845258" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">01752 845258</a> or{" "}
+          <Link href="/contact" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">send a message</Link>.
         </p>
       </section>
     </main>

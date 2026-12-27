@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sendConfirmation } from '@/lib/email/sendConfirmation';
 import { sendEnquiry } from '@/lib/email/sendEnquiry';
 import { checkRateLimit } from '@/lib/audit/rateLimit';
 
@@ -46,7 +47,8 @@ export async function POST(request: NextRequest) {
       .filter(Boolean)
       .join(', ');
 
-    if (!name || !phone || !email || !business || !EMAIL_RE.test(email)) {
+    // One way to reach them is enough. An email that was given has to be a real one.
+    if (!name || !business || (!phone && !email) || (email && !EMAIL_RE.test(email))) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     const sent = await sendEnquiry({
       subject: `${offer}: ${name} (${business}${location ? `, ${location}` : ''})`,
-      replyTo: email,
+      replyTo: email || undefined,
       fields: [
         ['Asked for', offer],
         ['Name', name],
@@ -73,7 +75,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Could not send enquiry' }, { status: 502 });
     }
 
-    return NextResponse.json({ success: true });
+    // At most two a day to any one address, so the form can't be used to pester someone.
+    const confirmed = email
+      ? checkRateLimit(`confirm:${email.toLowerCase()}`, 2, 24 * 60 * 60 * 1000).allowed &&
+        (await sendConfirmation({ to: email, name, offer }))
+      : false;
+
+    return NextResponse.json({ success: true, confirmed });
   } catch {
     return NextResponse.json(
       { error: 'Internal server error' },

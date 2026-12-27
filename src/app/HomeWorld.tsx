@@ -47,12 +47,14 @@ const SECTIONS = [
   {
     id: 'mission', label: 'Mission Control',
     still: '/world/mission.webp', clip: '/world/vid/mission.mp4', clipMobile: '/world/vid/mission-m.mp4',
+    clipPortrait: '/world/vid/mission-p.mp4',
     accent: '#40E0FF', scroll: 1.5, linger: 0.35,
     eyebrow: '', title: '', body: '', tags: [] as string[],
   },
   {
     id: 'design', label: 'The Design Bay',
     still: '/world/design.webp', clip: '/world/vid/design.mp4', clipMobile: '/world/vid/design-m.mp4',
+    clipPortrait: '/world/vid/design-p.mp4',
     accent: '#5B3DF0', linger: 0.4,
     eyebrow: 'Website design', title: 'Designed around your business, not a template.',
     body: 'Your colours, your photos, your words. The home page comes first, as a private link, and the contact and about pages follow. It\u2019s usually live within seven working days of getting your words and photos.',
@@ -61,6 +63,7 @@ const SECTIONS = [
   {
     id: 'cargo', label: 'The Cargo Bay',
     still: '/world/cargo.webp', clip: '/world/vid/cargo.mp4', clipMobile: '/world/vid/cargo-m.mp4',
+    clipPortrait: '/world/vid/cargo-p.mp4',
     accent: '#2563EB', linger: 0.4,
     eyebrow: 'Online shops', title: 'Selling online? The shop is built around your stock.',
     body: 'Shops are quoted per job, because forty products and four thousand are different builds. There are two on the work page to click through.',
@@ -69,6 +72,7 @@ const SECTIONS = [
   {
     id: 'core', label: 'The AI Core',
     still: '/world/core.webp', clip: '/world/vid/core.mp4', clipMobile: '/world/vid/core-m.mp4',
+    clipPortrait: '/world/vid/core-p.mp4',
     accent: '#5B3DF0', linger: 0.4,
     eyebrow: 'Enquiries', title: 'Every enquiry lands on your phone.',
     body: 'Your number sits at the top of every page and rings when it\u2019s tapped. The Growth plan adds WhatsApp too, so a customer standing on a driveway in Torpoint can reach you either way.',
@@ -77,6 +81,7 @@ const SECTIONS = [
   {
     id: 'signal', label: 'The Signal Tower',
     still: '/world/signal.webp', clip: '/world/vid/signal.mp4', clipMobile: '/world/vid/signal-m.mp4',
+    clipPortrait: '/world/vid/signal-p.mp4',
     accent: '#40E0FF', linger: 0.4,
     eyebrow: 'Local SEO', title: 'Found by people in Saltash, not people in Swindon.',
     body: 'Local SEO and a properly set up Google Business Profile put you in front of people nearby who are searching for what you do.',
@@ -85,6 +90,7 @@ const SECTIONS = [
   {
     id: 'finale', label: 'Deep Space',
     still: '/world/finale.webp', clip: '/world/vid/finale.mp4', clipMobile: '/world/vid/finale-m.mp4',
+    clipPortrait: '/world/vid/finale-p.mp4',
     accent: '#2563EB', scroll: 1.05, linger: 0.4,
     eyebrow: 'Part of Able Print Ltd & PrintMinor · since 2004', title: 'Ready to see yours?',
     body: 'Tell me what you do and I\u2019ll design your home page first. One person designs it, builds it and picks up the phone.',
@@ -111,6 +117,10 @@ const CONNECTORS_MOBILE = [
   '/world/vid/conn4-m.mp4',
   '/world/vid/conn5-m.mp4',
 ];
+
+/* The middle slice of each clip, for upright phones: the same picture on screen
+   for about half the download. See scripts/encode-world-video.sh. */
+const CONNECTORS_PORTRAIT = CONNECTORS.map((url) => url.replace('.mp4', '-p.mp4'));
 
 /*
   `document.body` doesn't exist during the server render, so the tail below has
@@ -151,6 +161,7 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
       sections: SECTIONS,
       connectors: CONNECTORS,
       connectorsMobile: CONNECTORS_MOBILE,
+      connectorsPortrait: CONNECTORS_PORTRAIT,
     });
   }
 
@@ -170,6 +181,7 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
   return (
     <>
       <LocalBusinessSchema />
+      <main>
       <HomeHero />
       {/*
         The scroll-world experience below is built entirely client-side by a
@@ -236,6 +248,7 @@ export default function HomeWorld({ reviews, mirror }: { reviews?: ReactNode; mi
           '--sw-font-body': 'var(--font-display)',
         } as React.CSSProperties}
       />
+      </main>
       {hydrated && createPortal(
         <div className={styles.tail} style={{ zIndex: 45 }}>
           {/* Real clients straight off the end of the flight, then their

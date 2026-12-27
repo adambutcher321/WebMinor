@@ -20,7 +20,6 @@ function Card({ entry, copy }: { entry: WorkEntry; copy: boolean }) {
       className={styles.workCard}
       data-work-card=""
       tabIndex={copy ? -1 : undefined}
-      aria-label={copy ? undefined : `${entry.name}: ${entry.disciplines}`}
     >
       <span className={styles.workFrame}>
         <span className={styles.workPlate}>

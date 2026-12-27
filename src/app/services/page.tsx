@@ -127,7 +127,7 @@ export default function ServicesPage() {
         </ul>
         <p className="mt-8 text-[16px] leading-relaxed text-[#9AA3AF]">
           Weighing this up against a £20-a-month designer or doing it yourself?{" "}
-          <Link href={COMPARE_PATH} className="text-[#40E0FF] underline-offset-4 hover:underline">
+          <Link href={COMPARE_PATH} className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">
             The three compared honestly
           </Link>
           .

@@ -407,12 +407,12 @@ export default function CaseStudiesPage() {
 
         {/* Client case studies — renders rows only when the data is real */}
         <section style={{ marginTop: 40, marginBottom: 112 }}>
-          <p
+          <h2
             className={`${s.micro} ${s.microAccent}`}
             style={{ marginBottom: 20 }}
           >
             — Real businesses, live now
-          </p>
+          </h2>
           {hasStudies ? (
             <>
               {studies.map((entry, i) => (
@@ -434,7 +434,7 @@ export default function CaseStudiesPage() {
         {/* The rows' oversized ghost numbers rise above their top rule, so
             the label needs more room here than above the client studies. */}
         <div style={{ marginBottom: 88 }}>
-          <p className={`${s.micro} ${s.microAccent}`}>— Concept builds</p>
+          <h2 className={`${s.micro} ${s.microAccent}`}>— Concept builds</h2>
           <p className={s.body} style={{ marginTop: 20, maxWidth: "52ch" }}>
             These brands are invented. The sites are real and working, so open
             one and click around.

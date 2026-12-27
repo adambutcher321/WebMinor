@@ -191,7 +191,7 @@ export default async function TownPage({ params }: TownPageProps) {
         <LeadCaptureForm prefilledTown={town.slug} offer={HOME_PAGE_OFFER} />
         <p className="mt-6 text-center text-[#9AA3AF] text-base">
           Already have a website?{" "}
-          <Link href="/free-website-review" className="text-[#40E0FF] underline-offset-4 hover:underline">
+          <Link href="/free-website-review" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">
             Get a free review of it instead
           </Link>
           .

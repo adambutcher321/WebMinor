@@ -43,7 +43,7 @@ export default function WebDesignForIndex() {
       </ul>
       <p className="max-w-3xl mx-auto mt-10 text-[16px] leading-relaxed text-[#9AA3AF]">
         Not on the list? The same offer stands for shops, garages, dog groomers and anyone else with customers nearby.{" "}
-        <Link href="/contact" className="text-[#40E0FF] underline-offset-4 hover:underline">Tell me what you do</Link>.
+        <Link href="/contact" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">Tell me what you do</Link>.
       </p>
     </main>
   );

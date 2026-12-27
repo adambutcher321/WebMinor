@@ -5,7 +5,6 @@ import PageBackground from "@/components/sections/PageBackground";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
-import ScrollAnimations from "@/components/sections/ScrollAnimations";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo/JsonLd";
 import FirstTouch from "@/components/analytics/FirstTouch";
 import { Analytics } from "@vercel/analytics/next";
@@ -102,7 +101,6 @@ export default function RootLayout({
           <Footer />
         </div>
         <WhatsAppButton />
-        <ScrollAnimations />
         {/* Cookieless page views, including visits referred by ChatGPT, Perplexity and Gemini */}
         <Analytics />
       </body>

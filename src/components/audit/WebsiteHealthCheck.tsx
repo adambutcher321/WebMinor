@@ -305,7 +305,7 @@ export default function WebsiteHealthCheck({ compact = false }: { compact?: bool
                     {sent.emailed
                       ? `We’ve emailed a copy to ${email} too. If it’s not there in a few minutes, check your junk folder.`
                       : 'We couldn’t email a copy this time, but the download has everything in it.'}{' '}
-                    Want to talk it through? Ring <a href="tel:01752845258" className="text-[#40E0FF] underline-offset-4 hover:underline">01752 845258</a>.
+                    Want to talk it through? Ring <a href="tel:01752845258" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">01752 845258</a>.
                   </p>
                 </div>
               </div>

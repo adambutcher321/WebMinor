@@ -57,7 +57,7 @@ export default function BlogPage() {
             className="bg-[#0B0D10]/80 border border-white/[0.07] rounded-2xl p-8 flex flex-col transition-colors hover:border-[#40E0FF]/30 group"
           >
             {/* Date */}
-            <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40 mb-4">
+            <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/60 mb-4">
               <time dateTime={post.date}>{formatDate(post.date)}</time>
             </p>
 

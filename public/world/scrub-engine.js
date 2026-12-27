@@ -15,7 +15,7 @@
        nav: true,         // show the top section nav
        atmosphere: true,  // subtle gradient + drifting particles behind the clips
        sections: [
-         { id, label, still, clip, clipMobile, accent,
+         { id, label, still, clip, clipMobile, clipPortrait, accent,
            scroll: 1.6,   // optional per-section override of diveScroll — more scroll
                           // distance = a slower, longer dwell in this scene
            linger: 0.5,   // optional 0..1 — remaps time so the camera settles mid-scene
@@ -27,6 +27,7 @@
        ],
        connectors: [clipUrl, …],          // length = sections.length - 1 (nulls allowed)
        connectorsMobile: [clipUrl, …],    // optional lighter connectors for phones (same length)
+       connectorsPortrait: [clipUrl, …],  // optional middle-slice connectors for upright phones
 
    MOBILE (the clipMobile/connectorsMobile variants are the opt-in "mobile beta";
    the rest of the phone handling below is always on)
@@ -70,6 +71,10 @@ function mountScrollWorld(container, config) {
   const SECTIONS = config.sections || [];
   const CONNECTORS = config.connectors || [];
   const CONNECTORS_M = config.connectorsMobile || [];
+  const CONNECTORS_P = config.connectorsPortrait || [];
+  // The upright-phone clips are the middle 440x720 of the frame: all an upright
+  // screen ever shows of a 16:9 clip. Any wider than this and it would show.
+  const PORTRAIT_MAX = 440 / 720;
   const DIVE_W = config.diveScroll || 1.3;
   const CONN_W = config.connScroll || 0.9;
   const CROSSFADE = (config.crossfade != null) ? config.crossfade : 0.12;  // seam dissolve width (vh)
@@ -92,7 +97,7 @@ function mountScrollWorld(container, config) {
   // ---- build the interleaved segment chain: dive0, conn0, dive1, … diveN-1 ----
   const SEGMENTS = [];
   SECTIONS.forEach((s, i) => {
-    const dive = { kind: 'dive', si: i, clip: s.clip, clipM: s.clipMobile, still: s.still, accent: s.accent,
+    const dive = { kind: 'dive', si: i, clip: s.clip, clipM: s.clipMobile, clipP: s.clipPortrait, still: s.still, accent: s.accent,
                    w: s.scroll || DIVE_W, linger: s.linger || 0 };
     SEGMENTS.push(dive);
     s._seg = dive;
@@ -100,7 +105,7 @@ function mountScrollWorld(container, config) {
     // crossfade directly (no fly-over). Lets a page complete even when a
     // connector can't be generated (e.g. a content-filter false-positive).
     if (i < N - 1 && CONNECTORS[i]) {
-      SEGMENTS.push({ kind: 'conn', si: i, clip: CONNECTORS[i], clipM: CONNECTORS_M[i],
+      SEGMENTS.push({ kind: 'conn', si: i, clip: CONNECTORS[i], clipM: CONNECTORS_M[i], clipP: CONNECTORS_P[i],
                       still: SECTIONS[i + 1].still, accent: SECTIONS[i + 1].accent, w: CONN_W });
     }
   });
@@ -209,6 +214,7 @@ function mountScrollWorld(container, config) {
     copylayer.appendChild(c); copies.push(c);
 
     const dot = el('button', 'sw-route__dot'); dot.style.setProperty('--sw-accent', s.accent || '');
+    dot.type = 'button'; dot.setAttribute('aria-label', `Go to ${s.label || 'scene ' + (i + 1)}`);
     dot.innerHTML = `<span class="sw-route__label">${esc(s.label || '')}</span><i></i>`;
     dot.addEventListener('click', () => jumpTo(i)); route.appendChild(dot); dots.push(dot);
 
@@ -239,6 +245,7 @@ function mountScrollWorld(container, config) {
     // viewport of trailing scroll left the reader dragging through an empty
     // frame after everything had already cleared.
     track.style.height = (totalW * vh + 0.45 * vh) + 'px';
+    dropNarrowClips();
     read();
   }
 
@@ -247,15 +254,34 @@ function mountScrollWorld(container, config) {
     window.scrollTo({ top: seg.start + (seg.end - seg.start) * 0.5, behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  // The lightest encode that still fills this screen.
+  function clipFor(s) {
+    if (!isMobile()) return s.clip;
+    if (s.clipP && window.innerWidth / window.innerHeight <= PORTRAIT_MAX) return s.clipP;
+    return s.clipM || s.clip;
+  }
+
+  // A phone turned on its side needs the full-width clip in place of the upright
+  // one. The still covers the gap until read() has fetched it.
+  function dropNarrowClips() {
+    SEGMENTS.forEach(s => {
+      if (!s.url || s.url !== s.clipP || clipFor(s) === s.clipP) return;
+      s.el.classList.remove('has-clip');
+      if (s.video) { const old = s.video.src; s.video.remove(); URL.revokeObjectURL(old); }
+      s.video = null; s.url = ''; s.hasClip = false; s.ready = false; s.loading = false;
+    });
+  }
+
   function loadClip(s) {
     // Under prefers-reduced-motion we never load the clips at all — the stills stay up
     // and simply cross-dissolve as you scroll. No scrubbed video motion, no decode cost.
     if (reduce || !mediaReleased || s.loading || !s.clip) return;
     s.loading = true;
-    // Serve the lighter mobile encode on phones when one was provided.
-    const url = (isMobile() && s.clipM) ? s.clipM : s.clip;
+    const url = clipFor(s);
+    s.url = url;
     fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
       .then(blob => {
+        if (s.url !== url) return;   // turned round while this was on its way
         const v = document.createElement('video');
         v.className = 'sw-scene__video';
         v.muted = true; v.playsInline = true; v.preload = 'auto';
@@ -276,7 +302,7 @@ function mountScrollWorld(container, config) {
         }, { once: true });
         v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); });
         s.el.appendChild(v); s.video = v; s.hasClip = true;
-      }).catch(() => { s.loading = false; });
+      }).catch(() => { if (s.url === url) s.loading = false; });
   }
 
   function read() {

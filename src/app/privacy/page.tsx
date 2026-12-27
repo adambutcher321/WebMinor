@@ -42,7 +42,8 @@ const sections: LegalSection[] = [
         <a href="/cookies" className="text-[#40E0FF]">
           Cookie Policy
         </a>{" "}
-        for details.
+        for details. If you give an email address on a contact form, we send
+        one automatic email to it to confirm your message arrived.
       </p>
     ),
   },

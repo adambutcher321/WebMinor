@@ -36,7 +36,7 @@ export default function LegalPageLayout({
         </p>
       </section>
 
-      <p className="text-center text-xs font-[family-name:var(--font-mono)] text-white/30 tracking-wider uppercase mb-16">
+      <p className="text-center text-xs font-[family-name:var(--font-mono)] text-white/60 tracking-wider uppercase mb-16">
         Last updated: {lastUpdated}
       </p>
 
@@ -49,7 +49,7 @@ export default function LegalPageLayout({
             <h2 className="font-[family-name:var(--font-sora)] text-xl font-bold text-white mb-3">
               {s.title}
             </h2>
-            <div className="text-[#9AA3AF] text-[16px] leading-relaxed space-y-3">
+            <div className="text-[#9AA3AF] text-[16px] leading-relaxed space-y-3 [&_a]:underline [&_a]:decoration-[#40E0FF]/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-[#40E0FF]">
               {s.body}
             </div>
           </div>

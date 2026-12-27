@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 const micro = "text-[12px] font-semibold uppercase tracking-[0.14em]";
 const h2 = "text-[28px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em] text-[#F5F7FA]";
 const prose = "text-[16px] sm:text-[17px] leading-[1.7] text-[#C4CAD3]";
-const link = "text-[#40E0FF] underline-offset-4 hover:underline";
+const link = "text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]";
 
 const columns = ["WebMinor Essential", "Pay-monthly designer", "DIY builder"] as const;
 
@@ -138,7 +138,7 @@ export default function ComparePage() {
         {/* The table. Scrolls sideways on a phone rather than squashing. */}
         <section className="max-w-5xl mx-auto mb-16">
           <h2 className={h2}>The three side by side</h2>
-          <div className="mt-6 overflow-x-auto rounded-2xl border border-[#F5F7FA]/10">
+          <div role="region" aria-label="Comparison table" tabIndex={0} className="mt-6 overflow-x-auto rounded-2xl border border-[#F5F7FA]/10">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <caption className="sr-only">Free website design compared with a pay-monthly designer and a DIY builder</caption>
               <thead>
@@ -233,11 +233,11 @@ export default function ComparePage() {
         <section className="max-w-3xl mx-auto mb-14">
           <h2 className={h2}>Which suits you</h2>
           <p className={`mt-6 ${prose}`}>
-            <strong className="text-[#F5F7FA]">Do it yourself</strong> if you have the time, only need a few pages
+            <strong className="text-[#F5F7FA]">Do it yourself</strong>{" "}if you have the time, only need a few pages
             and don&apos;t mind learning the builder.{" "}
-            <strong className="text-[#F5F7FA]">Choose a pay-monthly designer</strong> if the low monthly price
+            <strong className="text-[#F5F7FA]">Choose a pay-monthly designer</strong>{" "}if the low monthly price
             matters most and you&apos;re happy to commit for a year or two.{" "}
-            <strong className="text-[#F5F7FA]">Choose WebMinor Essential</strong> if you want someone else to design
+            <strong className="text-[#F5F7FA]">Choose WebMinor Essential</strong>{" "}if you want someone else to design
             and look after it, want to see it before paying anything, and want to be able to leave on a
             month&apos;s notice.
           </p>

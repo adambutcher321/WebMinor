@@ -90,14 +90,14 @@ export default async function BlogPostPage({ params }: Props) {
         <article className="max-w-3xl mx-auto">
           <header className="mb-12">
             <div className="flex items-center gap-4 mb-6">
-              <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40">
+              <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/60">
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
                 {post.updated && post.updated !== post.date && (
                   <> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></>
                 )}
               </p>
               <span className="text-white/20">|</span>
-              <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/40">
+              <p className="font-[family-name:var(--font-mono)] text-[12px] font-bold tracking-wider uppercase text-white/60">
                 {post.readingTime}
               </p>
             </div>

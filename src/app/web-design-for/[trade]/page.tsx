@@ -149,11 +149,11 @@ export default async function TradePage(props: PageProps<"/web-design-for/[trade
         </div>
         <p className={`mt-6 ${prose}`}>
           Every plan, with what&apos;s included and the notice periods, is on the{" "}
-          <Link href="/pricing" className="text-[#40E0FF] underline-offset-4 hover:underline">pricing page</Link>.
+          <Link href="/pricing" className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">pricing page</Link>.
           Weighing this up against a cheaper monthly designer or doing it yourself?{" "}
           <Link
             href="/compare/free-website-design-vs-pay-monthly-vs-diy"
-            className="text-[#40E0FF] underline-offset-4 hover:underline"
+            className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]"
           >
             Here&apos;s an honest comparison
           </Link>
@@ -175,7 +175,7 @@ export default async function TradePage(props: PageProps<"/web-design-for/[trade
         {trade.readMore && (
           <p className={`mt-6 ${prose}`}>
             More on this:{" "}
-            <Link href={trade.readMore.href} className="text-[#40E0FF] underline-offset-4 hover:underline">
+            <Link href={trade.readMore.href} className="text-[#40E0FF] underline decoration-[#40E0FF]/40 underline-offset-4 transition-colors hover:decoration-[#40E0FF]">
               {trade.readMore.title}
             </Link>
           </p>

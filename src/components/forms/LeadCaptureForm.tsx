@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Send, Loader2, CheckCircle } from 'lucide-react';
 import { trades } from '@/data/trades';
 import { towns } from '@/data/towns';
@@ -50,6 +50,10 @@ function townLabel(slug?: string): string {
 const fieldClass =
   'w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-4 py-3 text-[16px] text-[#F5F7FA] placeholder:text-[#768393] outline-none transition-colors focus:border-[#40E0FF]/40 focus:bg-[#40E0FF]/[0.03]';
 
+/* Asking for both a phone number and an email loses people who only want to
+   give one. Either will do, and an email also gets them a copy to keep. */
+const CONTACT_NEEDED = 'Leave a phone number or an email address, whichever suits you.';
+
 const labelClass =
   'font-[family-name:var(--font-mono)] text-[13px] font-bold tracking-wider uppercase text-[#9AA3AF]';
 
@@ -65,6 +69,14 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState(initial);
+  const [confirmedTo, setConfirmedTo] = useState('');
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const contactHint = useId();
+
+  const reachable = Boolean(formData.phone.trim() || formData.email.trim());
+  useEffect(() => {
+    phoneRef.current?.setCustomValidity(reachable ? '' : CONTACT_NEEDED);
+  }, [reachable, status]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -82,6 +94,8 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
       });
 
       if (res.ok) {
+        const { confirmed } = await res.json().catch(() => ({ confirmed: false }));
+        setConfirmedTo(confirmed ? formData.email.trim() : '');
         setStatus('success');
         setFormData(initial);
       } else {
@@ -94,14 +108,20 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
 
   if (status === 'success') {
     return (
-      <div className="flex flex-col items-center gap-4 py-8 text-center">
+      <div role="status" className="flex flex-col items-center gap-4 py-8 text-center">
         <CheckCircle className="w-12 h-12 text-emerald-400" />
         <h3 className="font-[family-name:var(--font-sora)] text-xl font-bold text-white">
-          We&apos;ve got your details
+          I&apos;ve got your details
         </h3>
         <p className="text-[#9AA3AF] max-w-md">
           {offer.next}
         </p>
+        {confirmedTo && (
+          <p className="text-[#9AA3AF] max-w-md">
+            I&apos;ve emailed <span className="break-all text-white">{confirmedTo}</span>{' '}
+            to confirm. If it isn&apos;t there, check your junk folder.
+          </p>
+        )}
       </div>
     );
   }
@@ -127,14 +147,36 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
         </div>
 
         <div className="space-y-1.5">
+          <label htmlFor="lead-business" className={labelClass}>
+            Your Business *
+          </label>
+          <input
+            id="lead-business"
+            name="business"
+            type="text"
+            required
+            autoComplete="organization"
+            value={formData.business}
+            onChange={handleChange}
+            placeholder="Name, or what you do"
+            className={fieldClass}
+          />
+        </div>
+
+        <p id={contactHint} className={`text-[14px] leading-relaxed text-[#9AA3AF] ${compact ? '' : 'sm:col-span-2'}`}>
+          Phone or email: one is enough, so give me whichever suits you.
+        </p>
+
+        <div className="space-y-1.5">
           <label htmlFor="lead-phone" className={labelClass}>
-            Phone Number *
+            Phone
           </label>
           <input
             id="lead-phone"
             name="phone"
+            ref={phoneRef}
             type="tel"
-            required
+            aria-describedby={contactHint}
             autoComplete="tel"
             value={formData.phone}
             onChange={handleChange}
@@ -145,13 +187,13 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
 
         <div className="space-y-1.5">
           <label htmlFor="lead-email" className={labelClass}>
-            Email *
+            Email
           </label>
           <input
             id="lead-email"
             name="email"
             type="email"
-            required
+            aria-describedby={contactHint}
             autoComplete="email"
             value={formData.email}
             onChange={handleChange}
@@ -162,7 +204,7 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
 
         <div className="space-y-1.5">
           <label htmlFor="lead-website" className={labelClass}>
-            Your Website URL
+            Current website (optional)
           </label>
           <input
             id="lead-website"
@@ -182,25 +224,8 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="lead-business" className={labelClass}>
-            Your Business *
-          </label>
-          <input
-            id="lead-business"
-            name="business"
-            type="text"
-            required
-            autoComplete="organization"
-            value={formData.business}
-            onChange={handleChange}
-            placeholder="Name, or what you do"
-            className={fieldClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
           <label htmlFor="lead-location" className={labelClass}>
-            Where You&apos;re Based
+            Where You&apos;re Based (optional)
           </label>
           <input
             id="lead-location"
@@ -229,7 +254,7 @@ export default function LeadCaptureForm({ prefilledTrade, prefilledTown, prefill
 
       {status === 'error' && (
         <p className="text-red-400 text-[16px] text-center">
-          Something went wrong. Please call us on <a href="tel:01752845258" className="underline">01752 845258</a> or email <a href="mailto:hello@webminor.co.uk" className="underline">hello@webminor.co.uk</a>.
+          Something went wrong. Please call me on <a href="tel:01752845258" className="underline">01752 845258</a> or email <a href="mailto:hello@webminor.co.uk" className="underline">hello@webminor.co.uk</a>.
         </p>
       )}
     </form>

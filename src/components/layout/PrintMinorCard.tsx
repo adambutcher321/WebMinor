@@ -14,7 +14,6 @@ export default function PrintMinorCard() {
       target="_blank"
       rel="noopener"
       className={styles.card}
-      aria-label="Need print as well? Try PrintMinor (opens printminor.com in a new tab)"
     >
       <span className={styles.glow} aria-hidden="true" />
       <span className={styles.text}>
@@ -24,6 +23,7 @@ export default function PrintMinorCard() {
           <ArrowUpRight className={styles.arrow} aria-hidden="true" />
         </span>
         <span className={styles.sub}>Cards, flyers and banners, printed in Saltash.</span>
+        <span className="sr-only">Opens printminor.com in a new tab.</span>
       </span>
       <span className={styles.stack} aria-hidden="true">
         <Image src="/images/printminor-stack.webp" alt="" width={885} height={900} sizes="110px" />
