@@ -68,10 +68,12 @@ export default function HomeHowItWorks({ motion = false }: { motion?: boolean })
 
   return (
     <section className={styles.how} aria-labelledby={headingId}>
-      <p className={styles.stripLabel}>For local businesses in Cornwall and Devon</p>
-      <h2 id={headingId} className={styles.howHeading}>
-        You see it first. Then it’s £50 a month + VAT, with no design fee.
-      </h2>
+      <div>
+        <p className={styles.stripLabel}>For local businesses in Cornwall and Devon</p>
+        <h2 id={headingId} className={styles.howHeading}>
+          You see it first. Then it’s £50 a month + VAT, with no design fee.
+        </h2>
+      </div>
       <ol
         ref={listRef}
         className={styles.howSteps}
@@ -80,17 +82,22 @@ export default function HomeHowItWorks({ motion = false }: { motion?: boolean })
         {steps.map((step, i) => (
           <li key={step.title}>
             <span className={styles.howNum}>{String(i + 1).padStart(2, '0')}</span>
-            <h3>{step.title}</h3>
-            <p>{step.body}</p>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
           </li>
         ))}
       </ol>
-      <p className={styles.howNote}>
-        Your domain name and changes after launch are paid for separately. SEO starts on Starter, extra pages on Growth and Google Ads on Dominate. Online shops are quoted per job.{' '}
-        <Link href="/services/web-design">What&rsquo;s included</Link>
-        {' · '}
-        <Link href="/pricing">Every price</Link>
-      </p>
+      <div className={styles.howNote}>
+        <p>
+          Your domain name and changes after launch are paid for separately. SEO starts on Starter, extra pages on Growth and Google Ads on Dominate. Online shops are quoted per job.
+        </p>
+        <p className={styles.howLinks}>
+          <Link href="/services/web-design">What&rsquo;s included</Link>
+          <Link href="/pricing">Every price</Link>
+        </p>
+      </div>
     </section>
   );
 }

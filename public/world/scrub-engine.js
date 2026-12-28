@@ -919,7 +919,9 @@ function injectCSS() {
     --sw-font-display:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
     --sw-font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
     color:var(--sw-ink);font-family:var(--sw-font-body);}
-  html,body{margin:0;overflow-x:hidden;}
+  html,body{margin:0;}
+  /* body only: on html as well, body becomes its own scroller and nothing in the page can be sticky */
+  body{overflow-x:hidden;}
   .sw-root{background:var(--sw-bg,#F5EDE0);}
   .sw-sky{position:fixed;inset:0;transform:translateZ(0);z-index:0;overflow:hidden;pointer-events:none;background:var(--sw-bg);}
   .sw-sky__grad{position:absolute;inset:-10%;background:linear-gradient(178deg,color-mix(in srgb,var(--sw-accent) 12%,var(--sw-bg)) 0%,var(--sw-bg) 55%,color-mix(in srgb,var(--sw-accent) 6%,var(--sw-bg)) 100%);}
