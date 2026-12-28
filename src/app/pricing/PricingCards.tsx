@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { pricingTiers } from "@/data/pricing";
 import { ENQUIRY_PATH } from "@/data/offers";
+import { DIRECT_DEBIT_SHOWN, signUpPath } from "@/lib/directDebit/plans";
 import styles from "./pricing.module.css";
 
 const MAX_TILT = 3.5;
@@ -68,6 +69,11 @@ export default function PricingCards() {
                   {tier.cta}
                   <ArrowRight className={styles.ctaArrow} />
                 </Link>
+                {DIRECT_DEBIT_SHOWN && (
+                  <Link href={signUpPath(tier.slug)} className={styles.debit}>
+                    Set up Direct Debit
+                  </Link>
+                )}
               </div>
 
               <div className={styles.body}>

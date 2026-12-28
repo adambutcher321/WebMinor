@@ -1,4 +1,5 @@
 import { REPLY_TIME } from "@/data/offers";
+import { DIRECT_DEBIT_SHOWN } from "@/lib/directDebit/plans";
 import type { Metadata } from "next";
 import LegalPageLayout, { type LegalSection } from "@/components/legal/LegalPageLayout";
 
@@ -67,6 +68,15 @@ const sections: LegalSection[] = [
         confirmed separately in writing (for example by email or a signed
         proposal), and those specific terms will take precedence over these
         general website Terms in the event of any conflict.
+        {DIRECT_DEBIT_SHOWN && (
+          <>
+            {" "}If you set up a Direct Debit on this website, those terms are our{" "}
+            <a href="/terms/monthly-plans" className="text-[#40E0FF]">
+              monthly plan terms
+            </a>
+            .
+          </>
+        )}
       </p>
     ),
   },
@@ -170,7 +180,7 @@ export default function TermsPage() {
       title="Terms of"
       titleAccent="Service"
       intro="The terms that govern your use of this website and your enquiries with us."
-      lastUpdated="13 July 2026"
+      lastUpdated="28 December 2026"
       sections={sections}
     />
   );

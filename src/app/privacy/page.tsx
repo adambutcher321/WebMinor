@@ -96,6 +96,44 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    title: "Paying by Direct Debit",
+    body: (
+      <>
+        <p>
+          When you set up a Direct Debit on our website, we ask for your
+          business name, your name and your email address. We pass these to
+          Stripe, the company that collects our payments, with the plan and
+          price you chose, and a record that you agreed to the terms: which
+          version, the date and time, and your IP address. We keep that record
+          so either of us can show what was agreed.
+        </p>
+        <p>
+          You enter your bank details and address on Stripe&apos;s own page,
+          not on our website. In our Stripe account we can see your sort code
+          and the last four digits of your account number, but never the full
+          number. Stripe uses your details to set up the Direct Debit, take
+          the payments, email you about them and check for fraud. It is
+          responsible in its own right for some of that, as set out in{" "}
+          <a
+            href="https://stripe.com/gb/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#40E0FF]"
+          >
+            Stripe&apos;s privacy policy
+          </a>
+          .
+        </p>
+        <p>
+          We rely on our contract with you to do this, and on our legitimate
+          interest in keeping a record of what was agreed. We keep these
+          details for as long as we keep other client data (see &ldquo;How
+          long we keep your information&rdquo;).
+        </p>
+      </>
+    ),
+  },
+  {
     title: "Our legal basis for processing your data",
     body: (
       <p>
@@ -119,7 +157,8 @@ const sections: LegalSection[] = [
         our business and deliver our services: Vercel hosts this website
         and counts page visits without cookies (Vercel Web Analytics);
         Resend delivers the emails our forms and the health check send;
-        Microsoft 365 holds our email inbox; Google provides the PageSpeed
+        Microsoft 365 holds our email inbox; Stripe sets up Direct Debits
+        and collects our monthly payments; Google provides the PageSpeed
         speed test and, if you leave us a review, Google reviews; and we use
         accounting software for invoicing. These providers only access the
         information they need to perform their function and are required to
@@ -211,9 +250,9 @@ const sections: LegalSection[] = [
     title: "Where your data is stored",
     body: (
       <p>
-        Some of the providers above, including Vercel, Resend and Google,
-        are based in the United States and may process your information
-        there. Where data leaves the UK, it is protected by the safeguards
+        Some of the providers above, including Vercel, Resend, Stripe and
+        Google, are based in the United States or may process your
+        information there. Where data leaves the UK, it is protected by the safeguards
         UK law requires, such as the UK&ndash;US data bridge or the
         International Data Transfer Addendum to Standard Contractual
         Clauses, which these providers offer as part of their terms.
@@ -258,7 +297,7 @@ export default function PrivacyPage() {
       title="Privacy"
       titleAccent="Policy"
       intro="How we collect, use, and protect your personal information when you visit our website or get in touch with us."
-      lastUpdated="27 September 2026"
+      lastUpdated="28 December 2026"
       sections={sections}
     />
   );

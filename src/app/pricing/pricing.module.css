@@ -284,6 +284,20 @@
     0 14px 36px -12px rgba(64, 224, 255, 0.9);
 }
 
+.debit {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.625rem 0;
+  text-align: center;
+  font-size: 1rem;
+  color: #f5f7fa;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 247, 250, 0.35);
+  text-underline-offset: 4px;
+}
+.debit:hover {
+  text-decoration-color: currentColor;
+}
 .ctaArrow {
   width: 0.9375rem;
   height: 0.9375rem;

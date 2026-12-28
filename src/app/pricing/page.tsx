@@ -6,6 +6,7 @@ import GoogleReviews from "@/components/sections/GoogleReviews";
 import LeadCaptureForm from "@/components/forms/LeadCaptureForm";
 import { FAQPageSchema, PricingSchema } from "@/components/seo/JsonLd";
 import { HOME_PAGE_OFFER } from "@/data/offers";
+import { DIRECT_DEBIT_SHOWN } from "@/lib/directDebit/plans";
 import { pricingTiers, socialBundle, socialBundleMonthly } from "@/data/pricing";
 
 export const metadata: Metadata = {
@@ -96,7 +97,15 @@ export default function PricingPage() {
             {`The Essential website, plus ${socialBundle.postsPerWeek} posts a week on your ${socialBundle.platforms}, written, designed and scheduled from the photos and notes you send. That's the £${socialBundle.hostingFee} hosting and £${socialBundle.socialFee} for the posts. Month to month with 30 days' notice, on the same terms as Essential.`}
           </p>
         </div>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
+          {DIRECT_DEBIT_SHOWN && (
+            <Link
+              href="/start/website-and-social"
+              className="py-2 text-base text-[#F5F7FA] underline decoration-white/35 underline-offset-4 hover:decoration-white"
+            >
+              Set up Direct Debit
+            </Link>
+          )}
           <a
             href="https://wa.me/447894331253"
             target="_blank"

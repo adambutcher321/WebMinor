@@ -1,0 +1,249 @@
+/* The Direct Debit pages: the plan on the left, four fields on the right, and
+   nothing else asking for attention. */
+
+.page {
+  padding: 136px clamp(18px, 5vw, 64px) 112px;
+  font-family: var(--font-display);
+  color: #f5f7fa;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  align-items: start;
+  gap: 48px clamp(40px, 8vw, 128px);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.single {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.price {
+  margin: 14px 0 10px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.price span {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.title {
+  font-size: clamp(32px, 4.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #c4cbd4;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #9aa3af;
+}
+
+.quiet a,
+.lead a,
+.tick a,
+.error a,
+.textLink {
+  color: #f5f7fa;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 247, 250, 0.35);
+  text-underline-offset: 4px;
+}
+
+.quiet a {
+  margin-left: 6px;
+}
+
+.ledger {
+  margin: 36px 0 24px;
+}
+
+.ledger div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(245, 247, 250, 0.12);
+}
+
+.ledger div:last-child {
+  border-bottom: 1px solid rgba(245, 247, 250, 0.12);
+}
+
+.ledger dt {
+  font-size: 16px;
+  color: #c4cbd4;
+}
+
+.ledger dd {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  padding: 32px;
+  border: 1px solid rgba(245, 247, 250, 0.1);
+  border-radius: 18px;
+  background: #151a21;
+}
+
+.formTitle {
+  margin-bottom: 24px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.form input:not([type='checkbox']):not([type='hidden']) {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(245, 247, 250, 0.28);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f5f7fa;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.form .tick {
+  grid-template-columns: 24px 1fr;
+  gap: 14px;
+  padding: 6px 0;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.tick input {
+  width: 24px;
+  height: 24px;
+  accent-color: #40e0ff;
+}
+
+.go {
+  min-height: 56px;
+  padding: 14px 24px;
+  border-radius: 10px;
+  background: #40e0ff;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.go:hover {
+  background: #7aeaff;
+}
+
+.go[aria-busy='true'] {
+  background: #7aeaff;
+  pointer-events: none;
+}
+
+/* The same button as a link. */
+.download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  text-align: center;
+}
+
+.error {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #ffb4ab;
+}
+
+.next {
+  display: grid;
+  gap: 0;
+  margin: 40px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.next li {
+  padding: 20px 0;
+  border-top: 1px solid rgba(245, 247, 250, 0.12);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #9aa3af;
+}
+
+.next strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f5f7fa;
+}
+
+.page :is(a, button, input):focus-visible {
+  outline: 2px solid #40e0ff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 104px clamp(18px, 5vw, 64px) 72px;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 480px) {
+  .price {
+    font-size: 44px;
+  }
+  .price span {
+    font-size: 20px;
+  }
+  .ledger {
+    margin: 24px 0 18px;
+  }
+  .ledger div {
+    padding: 12px 0;
+  }
+  .panel {
+    padding: 24px 20px;
+  }
+}

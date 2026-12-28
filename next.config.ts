@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
   // can't see a path built with path.join, so ship the folder explicitly.
   outputFileTracingIncludes: {
     '/api/audit/report': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/**/*'],
+    // The Direct Debit confirmation is made by all three of these.
+    '/api/direct-debit/confirmation': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
+    '/api/direct-debit/webhook': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
+    '/start/done': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
   },
   async redirects() {
     return [

@@ -11,7 +11,7 @@ import styles from './page-background.module.css';
    scrolled, so the page still flies down the tunnel. That movement is pure CSS
    and simply doesn't run where scroll timelines aren't supported. */
 
-const OWN_GROUND = ['/pricing', '/contact', '/about', '/services', '/cookies', '/privacy', '/terms', '/blog'];
+const OWN_GROUND = ['/pricing', '/contact', '/about', '/services', '/cookies', '/privacy', '/terms', '/blog', '/start'];
 
 export function hasOwnGround(pathname: string | null): boolean {
   return (

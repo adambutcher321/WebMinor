@@ -2,6 +2,7 @@ import { useId } from 'react';
 import Link from 'next/link';
 import { pricingTiers } from '@/data/pricing';
 import { ENQUIRY_PATH, HOME_PAGE_OFFER } from '@/data/offers';
+import { DIRECT_DEBIT_SHOWN, signUpPath } from '@/lib/directDebit/plans';
 import styles from '@/app/home.module.css';
 
 /* Every plan and price on the homepage, read from the pricing page's data. */
@@ -41,6 +42,11 @@ export default function HomePlans() {
                 <li key={feature}>{feature}</li>
               ))}
             </ul>
+            {DIRECT_DEBIT_SHOWN && (
+              <Link href={signUpPath(tier.slug)} className={styles.planDebit}>
+                Set up Direct Debit
+              </Link>
+            )}
           </li>
         ))}
       </ul>
