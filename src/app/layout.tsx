@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo/JsonLd";
 import FirstTouch from "@/components/analytics/FirstTouch";
-import { Analytics } from "@vercel/analytics/next";
+import SiteAnalytics from "@/components/analytics/SiteAnalytics";
 
 /*
   One family, doing every job (webminor-bar.md §1). Adam ruled on 2026-08-23 that
@@ -102,7 +102,7 @@ export default function RootLayout({
         </div>
         <WhatsAppButton />
         {/* Cookieless page views, including visits referred by ChatGPT, Perplexity and Gemini */}
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

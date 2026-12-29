@@ -1,0 +1,118 @@
+/* Adam's area. Same ink ground and type as the site, but quiet: it is for reading. */
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 136px clamp(18px, 5vw, 40px) 112px;
+  font-family: var(--font-display);
+  color: #f5f7fa;
+}
+
+.narrow { max-width: 520px; }
+
+.page section { margin-top: 48px; }
+.page h2 { margin-bottom: 12px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+
+.title { font-size: clamp(32px, 4.4vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.lead { margin-top: 16px; font-size: 18px; line-height: 1.6; color: #c4cbd4; }
+.quiet, .count { font-size: 16px; line-height: 1.6; color: #9aa3af; }
+.count { margin: 20px 0 8px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.stack { display: grid; gap: 12px; margin-top: 28px; }
+.test { margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: #ffe08a; color: #0b0d10; font-weight: 600; }
+
+.good, .bad { min-height: 1.6em; font-size: 16px; line-height: 1.6; }
+.good { color: #8ff0b4; }
+.bad { color: #ffb4ab; }
+
+.primary, .secondary, .danger {
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.primary { background: #40e0ff; color: #0b0d10; }
+.primary:hover { background: #7aeaff; }
+.secondary { border: 1px solid rgba(245, 247, 250, 0.35); color: #f5f7fa; }
+.secondary:hover { background: rgba(245, 247, 250, 0.08); }
+.danger { border: 1px solid #ffb4ab; color: #ffb4ab; }
+.danger:hover { background: rgba(255, 180, 171, 0.12); }
+.page button:disabled { opacity: 0.55; cursor: default; }
+
+.plain { min-height: 44px; display: inline-flex; align-items: center; color: #c4cbd4; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.tools { display: grid; gap: 16px; margin-top: 32px; }
+.search { display: grid; gap: 8px; max-width: 480px; font-weight: 600; }
+.search input { min-height: 48px; padding: 0 16px; border: 1px solid rgba(245, 247, 250, 0.4); border-radius: 10px; background: #0b0d10; font-size: 16px; font-weight: 400; }
+.search input::placeholder { color: #9aa3af; opacity: 1; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { min-height: 44px; padding: 8px 14px; border: 1px solid rgba(245, 247, 250, 0.25); border-radius: 10px; font-size: 16px; cursor: pointer; }
+.filters button[aria-pressed='true'] { background: #f5f7fa; color: #0b0d10; font-weight: 600; }
+
+.list { padding: 0; list-style: none; border-bottom: 1px solid rgba(245, 247, 250, 0.14); }
+.list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px 20px;
+  padding: 18px 8px;
+  border-top: 1px solid rgba(245, 247, 250, 0.14);
+}
+.list a:hover { background: rgba(245, 247, 250, 0.05); }
+.who, .what, .when { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.who strong, .what strong { font-size: 18px; font-weight: 600; }
+.who span, .what span, .when span { font-size: 16px; color: #9aa3af; }
+
+.badge { justify-self: start; display: inline-block; padding: 4px 10px; border-radius: 6px; background: #2a313b; color: #f5f7fa; font-size: 15px; font-weight: 600; }
+.badge[data-status='active'] { background: #8ff0b4; color: #0b0d10; }
+.badge[data-status='pending'] { background: #ffe08a; color: #0b0d10; }
+.badge[data-status='failed'] { background: #ffb4ab; color: #0b0d10; }
+
+.state { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 24px; font-size: 18px; line-height: 1.6; color: #c4cbd4; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.actions > p { flex-basis: 100%; }
+
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.facts { margin: 0; }
+.facts div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 16px; padding: 11px 0; border-top: 1px solid rgba(245, 247, 250, 0.12); font-size: 16px; line-height: 1.5; }
+.facts dt { color: #9aa3af; }
+.facts dd { overflow-wrap: anywhere; font-weight: 500; }
+.links { display: grid; gap: 4px; margin-top: 12px; }
+.links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+
+.scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 16px; text-align: left; }
+.table th { color: #9aa3af; font-weight: 500; }
+.table :is(th, td) { padding: 11px 16px 11px 0; border-top: 1px solid rgba(245, 247, 250, 0.12); }
+.table td[data-state='Failed'], .table td[data-state='Taken back by the bank'] { color: #ffb4ab; font-weight: 600; }
+
+.signature { width: 300px; max-width: 100%; margin-top: 16px; border-radius: 10px; background: #f5f7fa; }
+.signature path { fill: none; stroke: #0b0d10; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+.history { padding: 0; list-style: none; }
+.history li { display: grid; grid-template-columns: 250px 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid rgba(245, 247, 250, 0.12); font-size: 16px; line-height: 1.5; }
+.history time { color: #9aa3af; }
+
+.dialog { width: min(520px, calc(100vw - 32px)); margin: auto; padding: 28px; border: 1px solid rgba(245, 247, 250, 0.2); border-radius: 18px; background: #151a21; color: #f5f7fa; }
+.dialog::backdrop { background: rgba(4, 6, 8, 0.75); }
+.dialog p { font-size: 17px; line-height: 1.6; color: #c4cbd4; }
+.dialog form > div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.page :is(a, button, input, [tabindex]):focus-visible { outline: 2px solid #40e0ff; outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .page { padding-top: 104px; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .list a { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .when { justify-items: end; text-align: right; }
+}
+@media (max-width: 560px) {
+  .list a { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .when { justify-items: start; text-align: left; }
+  .facts div, .history li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

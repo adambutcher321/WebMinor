@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DIRECT_DEBIT_ON, findPlan, money, signUpPlans, withVat } from '@/lib/directDebit/plans';
+import { AUTHORITY, INSTRUCTION, NOTICE_DAYS, STATEMENT_NAME } from '@/lib/directDebit/official';
+import { DIRECT_DEBIT_ON, findPlan, money, paymentFacts, signUpPlans, withVat } from '@/lib/directDebit/plans';
+import Guarantee from '../Guarantee';
 import SignUpForm from './SignUpForm';
 import styles from '../start.module.css';
 
@@ -61,9 +63,14 @@ export default async function StartPlanPage({ params }: Props) {
           </p>
         </section>
 
-        <section className={styles.panel} aria-labelledby="form-title">
-          <h2 id="form-title" className={styles.formTitle}>Set up your Direct Debit</h2>
-          <SignUpForm plan={plan.slug} />
+        <section className={styles.panel} aria-label="Set up your Direct Debit">
+          <SignUpForm
+            plan={plan.slug}
+            facts={paymentFacts(plan, STATEMENT_NAME, NOTICE_DAYS)}
+            authority={AUTHORITY.text}
+            instruction={{ title: INSTRUCTION.title, text: INSTRUCTION.text }}
+            guarantee={<Guarantee />}
+          />
         </section>
       </div>
     </main>

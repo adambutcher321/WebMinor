@@ -2,9 +2,16 @@
 import { NextRequest } from 'next/server';
 import Stripe from 'stripe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { customerEmailText, paymentFailedEmail } from './emails';
+import { customerEmail, paymentFailedEmail } from './emails';
+import { checkSeal, logUpdate, makeSeal, publicReference, readLog } from './evidence';
+import { agreementErrors, detailErrors, readInput } from './fields';
+import { logoAllowed } from './logo';
+import { GUARANTEE } from './official';
+import { fromOurSite, makeToken, readToken } from './security';
+import { decodeSignature, encodeSignature, isSigned, type Point } from './signature';
+import { mandateStatus } from './status';
 import { findPlan, money, signUpPlans, withVat } from './plans';
-import { recordSignUp, startPayments } from './signUp';
+import { cancelDirectDebit, createSignUp, getSignUp, recordSignUp, startPayments, syncMandate } from './signUp';
 import { getStripe, startToken, stripeKey, validStartToken } from './stripe';
 
 beforeEach(() => {
@@ -20,21 +27,56 @@ afterEach(() => {
 
 const metadata = { contact_name: 'Jo Smith', plan: 'growth', plan_name: 'Growth', monthly: '99', setup: '299', minimum_months: '3' };
 
-function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: unknown[]; signed?: string; complete?: boolean } = {}) {
+/** A little Stripe that remembers, so running things twice can be checked. */
+function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: unknown[]; signed?: string; complete?: boolean; network?: string; metadata?: Stripe.Metadata } = {}) {
   const customer = {
-    id: 'cus_1', name: 'Smith Plumbing', email: 'jo@example.com',
-    metadata: { ...metadata, ...(over.signed ? { signed_session: over.signed } : {}) },
+    id: 'cus_1', name: 'Smith Plumbing', email: 'jo@example.com', phone: null, created: Date.now() / 1000, address: null as unknown,
+    metadata: { ...metadata, ...(over.signed ? { signed_session: over.signed } : {}), ...over.metadata } as Stripe.Metadata,
     invoice_settings: { default_payment_method: over.paymentMethod === undefined ? 'pm_1' : over.paymentMethod },
   };
-  return {
-    customers: { retrieve: vi.fn(async () => customer), update: vi.fn(async () => customer) },
-    checkout: { sessions: { retrieve: vi.fn(async () => ({ mode: 'setup', status: over.complete === false ? 'open' : 'complete', customer: 'cus_1', setup_intent: { payment_method: 'pm_1' } })) } },
-    subscriptions: { list: vi.fn(async () => ({ data: over.subscriptions ?? [] })), create: vi.fn(async () => ({})) },
+  const method = {
+    id: 'pm_1', customer: 'cus_1' as string | null, bacs_debit: { sort_code: '108800', last4: '2345' },
+    billing_details: { name: 'Jo Smith', address: { line1: '1 Test Street', line2: null, city: 'Saltash', state: null, postal_code: 'PL12 6TW', country: 'GB' } },
+  };
+  const bacs = { network_status: over.network ?? 'pending', reference: 'WEBMINOR-1', url: 'https://x.test', display_name: null, service_user_number: null };
+  const mandate = { id: 'mandate_1', get status() { return bacs.network_status === 'accepted' ? 'active' : bacs.network_status === 'pending' ? 'pending' : 'inactive'; }, payment_method: method, payment_method_details: { bacs_debit: bacs } };
+  const stripe = {
+    customers: {
+      create: vi.fn(async (p: { metadata: Stripe.Metadata }) => Object.assign(customer, p)),
+      retrieve: vi.fn(async () => ({ ...customer, metadata: { ...customer.metadata } })),
+      search: vi.fn(async () => ({ data: [customer] })),
+      update: vi.fn(async (_: string, p: Record<string, unknown>) => {
+        Object.assign(customer.metadata, p.metadata);
+        Object.assign(customer.invoice_settings, p.invoice_settings);
+        return customer;
+      }),
+    },
+    checkout: {
+      sessions: {
+        create: vi.fn(async () => ({ url: 'https://stripe.test/pay' })),
+        retrieve: vi.fn(async () => ({ mode: 'setup', status: over.complete === false ? 'open' : 'complete', customer: 'cus_1', setup_intent: { payment_method: method, mandate } })),
+      },
+    },
+    mandates: { retrieve: vi.fn(async () => mandate) },
+    paymentMethods: {
+      retrieve: vi.fn(async () => method),
+      detach: vi.fn(async () => {
+        method.customer = null;
+        bacs.network_status = 'revoked';
+      }),
+    },
+    subscriptions: { list: vi.fn(async () => ({ data: over.subscriptions ?? [] })), create: vi.fn(async () => ({})), cancel: vi.fn(async () => ({})) },
     products: { retrieve: vi.fn(async (id: string) => ({ id })) },
     taxRates: { list: vi.fn(async () => ({ data: [{ id: 'txr_1', percentage: 20, country: 'GB' }] })) },
   };
+  return Object.assign(stripe, { bacs, customer });
 }
 const as = (s: ReturnType<typeof fakeStripe>) => s as unknown as Stripe;
+
+const good = {
+  plan: 'essential', attempt: 'attempt-0123456789', business: 'Smith Plumbing', firstName: 'Jo', lastName: 'Smith', email: 'jo@example.com', phone: '', sole: 'yes',
+  agreedDebit: true, agreedAuthority: true, agreedTerms: true, signMethod: 'typed', signName: 'Jo Smith',
+};
 
 describe('plans', () => {
   it('offers every price on the site, with VAT', () => {
@@ -80,36 +122,170 @@ describe('the Stripe key', () => {
   });
 });
 
+describe('createSignUp', () => {
+  it('seals what was agreed, asks only for Bacs, and gives a double press the same keys', async () => {
+    const s = fakeStripe({ metadata: { seal: '' } });
+    const plan = findPlan('growth')!;
+    const go = () => createSignUp(as(s), plan, readInput(good), { origin: 'https://x.test', ip: '1.2.3.4', attempt: good.attempt });
+    expect(await go()).toBe('https://stripe.test/pay');
+    await go();
+    const keys = (f: { mock: { calls: unknown[][] } }) => f.mock.calls.map((c) => (c[1] as { idempotencyKey: string }).idempotencyKey);
+    expect(new Set(keys(s.customers.create)).size).toBe(1);
+    expect(new Set(keys(s.checkout.sessions.create)).size).toBe(1);
+    expect(s.checkout.sessions.create).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'setup', allowed_payment_method_types: ['bacs_debit'], success_url: 'https://x.test/api/direct-debit/return?session_id={CHECKOUT_SESSION_ID}' }),
+      expect.anything(),
+    );
+    const m = s.customer.metadata;
+    expect(m).toMatchObject({ terms_accepted_ip: '1.2.3.4', guarantee_version: GUARANTEE.version, agreed: 'direct-debit, account-authority, business-plan-terms' });
+    expect(checkSeal('cus_1', m)).toBe('intact');
+    expect(Object.keys(m).length).toBeLessThanOrEqual(50);
+  });
+});
+
 describe('recordSignUp', () => {
-  it('saves the Direct Debit and charges nothing', async () => {
+  it('saves the Direct Debit with the billing address, and charges nothing', async () => {
     const s = fakeStripe({ paymentMethod: null });
-    expect(await recordSignUp(as(s), 'cs_1', 'https://x.test')).toEqual({ planName: 'Growth', email: 'jo@example.com' });
-    expect(s.customers.update).toHaveBeenCalledWith('cus_1', { invoice_settings: { default_payment_method: 'pm_1' } });
+    expect(await recordSignUp(as(s), 'cs_1', 'https://x.test')).toMatchObject({ email: 'jo@example.com', status: 'pending', sortCode: '**-**-00', accountLast4: '2345' });
+    expect(s.customers.update).toHaveBeenCalledWith('cus_1', expect.objectContaining({
+      invoice_settings: { default_payment_method: 'pm_1' },
+      address: { line1: '1 Test Street', line2: '', city: 'Saltash', state: '', postal_code: 'PL12 6TW', country: 'GB' },
+    }));
+    expect(s.customer.metadata).toMatchObject({ signed_session: 'cs_1', mandate: 'mandate_1', mandate_status: 'pending', pdf_sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
     expect(s.subscriptions.create).not.toHaveBeenCalled();
   });
 
-  it('puts the address given with the bank details on the customer, for their VAT invoice', async () => {
+  it('emails once however often it runs, and does nothing before the bank details are finished', async () => {
     const s = fakeStripe({ paymentMethod: null });
-    const address = { line1: '1 Test Street', line2: null, city: 'Saltash', state: null, postal_code: 'PL12 6TW', country: 'GB' };
-    s.checkout.sessions.retrieve.mockResolvedValue({
-      mode: 'setup', status: 'complete', customer: 'cus_1',
-      setup_intent: { payment_method: { id: 'pm_1', billing_details: { address } } },
-    } as never);
     await recordSignUp(as(s), 'cs_1', 'https://x.test');
-    expect(s.customers.update).toHaveBeenCalledWith('cus_1', {
-      invoice_settings: { default_payment_method: 'pm_1' },
-      address: { line1: '1 Test Street', line2: '', city: 'Saltash', state: '', postal_code: 'PL12 6TW', country: 'GB' },
-    });
-  });
-
-  it('does nothing twice, or before the bank details are finished', async () => {
-    const again = fakeStripe({ signed: 'cs_1' });
-    expect(await recordSignUp(as(again), 'cs_1', 'https://x.test')).not.toBeNull();
-    expect(again.customers.update).not.toHaveBeenCalled();
+    const sent = vi.mocked(console.log).mock.calls.length;
+    await recordSignUp(as(s), 'cs_1', 'https://x.test');
+    expect(vi.mocked(console.log).mock.calls.length).toBe(sent);
     const open = fakeStripe({ complete: false });
     expect(await recordSignUp(as(open), 'cs_1', 'https://x.test')).toBeNull();
     expect(open.customers.update).not.toHaveBeenCalled();
   });
+
+  it('keeps the Direct Debit but asks to be run again when the emails can’t go', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const s = fakeStripe({ paymentMethod: null });
+    await expect(recordSignUp(as(s), 'cs_1', 'https://x.test')).rejects.toThrow('email');
+    expect(s.customer.invoice_settings.default_payment_method).toBe('pm_1');
+    expect(s.customer.metadata.signed_session).toBeUndefined();
+  });
+
+  it('never keeps or shows more of the bank account than its last digits', async () => {
+    const s = fakeStripe({ paymentMethod: null });
+    await recordSignUp(as(s), 'cs_1', 'https://x.test');
+    const everything = JSON.stringify([s.customer.metadata, vi.mocked(console.log).mock.calls]);
+    expect(everything).not.toMatch(/10-?88-?00/);
+  });
+});
+
+describe('what the bank says', () => {
+  it.each([
+    ['pending', 'pending'],
+    ['accepted', 'active'],
+    ['refused', 'failed'],
+    ['revoked', 'cancelled'],
+  ])('%s means %s', (network, status) => {
+    const s = fakeStripe({ network });
+    return getSignUp(as(s), 'cs_1').then((d) => expect(d?.status).toBe(status));
+  });
+
+  it('is only ever active when the network and Stripe both say so', () => {
+    const mandate = (status: string, network_status: string) => ({ status, payment_method_details: { bacs_debit: { network_status } } }) as unknown as Stripe.Mandate;
+    expect(mandateStatus(mandate('pending', 'accepted'))).toBe('pending');
+    expect(mandateStatus(mandate('active', 'pending'))).toBe('pending');
+    expect(mandateStatus(mandate('inactive', 'accepted'))).toBe('cancelled');
+  });
+
+  it('notes each change once, in whatever order the events arrive', async () => {
+    const s = fakeStripe({ metadata: { mandate: 'mandate_1', mandate_status: 'pending' } });
+    s.bacs.network_status = 'accepted';
+    await syncMandate(as(s), 'cus_1');
+    await syncMandate(as(s), 'cus_1');
+    expect(readLog('cus_1', s.customer.metadata).entries.map((e) => e.text)).toEqual(['Bank status is now active.']);
+  });
+
+  it('cancels the plan before the Direct Debit, and won’t start payments on it again', async () => {
+    const s = fakeStripe({ metadata: { mandate: 'mandate_1', mandate_status: 'active' }, network: 'accepted', subscriptions: [{ id: 'sub_1' }] });
+    expect(await cancelDirectDebit(as(s), 'cus_1')).toBe(true);
+    expect(s.subscriptions.cancel).toHaveBeenCalledWith('sub_1');
+    expect(s.paymentMethods.detach).toHaveBeenCalledWith('pm_1');
+    expect(s.customer.metadata).toMatchObject({ mandate_status: 'cancelled', mandate_told: 'cancelled' });
+    expect(await cancelDirectDebit(as(s), 'cus_1')).toBe(false);
+    s.subscriptions.list.mockResolvedValue({ data: [] });
+    expect(await startPayments(as(s), 'cus_1')).toBe('not-ready');
+  });
+});
+
+describe('the evidence', () => {
+  it('shows when the agreement or the history has been edited', () => {
+    const m: Stripe.Metadata = { ...metadata, business: 'Smith Plumbing' };
+    m.seal = makeSeal('cus_1', m);
+    expect(checkSeal('cus_1', m)).toBe('intact');
+    expect(checkSeal('cus_1', { ...m, monthly: '199' })).toBe('changed');
+    expect(checkSeal('cus_2', m)).toBe('changed');
+    expect(checkSeal('cus_1', metadata)).toBe('none');
+    for (let i = 0; i < 12; i++) Object.assign(m, logUpdate('cus_1', m, `Event ${i}`));
+    expect(Object.values(m).every((v) => v.length <= 500)).toBe(true);
+    expect(readLog('cus_1', m)).toMatchObject({ intact: true, entries: expect.objectContaining({ length: 12 }) });
+    expect(readLog('cus_1', { ...m, log_01: m.log_01.replace('Event 1', 'Event x') }).intact).toBe(false);
+  });
+
+  it('gives a reference that is always the same and says nothing about anyone', () => {
+    expect(publicReference('cus_1')).toMatch(/^DD[2-9A-Z]{8}$/);
+    expect(publicReference('cus_1')).toBe(publicReference('cus_1'));
+    expect(publicReference('cus_1')).not.toBe(publicReference('cus_2'));
+  });
+});
+
+describe('links and cookies', () => {
+  it('stop working when changed, out of date, or used for something else', () => {
+    const token = makeToken('done', 'cs_1', 60);
+    expect(readToken('done', token)).toBe('cs_1');
+    expect(readToken('done', token, Date.now() + 61_000)).toBeNull();
+    expect(readToken('admin', token)).toBeNull();
+    expect(readToken('done', `x${token}`)).toBeNull();
+    expect(readToken('done', undefined)).toBeNull();
+    vi.stubEnv('DIRECT_DEBIT_SECRET', 'a-brand-new-secret');
+    expect(readToken('done', token)).toBe('cs_1');
+  });
+
+  it('only listens to our own pages', () => {
+    expect(fromOurSite(new Headers({ 'sec-fetch-site': 'same-origin' }))).toBe(true);
+    expect(fromOurSite(new Headers({ 'sec-fetch-site': 'cross-site' }))).toBe(false);
+    expect(fromOurSite(new Headers({ origin: 'https://x.test', host: 'x.test' }))).toBe(true);
+    expect(fromOurSite(new Headers({ origin: 'https://bad.test', host: 'x.test' }))).toBe(false);
+    expect(fromOurSite(new Headers())).toBe(false);
+  });
+});
+
+describe('the form', () => {
+  it('needs every detail and every tick, and says which one is missing', () => {
+    expect(detailErrors(readInput(good))).toEqual({});
+    expect(agreementErrors(readInput(good))).toEqual({});
+    expect(Object.keys(detailErrors(readInput({ email: 'jo', phone: '12' })))).toEqual(['business', 'firstName', 'lastName', 'email', 'phone', 'sole']);
+    expect(Object.keys(agreementErrors(readInput(null)))).toEqual(['agreedDebit', 'agreedAuthority', 'agreedTerms', 'signName']);
+    expect(detailErrors(readInput({ ...good, phone: '+44 (0)1632 960123' }))).toEqual({});
+  });
+
+  it('keeps a long drawn signature small enough for Stripe, and refuses a scribbled code', () => {
+    const wild: Point[][] = Array.from({ length: 6 }, (_, s) => Array.from({ length: 400 }, (_, i): Point => [i * 1.4, 100 + 80 * Math.sin(i / (3 + s))]));
+    const text = encodeSignature(wild);
+    expect(text.length).toBeLessThanOrEqual(1500);
+    expect(isSigned(decodeSignature(text)!)).toBe(true);
+    expect(isSigned([[[10, 10]]])).toBe(false);
+    for (const bad of ['', 'abc', '<svg>', 'zzzz', '0'.repeat(1600)]) expect(decodeSignature(bad)).toBeNull();
+  });
+});
+
+it('keeps the Direct Debit logo off the live site until it is approved', () => {
+  vi.stubEnv('VERCEL_ENV', 'production');
+  expect(logoAllowed()).toBe(false);
+  vi.stubEnv('DIRECT_DEBIT_LOGO', 'approved');
+  expect(logoAllowed()).toBe(true);
 });
 
 describe('startPayments', () => {
@@ -144,14 +320,15 @@ describe('routes', () => {
     vi.resetModules();
     return (await import('@/app/api/direct-debit/sign-up/route')).POST;
   };
-  const good = { plan: 'essential', business: 'Smith Plumbing', name: 'Jo', email: 'jo@example.com', agreed: true };
+  const own = { 'sec-fetch-site': 'same-origin' };
 
   it('is off unless switched on, and needs every field and the tick', async () => {
     expect((await (await load())(post('/', JSON.stringify(good)))).status).toBe(404);
     vi.stubEnv('NEXT_PUBLIC_DIRECT_DEBIT', 'on');
     const signUp = await load();
-    for (const bad of [{ ...good, agreed: false }, { ...good, plan: 'free' }, { ...good, email: 'jo' }, { ...good, business: ' ' }]) {
-      expect((await signUp(post('/', JSON.stringify(bad)))).status).toBe(400);
+    expect((await signUp(post('/', JSON.stringify(good), { 'sec-fetch-site': 'cross-site' }))).status).toBe(403);
+    for (const bad of [{ agreedDebit: false }, { agreedAuthority: 'yes' }, { agreedTerms: 1 }, { sole: 'no' }, { plan: 'free' }, { email: 'jo' }, { business: ' ' }, { signName: '' }, { attempt: '' }]) {
+      expect((await signUp(post('/', JSON.stringify({ ...good, ...bad }), own))).status).toBe(400);
     }
   });
 
@@ -182,9 +359,17 @@ it('says when Stripe will retry a failed payment, or that it won’t', async () 
   expect(console.log).toHaveBeenLastCalledWith(expect.stringContaining('won\'t try again'));
 });
 
-it('tells the customer nothing has been taken, and what the first payment will be', () => {
-  const text = customerEmailText({ sessionId: 'cs', business: 'B', contactName: 'Jo Smith', email: 'j@x.uk', planName: 'Growth', monthly: 99, setup: 299, startUrl: 'https://secret' });
-  expect(text).toContain('Nothing has been taken');
+it('emails the facts, the whole Guarantee and no surprises', async () => {
+  const d = (await getSignUp(as(fakeStripe({ metadata: { business: 'Smith <b>& Sons' } })), 'cs_1'))!;
+  const { subject, text, html } = customerEmail({ ...d, contactName: 'Jo Smith', accountName: '<script>x</script>' }, true);
+  expect(subject).toBe('Your Direct Debit Confirmation – WebMinor');
+  expect(text).toContain('Nothing has been taken yet');
   expect(text).toContain('£477.60');
-  expect(text).not.toContain('secret');
+  expect(text).toContain('Submitted, waiting for the bank');
+  for (const point of GUARANTEE.points) expect(text).toContain(point);
+  expect(html).not.toContain('<script>');
+  expect(html).not.toContain('108800');
+  const refused = customerEmail({ ...d, status: 'failed' }, true);
+  expect(refused.text).not.toContain('WHAT HAPPENS NEXT');
+  expect(refused.html).toContain('didn’t accept');
 });

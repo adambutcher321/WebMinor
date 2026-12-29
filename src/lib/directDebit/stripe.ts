@@ -19,10 +19,11 @@ export function getStripe(): Stripe | null {
   const key = stripeKey();
   if (!key) return null;
   // Local rehearsal without a Stripe account: scripts/direct-debit/stand-in.mjs.
-  const standIn = process.env.NODE_ENV !== 'production' ? process.env.STRIPE_STAND_IN : undefined;
+  // Only ever this computer, only with a test key, and never on Vercel.
+  const standIn = process.env.VERCEL || !key.startsWith('sk_test_') ? undefined : process.env.STRIPE_STAND_IN;
   if (standIn) {
     const url = new URL(standIn);
-    return new Stripe(key, { host: url.hostname, port: Number(url.port), protocol: 'http' });
+    if (url.hostname === 'localhost') return new Stripe(key, { host: url.hostname, port: Number(url.port), protocol: 'http' });
   }
   return new Stripe(key);
 }
@@ -40,3 +41,6 @@ export function validStartToken(customerId: string, token: string): boolean {
   const given = Buffer.from(token);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
+
+/** Test keys must only ever hear about test events, and live keys about live ones. */
+export const isLiveKey = () => !/^(sk|rk)_test_/.test(stripeKey() ?? '');

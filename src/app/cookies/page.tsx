@@ -4,10 +4,16 @@ import LegalPageLayout, { type LegalSection } from "@/components/legal/LegalPage
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "This website sets no cookies. What it does store, why, how long for, and how to object.",
+    "This website sets no cookies unless you set up a Direct Debit. What it stores, why, how long for, and how to object.",
 };
 
 const cookieTable = [
+  {
+    category: "Setting up a Direct Debit",
+    example: "dd_done (cookie)",
+    purpose: "Lets the browser you signed up in, and no other, open your confirmation page and PDF. Only set when you finish signing up.",
+    duration: "One hour",
+  },
   {
     category: "Where you came from",
     example: "wm-first-touch (session storage)",
@@ -29,9 +35,10 @@ const sections: LegalSection[] = [
       <p>
         Cookies are small text files a website places on your device. The
         same rules (PECR) also cover similar technologies, such as the
-        session storage built into your browser. This website sets no
-        cookies at all. The table below lists everything it does store or
-        count.
+        session storage built into your browser. Looking round this website
+        sets no cookies at all. Setting up a Direct Debit sets one, which
+        is needed to show you your confirmation. The table below lists
+        everything this website stores or counts.
       </p>
     ),
   },
@@ -63,6 +70,28 @@ const sections: LegalSection[] = [
           </tbody>
         </table>
       </div>
+    ),
+  },
+  {
+    title: "Setting up a Direct Debit",
+    body: (
+      <p>
+        When you finish setting up a Direct Debit, one cookie called{" "}
+        <code>dd_done</code> lets that browser open your confirmation. It
+        holds a sealed reference and no name, contact or bank details, and
+        it runs out after an hour. You&apos;ve asked for the page it opens,
+        so it doesn&apos;t need your consent. Your bank details are entered
+        on Stripe&apos;s own website, which has{" "}
+        <a
+          href="https://stripe.com/gb/legal/cookies-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#40E0FF]"
+        >
+          its own cookie policy
+        </a>
+        .
+      </p>
     ),
   },
   {
@@ -166,8 +195,8 @@ export default function CookiesPage() {
       eyebrow="Legal"
       title="Cookie"
       titleAccent="Policy"
-      intro="This website sets no cookies. Here is what it does store, why, and how to object."
-      lastUpdated="27 September 2026"
+      intro="This website sets no cookies unless you set up a Direct Debit. Here is what it stores, why, and how to object."
+      lastUpdated="29 December 2026"
       sections={sections}
     />
   );

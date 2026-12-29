@@ -6,7 +6,7 @@ export default function WhatsAppButton() {
   const pathname = usePathname();
 
   // On /start it would sit over the prices and the tick box on a phone.
-  if (pathname?.startsWith('/launch') || pathname?.startsWith('/demo') || pathname?.startsWith('/start')) {
+  if (pathname?.startsWith('/launch') || pathname?.startsWith('/demo') || pathname?.startsWith('/start') || pathname?.startsWith('/admin')) {
     return null;
   }
 

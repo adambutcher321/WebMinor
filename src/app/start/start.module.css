@@ -1,5 +1,5 @@
-/* The Direct Debit pages: the plan on the left, four fields on the right, and
-   nothing else asking for attention. */
+/* The Direct Debit pages: the plan on the left, one step at a time on the right,
+   and nothing else asking for attention. */
 
 .page {
   padding: 136px clamp(18px, 5vw, 64px) 112px;
@@ -9,11 +9,16 @@
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
   align-items: start;
-  gap: 48px clamp(40px, 8vw, 128px);
+  gap: 48px clamp(40px, 6vw, 96px);
   max-width: 1160px;
   margin: 0 auto;
+}
+
+.summary {
+  position: sticky;
+  top: 120px;
 }
 
 .single {
@@ -71,7 +76,7 @@
   text-underline-offset: 4px;
 }
 
-.quiet a {
+.summary .quiet a {
   margin-left: 6px;
 }
 
@@ -111,7 +116,8 @@
 }
 
 .formTitle {
-  margin-bottom: 24px;
+  margin-bottom: 2px;
+  outline: none;
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -119,21 +125,43 @@
 
 .form {
   display: grid;
+  scroll-margin-top: 130px;
   gap: 18px;
 }
 
-.form label {
+.field {
   display: grid;
   gap: 8px;
-  font-size: 16px;
-  font-weight: 600;
+  min-width: 0;
 }
 
-.form input:not([type='checkbox']):not([type='hidden']) {
+.field > label:not(.tick),
+.field legend {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.field legend {
+  margin-bottom: 10px;
+}
+
+.optional {
+  font-weight: 400;
+  color: #9aa3af;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+
+.field input:not([type='checkbox']):not([type='radio']) {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
-  border: 1px solid rgba(245, 247, 250, 0.28);
+  border: 1px solid rgba(245, 247, 250, 0.42);
   border-radius: 10px;
   background: #0b0d10;
   color: #f5f7fa;
@@ -141,7 +169,8 @@
   font-weight: 400;
 }
 
-.form .tick {
+.tick {
+  display: grid;
   grid-template-columns: 24px 1fr;
   gap: 14px;
   padding: 6px 0;
@@ -153,6 +182,247 @@
   width: 24px;
   height: 24px;
   accent-color: #40e0ff;
+}
+
+.field [aria-invalid='true']:not([type='checkbox']):not([type='radio']) {
+  border-color: #ffb4ab;
+}
+
+/* The steps are a real sequence, so each has its own bar that fills as you go. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #9aa3af;
+}
+
+.steps li {
+  padding-top: 10px;
+  border-top: 4px solid rgba(245, 247, 250, 0.18);
+}
+
+.steps li[data-done] {
+  border-color: rgba(64, 224, 255, 0.55);
+}
+
+.steps li[aria-current] {
+  border-color: #40e0ff;
+  color: #f5f7fa;
+  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 10px;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 247, 250, 0.42);
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.choices label:has(:checked) {
+  border-color: #40e0ff;
+}
+
+.choices input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: #40e0ff;
+}
+
+.notice {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #0b0d10;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #c4cbd4;
+}
+
+.notice strong {
+  font-weight: 600;
+  color: #f5f7fa;
+}
+
+.notice a {
+  color: #f5f7fa;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(245, 247, 250, 0.12);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.facts dt {
+  color: #9aa3af;
+}
+
+.facts dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.review {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.review > :is(.facts, .quiet) {
+  grid-column: 1 / -1;
+}
+
+.review h3,
+.subhead {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.subhead {
+  margin-top: 10px;
+}
+
+.review > :is(button, a),
+.back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 247, 250, 0.35);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Bacs's rules: black on white, never under 89px wide, and clear space round it
+   as tall as the D of DIRECT (an eighth of the width). */
+.ddLogo {
+  display: block;
+  width: 140px;
+  height: auto;
+  margin: 18px;
+}
+
+.guarantee {
+  padding: 12px 24px 20px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1f26;
+}
+
+.guarantee .ddLogo {
+  margin: 14px 18px 20px 0;
+}
+
+.guarantee h3 {
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #000;
+}
+
+.guarantee ul {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.guarantee a {
+  font-size: 16px;
+  color: #1a1f26;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sign svg {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  background: #f5f7fa;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sign svg[data-invalid] {
+  outline: 3px solid #ffb4ab;
+}
+
+.sign line {
+  stroke: #9aa3af;
+  stroke-width: 2;
+}
+
+.sign path {
+  fill: none;
+  stroke: #0b0d10;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+}
+
+.sign button {
+  min-height: 44px;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sign button:disabled {
+  color: #9aa3af;
+  text-decoration: none;
+  cursor: default;
 }
 
 .go {
@@ -228,6 +498,9 @@
     gap: 36px;
     max-width: 560px;
   }
+  .summary {
+    position: static;
+  }
 }
 
 @media (max-width: 480px) {
@@ -244,6 +517,71 @@
     padding: 12px 0;
   }
   .panel {
-    padding: 24px 20px;
+    padding: 24px 18px;
+  }
+  .steps {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* The confirmation page. */
+.success {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 24px;
+  fill: none;
+  stroke: #40e0ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.buttons {
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 12px;
+}
+
+.buttons .download {
+  margin-top: 0;
+}
+
+.other {
+  min-height: 56px;
+  padding: 14px 24px;
+  border: 1px solid rgba(245, 247, 250, 0.42);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.other:hover {
+  background: rgba(245, 247, 250, 0.08);
+}
+
+.section {
+  margin: 48px 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.section + .next {
+  margin-top: 0;
+}
+
+.after {
+  margin-top: 28px;
+}
+
+@media (max-width: 480px) {
+  .other,
+  .buttons .go {
+    padding-inline: 14px;
   }
 }

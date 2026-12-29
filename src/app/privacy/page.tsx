@@ -101,11 +101,18 @@ const sections: LegalSection[] = [
       <>
         <p>
           When you set up a Direct Debit on our website, we ask for your
-          business name, your name and your email address. We pass these to
-          Stripe, the company that collects our payments, with the plan and
-          price you chose, and a record that you agreed to the terms: which
-          version, the date and time, and your IP address. We keep that record
-          so either of us can show what was agreed.
+          business name, your name, your email address and, if you want to
+          give it, your phone number. We ask whether you can approve payments
+          from the account on your own. You also sign the plan terms by typing
+          your name or drawing your signature. We pass all of this to Stripe,
+          the company that collects our payments, with the plan and price you
+          chose and a record of what you agreed to: the boxes you ticked, the
+          version of each document, the date and time, and your IP address. We
+          keep that record so either of us can show what was agreed.
+        </p>
+        <p>
+          We use your signature only as proof that you agreed to the plan
+          terms. It isn&apos;t used to identify you in any other way.
         </p>
         <p>
           You enter your bank details and address on Stripe&apos;s own page,
@@ -123,6 +130,10 @@ const sections: LegalSection[] = [
             Stripe&apos;s privacy policy
           </a>
           .
+        </p>
+        <p>
+          We email you a confirmation as a PDF, using Resend to send it. It
+          shows only the last digits of your sort code and account number.
         </p>
         <p>
           We rely on our contract with you to do this, and on our legitimate
@@ -222,7 +233,8 @@ const sections: LegalSection[] = [
     title: "Cookies",
     body: (
       <p>
-        Our website sets no cookies. It keeps one short note in your
+        Our website sets no cookies unless you set up a Direct Debit, when one
+        lets you open your confirmation for an hour. It keeps one short note in your
         browser of how you arrived, which is deleted when you close the tab,
         and we count visits with Vercel Web Analytics, which stores nothing
         on your device. Full details are in our{" "}
@@ -297,7 +309,7 @@ export default function PrivacyPage() {
       title="Privacy"
       titleAccent="Policy"
       intro="How we collect, use, and protect your personal information when you visit our website or get in touch with us."
-      lastUpdated="28 December 2026"
+      lastUpdated="29 December 2026"
       sections={sections}
     />
   );

@@ -1,39 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/audit/rateLimit';
+import { agreementErrors, detailErrors, readInput } from '@/lib/directDebit/fields';
 import { DIRECT_DEBIT_ON, findPlan } from '@/lib/directDebit/plans';
+import { fromOurSite, siteOrigin } from '@/lib/directDebit/security';
 import { createSignUp } from '@/lib/directDebit/signUp';
 import { getStripe } from '@/lib/directDebit/stripe';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const clip = (v: unknown, n: number) =>
-  typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';
+const no = (error: string, status: number, more = {}) => NextResponse.json({ error, ...more }, { status });
 
 export async function POST(request: NextRequest) {
-  if (!DIRECT_DEBIT_ON) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  if (!DIRECT_DEBIT_ON) return no('Not found', 404);
+  if (!fromOurSite(request.headers)) return no('Use the form on our website', 403);
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!checkRateLimit(`direct-debit:${ip}`, 10, 60 * 60 * 1000).allowed) {
-    return NextResponse.json({ error: 'Too many tries' }, { status: 429 });
-  }
+  if (!checkRateLimit(`direct-debit:${ip}`, 10, 60 * 60 * 1000).allowed) return no('Too many tries', 429);
 
-  const body = await request.json().catch(() => null);
-  const plan = findPlan(clip(body?.plan, 40));
-  const business = clip(body?.business, 120);
-  const name = clip(body?.name, 80);
-  const email = clip(body?.email, 200);
-  if (!plan || !business || !name || !EMAIL_RE.test(email) || body?.agreed !== true) {
-    return NextResponse.json({ error: 'Something is missing' }, { status: 400 });
-  }
+  const body: Record<string, unknown> | null = await request.json().catch(() => null);
+  const plan = typeof body?.plan === 'string' ? findPlan(body.plan) : undefined;
+  const attempt = typeof body?.attempt === 'string' && /^[\w-]{16,64}$/.test(body.attempt) ? body.attempt : null;
+  const who = readInput(body);
+  const errors = { ...detailErrors(who), ...agreementErrors(who) };
+  // Two people needing to approve payments can't be done online: Stripe only takes one.
+  if (who.sole === 'no') errors.sole = 'This account needs more than one person to approve payments, so it can’t be set up online.';
+  if (!plan || !attempt || Object.keys(errors).length) return no('Something is missing', 400, { errors });
 
   const stripe = getStripe();
-  if (!stripe) return NextResponse.json({ error: 'Stripe is not set up' }, { status: 503 });
+  if (!stripe) return no('Stripe is not set up', 503);
 
   try {
-    const url = await createSignUp(stripe, plan, { business, name, email, ip }, request.nextUrl.origin);
-    return NextResponse.json({ url });
+    return NextResponse.json({ url: await createSignUp(stripe, plan, who, { origin: siteOrigin(request.nextUrl.origin), ip, attempt }) });
   } catch (err) {
-    console.error('Direct Debit sign-up failed:', err);
-    return NextResponse.json({ error: 'Stripe did not answer' }, { status: 502 });
+    // Stripe's message can repeat what was typed, so only its type and code are logged.
+    const { type, code } = err as { type?: string; code?: string };
+    console.error('Direct Debit sign-up failed:', type ?? (err as Error).name, code ?? '');
+    if (code === 'email_invalid') return no('Something is missing', 400, { errors: { email: 'Check your email address.' } });
+    return no('Stripe did not answer', 502);
   }
 }

@@ -1,36 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/audit/rateLimit';
+import { pdfResponse } from '@/lib/directDebit/pdfResponse';
 import { DIRECT_DEBIT_ON } from '@/lib/directDebit/plans';
+import { DONE_COOKIE, readToken } from '@/lib/directDebit/security';
 import { getSignUp } from '@/lib/directDebit/signUp';
 import { getStripe } from '@/lib/directDebit/stripe';
-import { CONFIRMATION_FILENAME, confirmationPdf } from '@/lib/pdf/DirectDebitConfirmation';
 
-/* The PDF behind the button on /start/done. Stripe's session ID is long and
-   random, and only the person who signed up is ever sent it. */
+/* The PDF behind the buttons on /start/done. Only opens in the browser that
+   signed up, for an hour. After that the copy is in their email. ?view=print
+   shows it in the tab, ready to print, instead of saving it. */
 export async function GET(request: NextRequest) {
   const stripe = getStripe();
-  const sessionId = request.nextUrl.searchParams.get('session_id') ?? '';
-  if (!DIRECT_DEBIT_ON || !stripe || !/^cs_\w+$/.test(sessionId)) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  }
+  if (!DIRECT_DEBIT_ON || !stripe) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const sessionId = readToken('done', request.cookies.get(DONE_COOKIE)?.value);
+  if (!sessionId) return NextResponse.redirect(new URL('/start/done', request.nextUrl.origin), 303);
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!checkRateLimit(`direct-debit-pdf:${ip}`, 20, 60 * 60 * 1000).allowed) {
-    return NextResponse.json({ error: 'Too many tries' }, { status: 429 });
-  }
+  if (!checkRateLimit(`direct-debit-pdf:${ip}`, 20, 60 * 60 * 1000).allowed) return NextResponse.json({ error: 'Too many tries' }, { status: 429 });
 
   try {
     const signUp = await getSignUp(stripe, sessionId);
     if (!signUp) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    return new NextResponse(new Uint8Array(await confirmationPdf(signUp)), {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${CONFIRMATION_FILENAME}"`,
-        'Cache-Control': 'private, no-store',
-      },
-    });
+    return await pdfResponse(signUp, request.nextUrl.searchParams.get('view') === 'print' ? 'inline' : 'attachment');
   } catch (err) {
-    if ((err as { code?: string }).code === 'resource_missing') return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    console.error('Direct Debit PDF failed:', err);
+    console.error('Direct Debit PDF failed:', (err as Error).message);
     return NextResponse.json({ error: 'Could not make the PDF' }, { status: 502 });
   }
 }

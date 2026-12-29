@@ -28,11 +28,18 @@ const nextConfig: NextConfig = {
   // can't see a path built with path.join, so ship the folder explicitly.
   outputFileTracingIncludes: {
     '/api/audit/report': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/**/*'],
-    // The Direct Debit confirmation is made by all three of these.
-    '/api/direct-debit/confirmation': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
-    '/api/direct-debit/webhook': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
-    '/start/done': ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png'],
+    // Everywhere the Direct Debit confirmation is made. The last line covers the
+    // admin PDF button and the "email it again" action on the same page.
+    ...Object.fromEntries(
+      ['/api/direct-debit/confirmation', '/api/direct-debit/webhook', '/api/direct-debit/return', '/admin/direct-debits/**'].map((route) => [
+        route,
+        ['./src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/w-mark.png', './src/lib/pdf/assets/direct-debit-logo.png'],
+      ]),
+    ),
   },
+  // The Direct Debit pages open on every preview, so changes can be seen before
+  // they go live. Without a Stripe key there, the last button sets nothing up.
+  env: process.env.VERCEL_ENV === 'preview' ? { NEXT_PUBLIC_DIRECT_DEBIT: process.env.NEXT_PUBLIC_DIRECT_DEBIT || 'on' } : {},
   async redirects() {
     return [
       // The scroll-world homepage was built at /world before it became /.
@@ -55,6 +62,7 @@ const nextConfig: NextConfig = {
       { source: '/world/vid/:path*', headers: immutable },
       { source: '/world/:file(.*\\.webp)', headers: immutable },
       { source: '/images/:path*', headers: immutable },
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Cache-Control', value: 'private, no-store' }] },
       {
         source: '/(.*)',
         headers: [

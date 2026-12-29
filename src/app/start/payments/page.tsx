@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { money, withVat } from '@/lib/directDebit/plans';
-import { getSignedCustomer } from '@/lib/directDebit/signUp';
+import { canStart, getSignedCustomer } from '@/lib/directDebit/signUp';
+import { STATUS } from '@/lib/directDebit/status';
 import { getStripe, validStartToken } from '@/lib/directDebit/stripe';
 import styles from '../start.module.css';
 
@@ -41,13 +42,15 @@ export default async function StartPaymentsPage({ searchParams }: Props) {
           </div>
         </dl>
 
+        {!customer.started && canStart(customer) && <p className={styles.quiet}>{STATUS[customer.status].admin}</p>}
+
         {result === 'error' && !customer.started && (
           <p role="alert" className={styles.error}>Stripe didn&rsquo;t accept that, so nothing has started. Try again, or check the customer in Stripe.</p>
         )}
 
         {customer.started ? (
           <p className={styles.quiet}>Stripe emails them before each payment. To change or stop it, open the customer in Stripe.</p>
-        ) : customer.paymentMethod ? (
+        ) : canStart(customer) ? (
           <form method="post" action="/api/direct-debit/start-payments" className={styles.form}>
             <input type="hidden" name="customer" value={id} />
             <input type="hidden" name="token" value={token} />
@@ -55,7 +58,7 @@ export default async function StartPaymentsPage({ searchParams }: Props) {
             <p className={styles.quiet}>Only press this once they&rsquo;ve approved their home page.</p>
           </form>
         ) : (
-          <p className={styles.quiet}>They haven&rsquo;t finished their bank details yet, so there&rsquo;s nothing to start.</p>
+          <p className={styles.quiet}>{STATUS[customer.status].admin} There&rsquo;s nothing to start.</p>
         )}
       </div>
     </main>

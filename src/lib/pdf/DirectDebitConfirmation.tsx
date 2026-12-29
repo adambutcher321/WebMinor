@@ -1,10 +1,16 @@
 import path from 'node:path';
-import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
-import { money, withVat } from '@/lib/directDebit/plans';
+import { Document, Font, Image, Page, Path, StyleSheet, Svg, Text, View, renderToBuffer } from '@react-pdf/renderer';
+import { ukDate, ukDateTime, utc } from '@/lib/directDebit/dates';
+import { LOGO, logoAllowed } from '@/lib/directDebit/logo';
+import { AUTHORITY, COMPANY, GUARANTEE, INSTRUCTION, NOTICE_DAYS } from '@/lib/directDebit/official';
+import { paymentFacts } from '@/lib/directDebit/plans';
+import { PAD } from '@/lib/directDebit/signature';
+import type { DebitRecord } from '@/lib/directDebit/signUp';
+import { STATUS } from '@/lib/directDebit/status';
 
-/* The one-page PDF a customer keeps after signing up. Same mark, type and
-   colours as the health report: a WebMinor ink header, then white so it prints.
-   It is a confirmation and says so, because no money has changed hands yet. */
+/* The PDF a customer keeps. It confirms what they set up; the Instruction
+   itself is the one they gave on Stripe's page, and this says so. Two pages:
+   the facts, then the authorisation and the Guarantee. */
 
 const PDF_DIR = path.join(process.cwd(), 'src/lib/pdf');
 Font.register({
@@ -13,108 +19,177 @@ Font.register({
 });
 Font.registerHyphenationCallback((word) => (word.length > 24 ? word.split('') : [word]));
 
-export interface ConfirmationDetails {
-  business: string;
-  contactName: string;
-  email: string;
-  planName: string;
-  /** Whole pounds, before VAT. */
-  monthly: number;
-  setup: number;
-  minimumMonths: number;
-  signedAt: Date;
-  /** The Direct Debit's own reference at the bank, when Stripe has one. */
-  reference: string | null;
-  accountLast4: string | null;
-}
-
 const C = { ink: '#0B0D10', text: '#1A1F26', muted: '#5B6573', line: '#DDE2E8', cyan: '#40E0FF', paper: '#FFFFFF' };
+const SIDE = 50;
 
 const s = StyleSheet.create({
-  page: { fontFamily: 'Grotesk', fontSize: 10.5, lineHeight: 1.45, color: C.text, backgroundColor: C.paper },
-  head: { backgroundColor: C.ink, color: C.paper, paddingHorizontal: 50, paddingTop: 32, paddingBottom: 28 },
-  lockup: { flexDirection: 'row', alignItems: 'center', marginBottom: 28 },
-  title: { fontSize: 30, fontWeight: 700, lineHeight: 1.1, letterSpacing: -0.6 },
-  sub: { marginTop: 10, fontSize: 12, color: '#C4CBD4' },
-  body: { paddingHorizontal: 50, paddingTop: 20 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: C.line },
-  label: { width: 130, color: C.muted },
+  // Set beside the size it belongs to, never on the page itself: react-pdf then draws the live page number as nothing at all.
+  page: { fontFamily: 'Grotesk', fontSize: 9.5, color: C.text, backgroundColor: C.paper, paddingBottom: 72 },
+  head: { fontSize: 9.5, lineHeight: 1.4, backgroundColor: C.ink, color: C.paper, paddingHorizontal: SIDE, paddingTop: 20, paddingBottom: 16 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
+  lockup: { flexDirection: 'row', alignItems: 'center' },
+  company: { fontSize: 8, lineHeight: 1.4, color: '#C4CBD4', width: 290 },
+  line: { textAlign: 'right' },
+  title: { fontSize: 24, fontWeight: 700, lineHeight: 1.1, letterSpacing: -0.5 },
+  sub: { marginTop: 7, fontSize: 10.5, color: '#C4CBD4' },
+  body: { fontSize: 9.5, lineHeight: 1.4, paddingHorizontal: SIDE },
+  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3.2, borderBottomWidth: 1, borderBottomColor: C.line },
+  label: { width: 150, color: C.muted },
   value: { flex: 1, textAlign: 'right', fontWeight: 500 },
-  h2: { fontSize: 13, fontWeight: 700, marginTop: 20, marginBottom: 4 },
-  foot: { position: 'absolute', left: 50, right: 50, bottom: 30, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, fontSize: 8.5, color: C.muted },
+  h2: { fontSize: 12, fontWeight: 700, marginTop: 10, marginBottom: 2 },
+  para: { marginTop: 6 },
+  quiet: { marginTop: 6, color: C.muted, fontSize: 8.5, lineHeight: 1.4 },
+  point: { flexDirection: 'row', marginTop: 6 },
+  foot: { lineHeight: 1.4, position: 'absolute', left: SIDE, right: SIDE, bottom: 24, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line, fontSize: 7.5, color: C.muted },
+  number: { position: 'absolute', right: SIDE, bottom: 26, width: 80, fontSize: 7.5, textAlign: 'right', color: C.muted },
 });
 
 const Row = ({ label, value }: { label: string; value: string }) => (
-  <View style={s.row}>
+  <View style={s.row} wrap={false}>
     <Text style={s.label}>{label}</Text>
     {/* A very long email address shrinks to stay on one line, so it never gains a hyphen. */}
-    <Text style={value.length > 56 && !value.includes(' ') ? [s.value, { fontSize: 8.5 }] : s.value}>{value}</Text>
+    <Text style={value.length > 56 && !value.includes(' ') ? [s.value, { fontSize: 7.5 }] : s.value}>{value}</Text>
   </View>
 );
 
-export function DirectDebitConfirmation(d: ConfirmationDetails) {
-  const date = d.signedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
-  const month = money(withVat(d.monthly));
+const Point = ({ mark = '•', children }: { mark?: string; children: string }) => (
+  <View style={s.point} wrap={false}>
+    <Text style={{ width: 14 }}>{mark}</Text>
+    <Text style={{ flex: 1 }}>{children}</Text>
+  </View>
+);
+
+const addressLine = (a: DebitRecord['address']) => (a ? [a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(', ') : '');
+
+export const documentReference = (d: DebitRecord, madeAt: Date) => `${d.reference}-${madeAt.toISOString().slice(0, 16).replace(/\D/g, '')}`;
+
+export function DirectDebitConfirmation({ d, madeAt }: { d: DebitRecord; madeAt: Date }) {
+  const status = STATUS[d.status];
+  const address = addressLine(d.address);
+  const logoWidth = 84;
   return (
-    <Document title={`Direct Debit confirmation: ${d.business}`} author="WebMinor" language="en-GB">
+    <Document title="Direct Debit Instruction Confirmation" subject={d.reference} author="WebMinor" creationDate={madeAt} language="en-GB">
       <Page size="A4" style={s.page}>
         <View style={s.head}>
-          <View style={s.lockup}>
-            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt */}
-            <Image src={path.join(PDF_DIR, 'assets/w-mark.png')} style={{ height: 44, width: 30, marginRight: 8, marginVertical: -6, position: 'relative', top: 5 }} />
-            <Text style={{ fontSize: 21, fontWeight: 700, letterSpacing: -0.3 }}>
-              Web<Text style={{ color: C.cyan }}>Minor</Text>
-            </Text>
+          <View style={s.top}>
+            <View style={s.lockup}>
+              {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt */}
+              <Image src={path.join(PDF_DIR, 'assets/w-mark.png')} style={{ height: 44, width: 30, marginRight: 8, marginVertical: -6, position: 'relative', top: 5 }} />
+              <Text style={{ fontSize: 21, fontWeight: 700, letterSpacing: -0.3 }}>
+                Web<Text style={{ color: C.cyan }}>Minor</Text>
+              </Text>
+            </View>
+            <View style={s.company}>
+              <Text style={s.line}>{`${COMPANY.trading} is a trading name of ${COMPANY.legal}`}</Text>
+              <Text style={s.line}>{`Company number ${COMPANY.number}`}</Text>
+              <Text style={s.line}>{COMPANY.office}</Text>
+              <Text style={s.line}>{`${COMPANY.phone}, ${COMPANY.email}`}</Text>
+              <Text style={s.line}>{COMPANY.site}</Text>
+            </View>
           </View>
-          <Text style={s.title}>Direct Debit confirmation</Text>
-          <Text style={s.sub}>Set up on {date}. No money was taken when you signed up.</Text>
+          <Text style={s.title}>Direct Debit Instruction Confirmation</Text>
+          <Text style={s.sub}>{d.signedAt ? `Signed up on ${ukDateTime(d.signedAt)}` : 'Signed up on our website'}. No money was taken when you signed up.</Text>
         </View>
 
         <View style={s.body}>
+          <Text style={s.h2}>Your Direct Debit</Text>
+          <Row label="Confirmation reference" value={d.reference} />
+          <Row label={`Status on ${ukDate(madeAt)}`} value={status.label} />
+          <Text style={[s.quiet, { marginTop: 4, marginBottom: 2 }]}>{status.customer}</Text>
+          {d.mandateReference && <Row label="Bank reference" value={d.mandateReference} />}
+          <Row label="Collected by" value={`Stripe, for ${COMPANY.trading}`} />
+          {d.serviceUserNumber && <Row label="Service User Number" value={`${d.serviceUserNumber} (Stripe’s)`} />}
+
+          <Text style={s.h2}>You</Text>
           <Row label="Business" value={d.business} />
           <Row label="Set up by" value={d.contactName} />
           <Row label="Email" value={d.email} />
-          <Row label="Plan" value={d.planName} />
-          {d.accountLast4 && <Row label="Bank account" value={`Ending ${d.accountLast4}`} />}
-          {d.reference && <Row label="Direct Debit reference" value={d.reference} />}
+          {d.phone && <Row label="Phone" value={d.phone} />}
+          {address && <Row label="Billing address" value={address} />}
+
+          {(d.accountName || d.accountLast4) && <Text style={s.h2}>Your bank account</Text>}
+          {d.accountName && <Row label="Account name" value={d.accountName} />}
+          {d.sortCode && <Row label="Sort code" value={d.sortCode} />}
+          {d.accountLast4 && <Row label="Account number" value={`****${d.accountLast4}`} />}
 
           <Text style={s.h2}>What you’ll pay</Text>
-          {d.setup > 0 && (
-            <Row label="First payment" value={`${money(withVat(d.setup + d.monthly))} including VAT (£${d.setup} set-up + £${d.monthly} first month + VAT)`} />
+          {paymentFacts(d.plan, d.statementName, NOTICE_DAYS).map((f) => (
+            <Row key={f.label} {...f} />
+          ))}
+        </View>
+        <Foot d={d} madeAt={madeAt} />
+      </Page>
+
+      <Page size="A4" style={[s.page, { paddingTop: 34 }]}>
+        <View style={s.body}>
+          <Text style={[s.h2, { marginTop: 0 }]}>What you agreed to</Text>
+          <Text style={s.para}>
+            You authorised the Direct Debit on Stripe’s secure bank details page. Stripe holds that Instruction, and this document confirms it. On our website you also ticked each of these:
+          </Text>
+          <Point mark="1.">{`To pay ${COMPANY.trading} by Direct Debit, collected by Stripe.`}</Point>
+          <Point mark="2.">{AUTHORITY.text}</Point>
+          <Point mark="3.">{`That this is for your business, and you agree to the monthly plan terms on our website${d.metadata.terms_version ? ` (version ${d.metadata.terms_version})` : ''}.`}</Point>
+          <Text style={[s.para, { fontWeight: 700 }]}>{INSTRUCTION.title}</Text>
+          <Text style={{ marginTop: 3 }}>{INSTRUCTION.text}</Text>
+
+          {d.signature && (
+            <View wrap={false}>
+              <Text style={s.h2}>Signature for the monthly plan terms</Text>
+              {d.signature.path ? (
+                <Svg viewBox={`0 0 ${PAD.width} ${PAD.height}`} style={{ width: 135, height: 45, marginTop: 2 }}>
+                  <Path d={d.signature.path} stroke={C.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                </Svg>
+              ) : (
+                <Text style={{ fontSize: 14, fontWeight: 500, marginTop: 5 }}>{d.signature.name}</Text>
+              )}
+              <Text style={s.quiet}>
+                {d.signature.path ? 'Drawn' : 'Typed'} by {d.contactName}
+                {d.signedAt ? ` on ${ukDateTime(d.signedAt)} UK time (${utc(d.signedAt)})` : ''}.
+              </Text>
+            </View>
           )}
-          <Row label={d.setup > 0 ? 'Every month after that' : 'Every month'} value={`${month} including VAT (£${d.monthly} + VAT)`} />
-          <Row label="When payments start" value="Once you’ve approved your home page" />
-          <Row
-            label="Stopping"
-            value={d.minimumMonths > 0 ? `30 days’ notice, after a ${d.minimumMonths}-month minimum` : '30 days’ notice, no minimum term'}
-          />
 
-          <Text style={s.h2}>Good to know</Text>
-          <Text>
-            Stripe collects the payments for WebMinor and emails you before each one. They show as Stripe on your bank
-            statement. You’re covered by the Direct Debit Guarantee, so your bank refunds you if a payment is taken in
-            error.
-          </Text>
-          <Text style={{ marginTop: 7 }}>
-            If the home page isn’t for you, tell me before you approve it. I’ll cancel the Direct Debit and you’ll have
-            paid nothing. The terms you agreed to are at webminor.co.uk/terms/monthly-plans.
-          </Text>
-          <Text style={{ marginTop: 7 }}>Any questions, ring me on 01752 845258 or email hello@webminor.co.uk.</Text>
-          <Text style={{ marginTop: 7, fontWeight: 500 }}>Adam Butcher</Text>
-        </View>
+          <View wrap={false} style={{ marginTop: 12, borderWidth: 1, borderColor: C.text, padding: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 14, fontWeight: 700 }}>{GUARANTEE.title}</Text>
+              {logoAllowed() && (
+                <Svg viewBox={`0 0 ${LOGO.width} ${LOGO.height}`} style={{ width: logoWidth, height: (logoWidth * LOGO.height) / LOGO.width }}>
+                  <Path d={LOGO.d} fill="#000000" stroke="#000000" strokeWidth={LOGO.strokeWidth} />
+                </Svg>
+              )}
+            </View>
+            <View style={{ marginTop: 6 }}>
+              {GUARANTEE.points.map((p) => (
+                <Point key={p}>{p}</Point>
+              ))}
+            </View>
+          </View>
 
-        <View style={s.foot} fixed>
-          <Text>This confirms your Direct Debit. It isn’t a VAT invoice or proof of payment.</Text>
-          <Text>
-            WebMinor is a trading name of Able Print Limited, company number 05143261, VAT number 432542811. Unit 3, Gwel
-            Avon Business Park, Gilston Road, Saltash, Cornwall, PL12 6TW.
+          <Text style={s.h2}>Changing or cancelling</Text>
+          <Text style={s.para}>
+            If the home page isn’t for you, tell me before you approve it. I’ll cancel the Direct Debit and you’ll have paid nothing. To change your bank details or cancel later, ring {COMPANY.phone} or email {COMPANY.email}. You can also cancel through your bank at any time. Please tell me too, because cancelling a Direct Debit doesn’t end your plan.
           </Text>
         </View>
+        <Foot d={d} madeAt={madeAt} />
       </Page>
     </Document>
   );
 }
 
-export const CONFIRMATION_FILENAME = 'WebMinor-Direct-Debit-confirmation.pdf';
+const Foot = ({ d, madeAt }: { d: DebitRecord; madeAt: Date }) => (
+  <>
+    <View style={s.foot} fixed>
+      <Text>
+        This confirms your Direct Debit. It isn’t a VAT invoice or proof of payment. {COMPANY.trading} is a trading name of {COMPANY.legal}, registered in England and Wales, company number {COMPANY.number}, VAT number {COMPANY.vat}. Registered office: {COMPANY.office}.
+      </Text>
+      <Text style={{ marginTop: 4 }}>
+        Document {documentReference(d, madeAt)}, made {ukDateTime(madeAt)}
+      </Text>
+    </View>
+    <Text style={s.number} fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+  </>
+);
 
-export const confirmationPdf = (d: ConfirmationDetails): Promise<Buffer> => renderToBuffer(<DirectDebitConfirmation {...d} />);
+export const confirmationFilename = (reference: string) => `Direct-Debit-Confirmation-${reference.replace(/\W/g, '')}.pdf`;
+
+export const confirmationPdf = (d: DebitRecord, madeAt = new Date()): Promise<Buffer> => renderToBuffer(<DirectDebitConfirmation d={d} madeAt={madeAt} />);
