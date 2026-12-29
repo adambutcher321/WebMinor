@@ -32,4 +32,5 @@ customers in Stripe instead.
 
 - Done 28 December 2026: Adam approved `/terms/monthly-plans`; the privacy page covers Stripe; `/terms` links to the plan terms.
 - Done 28 December 2026: Stripe approved the WebMinor account for Bacs, and its customer emails are switched on.
-- One real Direct Debit, start to finish.
+- 29 December 2026: Adam changed `NEXT_PUBLIC_DIRECT_DEBIT` from `private` to `on`, so the links show.
+- Not recorded as done yet: one real Direct Debit, start to finish.
