@@ -68,10 +68,11 @@ Stripe doesn't send its own Direct Debit emails in a sandbox.
 
 ## Still to do
 
-- The webhook gets the extra events above. Not confirmed yet.
 - Stripe approves the logo in writing, then `DIRECT_DEBIT_LOGO=approved`. Until then it stays hidden.
-- One real Direct Debit, start to finish. Not recorded as done yet.
+- One real Direct Debit, start to finish. A real sign-up went through on 29 December 2026. Still to see:
+  the bank accepting it, a payment, a refund and a cancellation.
 
 Done 28 December 2026: Adam approved `/terms/monthly-plans`; Stripe approved the WebMinor account for
 Bacs, and its customer emails are switched on. 29 December 2026: Adam switched the links on,
-and approved the new privacy and cookie wording and this version going live.
+and approved the new privacy and cookie wording and this version going live,
+and set all five webhook events.

@@ -70,3 +70,10 @@ it.runIf(hasPdftotext)('never says an earlier customer ticked a box that wasn’
   expect(text).toContain('1 December 2026');
   expect(text).not.toMatch(/Not set yet|paid nothing/);
 });
+
+it.runIf(hasPdftotext)('never splits a postcode over two lines', async () => {
+  const address = { line1: 'UNIT 9, EXAMPLE WATERSIDE PARK', line2: 'STATION ROAD', city: 'SALTASH, CORNWALL', state: null, postal_code: 'PL12 1AA', country: 'GB' };
+  const input = await confirmationPdf(record({ address }));
+  if (process.env.PDF_OUT) writeFileSync(`${process.env.PDF_OUT}/postcode.pdf`, input);
+  expect(execFileSync('pdftotext', ['-layout', '-', '-'], { input }).toString()).toMatch(/PL12[ \u00a0]1AA/);
+});

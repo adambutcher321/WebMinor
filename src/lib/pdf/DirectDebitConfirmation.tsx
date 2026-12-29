@@ -59,7 +59,8 @@ const Point = ({ mark = '•', children }: { mark?: string; children: string }) 
   </View>
 );
 
-const addressLine = (a: DebitRecord['address']) => (a ? [a.line1, a.line2, a.city, a.state, a.postal_code].filter(Boolean).join(', ') : '');
+/** The postcode keeps its two halves on one line. */
+const addressLine = (a: DebitRecord['address']) => (a ? [a.line1, a.line2, a.city, a.state, a.postal_code?.replace(/\s+/g, '\u00a0')].filter(Boolean).join(', ') : '');
 
 export const documentReference = (d: DebitRecord, madeAt: Date) => `${d.reference}-${madeAt.toISOString().slice(0, 16).replace(/\D/g, '')}`;
 
