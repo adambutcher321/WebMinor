@@ -74,7 +74,7 @@ export default async function DonePage({ searchParams }: Props) {
     ...(d.accountName ? [{ label: 'Account name', value: d.accountName }] : []),
     ...(d.sortCode ? [{ label: 'Sort code', value: d.sortCode }] : []),
     ...(d.accountLast4 ? [{ label: 'Account number', value: `****${d.accountLast4}` }] : []),
-    ...paymentFacts(d.plan, d.statementName, NOTICE_DAYS),
+    ...paymentFacts(d.plan, d.statementName, NOTICE_DAYS, d.startedAt),
   ];
 
   return (

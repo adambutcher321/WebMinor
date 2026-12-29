@@ -17,8 +17,13 @@ import { type DebitStatus, STATUS } from './status';
 const FROM = process.env.ENQUIRY_FROM ?? 'WebMinor Website <website@webminor.co.uk>';
 const INBOX = process.env.ENQUIRY_TO ?? 'hello@webminor.co.uk';
 
-/** Whether an email was accepted for sending, and if not, whether trying again could help. */
-export type MailResult = { ok: true; id: string } | { ok: false; retry: boolean };
+/** Kept in place of an email's ID when the address was turned down, or another run sent it. */
+export const REFUSED = 'refused';
+export const SENT_EARLIER = 'sent-earlier';
+
+/** Whether an email was accepted for sending, and if not, whether trying again could help.
+ *  No ID means an earlier run had already sent it. */
+export type MailResult = { ok: true; id: string | null } | { ok: false; retry: boolean };
 
 interface Attachment {
   filename: string;
@@ -55,7 +60,7 @@ async function send({ to, replyTo, subject, text, html, key, attachments = [] }:
     );
     if (data) return { ok: true, id: data.id };
     // Sent already, by an earlier run whose PDF was made at a different minute.
-    if (error?.name === 'invalid_idempotent_request') return { ok: true, id: `sent-${key}` };
+    if (error?.name === 'invalid_idempotent_request') return { ok: true, id: null };
     console.error('Direct Debit email failed:', error?.name);
     return { ok: false, retry: !HOPELESS.has(error?.name ?? '') };
   } catch (err) {
@@ -68,6 +73,7 @@ export type Delivery = 'delivered' | 'on its way' | 'bounced' | 'unknown';
 
 /** What happened to an email after it was sent. */
 export async function deliveryOf(id: string | undefined): Promise<Delivery> {
+  if (id === REFUSED) return 'bounced';
   if (!id || !process.env.RESEND_API_KEY || !/^[0-9a-f-]{36}$/.test(id)) return 'unknown';
   const { data } = await new Resend(process.env.RESEND_API_KEY).emails.get(id).catch(() => ({ data: null }));
   const event = data?.last_event;
@@ -119,10 +125,10 @@ export function customerEmail(d: DebitRecord, hasPdf: boolean, withLogo = logoAl
   const hello = first ? `Hi ${first},` : 'Hello,';
   const intro = `${STATUS[d.status].customer}${hasPdf ? ' Your confirmation is attached as a PDF to keep.' : ''}`;
   const also = 'Stripe will email you its own Direct Debit confirmation as well, normally within 3 working days. Both are about the same Direct Debit.';
-  const steps = running(d.status) ? nextSteps(Boolean(d.metadata.started_at)) : [];
+  const steps = running(d.status) ? nextSteps(d.startedAt !== null) : [];
   const nothing = running(d.status) && steps.length > 0 ? 'Nothing has been taken yet.' : '';
   const facts = debitFacts(d);
-  const pay = paymentFacts(d.plan, d.statementName, NOTICE_DAYS);
+  const pay = paymentFacts(d.plan, d.statementName, NOTICE_DAYS, d.startedAt);
   const terms = `https://${COMPANY.site}/terms/monthly-plans`;
   const small = `${COMPANY.trading} is a trading name of ${COMPANY.legal}, registered in England and Wales, company number ${COMPANY.number}, VAT number ${COMPANY.vat}. Registered office: ${COMPANY.office}.`;
   const list = (f: Fact[]) => f.map((x) => `${x.label}: ${x.value}`).join('\n');
@@ -253,7 +259,7 @@ Name: ${d.contactName}
 Email: ${d.email}${d.phone ? `\nPhone: ${d.phone}` : ''}
 Reference: ${d.reference}
 
-They have not been emailed about this by the website, so get in touch with them.
+They have not been emailed about this by the website, so get in touch with them.${d.planRunning ? '\n\nTheir monthly plan is still running in Stripe. If they are leaving, stop it from their record.' : ''}
 
 Their record: ${adminUrl}`,
   });

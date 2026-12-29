@@ -23,6 +23,9 @@
 .stack { display: grid; gap: 12px; margin-top: 28px; }
 .test { margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: #ffe08a; color: #0b0d10; font-weight: 600; }
 
+.alert { margin: 0 0 20px; padding: 14px 16px; border-radius: 10px; background: #ffb4ab; color: #0b0d10; font-size: 16px; line-height: 1.55; font-weight: 500; }
+.alert a { text-decoration: underline; text-underline-offset: 3px; }
+
 .good, .bad { min-height: 1.6em; font-size: 16px; line-height: 1.6; }
 .good { color: #8ff0b4; }
 .bad { color: #ffb4ab; }

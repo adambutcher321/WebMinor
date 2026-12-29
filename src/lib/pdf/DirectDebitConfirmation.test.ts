@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { GUARANTEE } from '@/lib/directDebit/official';
+import { AUTHORITY, GUARANTEE } from '@/lib/directDebit/official';
 import type { DebitRecord } from '@/lib/directDebit/signUp';
 import { confirmationFilename, confirmationPdf } from './DirectDebitConfirmation';
 
@@ -12,6 +12,7 @@ const record = (over: Partial<DebitRecord>): DebitRecord => ({
   customerId: 'cus_1', reference: 'DD23456789', business: 'A', contactName: 'B', email: 'a@b.uk', phone: '',
   plan: { slug: 'essential', name: 'Essential', monthly: 50, setup: 0, minimumMonths: 0 },
   signedAt: new Date('2026-06-30T23:30:00Z'), signature: null, seal: 'intact', status: 'pending',
+  agreed: { debit: true, authority: true, terms: true }, startedAt: null, planRunning: false,
   mandateId: 'mandate_1', mandateReference: null, mandateUrl: null, statementName: 'Stripe', serviceUserNumber: null,
   paymentMethod: 'pm_1', accountName: null, sortCode: null, accountLast4: null, address: null, metadata: { terms_version: '2026-12-28' }, ...over,
 });
@@ -56,6 +57,16 @@ const hasPdftotext = (() => {
 
 it.runIf(hasPdftotext)('carries the whole Guarantee, the disclosures and the page numbers as real text', async () => {
   const text = execFileSync('pdftotext', ['-', '-'], { input: await confirmationPdf(record({})) }).toString().replace(/\s+/g, ' ');
+  expect(text).toContain(AUTHORITY.text);
   for (const point of GUARANTEE.points) expect(text).toContain(point);
   for (const part of ['Direct Debit Instruction Confirmation', 'Page 1 of 2', 'Page 2 of 2', '05143261', 'Submitted, waiting for the bank']) expect(text).toContain(part);
+});
+
+it.runIf(hasPdftotext)('never says an earlier customer ticked a box that wasn’t on their form, or that a started plan hasn’t', async () => {
+  const input = await confirmationPdf(record({ agreed: { debit: false, authority: false, terms: true }, startedAt: new Date('2026-12-01T12:00:00Z'), planRunning: true, status: 'active' }));
+  const text = execFileSync('pdftotext', ['-', '-'], { input }).toString().replace(/\s+/g, ' ');
+  expect(text).toContain('On our website you also ticked this:');
+  expect(text).not.toContain(AUTHORITY.text);
+  expect(text).toContain('1 December 2026');
+  expect(text).not.toMatch(/Not set yet|paid nothing/);
 });

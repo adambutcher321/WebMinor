@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import Stripe from 'stripe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { customerEmail, paymentFailedEmail } from './emails';
-import { checkSeal, logUpdate, makeSeal, publicReference, readLog } from './evidence';
+import { checkSeal, logUpdate, makeSeal, publicReference, readLog, record } from './evidence';
 import { agreementErrors, detailErrors, readInput } from './fields';
 import { logoAllowed } from './logo';
 import { GUARANTEE } from './official';
@@ -28,7 +28,7 @@ afterEach(() => {
 const metadata = { contact_name: 'Jo Smith', plan: 'growth', plan_name: 'Growth', monthly: '99', setup: '299', minimum_months: '3' };
 
 /** A little Stripe that remembers, so running things twice can be checked. */
-function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: unknown[]; signed?: string; complete?: boolean; network?: string; metadata?: Stripe.Metadata } = {}) {
+function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: { id: string; status?: string; created?: number }[]; signed?: string; complete?: boolean; network?: string; metadata?: Stripe.Metadata } = {}) {
   const customer = {
     id: 'cus_1', name: 'Smith Plumbing', email: 'jo@example.com', phone: null, created: Date.now() / 1000, address: null as unknown,
     metadata: { ...metadata, ...(over.signed ? { signed_session: over.signed } : {}), ...over.metadata } as Stripe.Metadata,
@@ -40,6 +40,7 @@ function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: unkno
   };
   const bacs = { network_status: over.network ?? 'pending', reference: 'WEBMINOR-1', url: 'https://x.test', display_name: null, service_user_number: null };
   const mandate = { id: 'mandate_1', get status() { return bacs.network_status === 'accepted' ? 'active' : bacs.network_status === 'pending' ? 'pending' : 'inactive'; }, payment_method: method, payment_method_details: { bacs_debit: bacs } };
+  const subscriptions = over.subscriptions ?? [];
   const stripe = {
     customers: {
       create: vi.fn(async (p: { metadata: Stripe.Metadata }) => Object.assign(customer, p)),
@@ -65,7 +66,12 @@ function fakeStripe(over: { paymentMethod?: string | null; subscriptions?: unkno
         bacs.network_status = 'revoked';
       }),
     },
-    subscriptions: { list: vi.fn(async () => ({ data: over.subscriptions ?? [] })), create: vi.fn(async () => ({})), cancel: vi.fn(async () => ({})) },
+    subscriptions: {
+      list: vi.fn(async () => ({ data: subscriptions.map((x) => ({ status: 'active', created: 1764590400, ...x })) })),
+      create: vi.fn(async () => ({})),
+      cancel: vi.fn(async (id: string) => Object.assign(subscriptions.find((x) => x.id === id)!, { status: 'canceled' })),
+    },
+    paymentIntents: { list: vi.fn(async () => ({ data: [] as { status: string; amount: number }[] })) },
     products: { retrieve: vi.fn(async (id: string) => ({ id })) },
     taxRates: { list: vi.fn(async () => ({ data: [{ id: 'txr_1', percentage: 20, country: 'GB' }] })) },
   };
@@ -137,6 +143,14 @@ describe('createSignUp', () => {
       expect.anything(),
     );
     const m = s.customer.metadata;
+    // Pressed again after the bank has answered: Stripe repeats its first reply, and nothing is written over.
+    await syncMandate(as(s), 'cus_1');
+    Object.assign(m, logUpdate('cus_1', m, 'Later line.'));
+    const before = { ...m };
+    const first = { ...s.customer, metadata: { ...metadata } };
+    s.customers.create.mockResolvedValueOnce(first);
+    await createSignUp(as(s), plan, readInput(good), { origin: 'https://x.test', ip: '9.9.9.9', attempt: good.attempt });
+    expect(m).toEqual(before);
     expect(m).toMatchObject({ terms_accepted_ip: '1.2.3.4', guarantee_version: GUARANTEE.version, agreed: 'direct-debit, account-authority, business-plan-terms' });
     expect(checkSeal('cus_1', m)).toBe('intact');
     expect(Object.keys(m).length).toBeLessThanOrEqual(50);
@@ -144,6 +158,13 @@ describe('createSignUp', () => {
 });
 
 describe('recordSignUp', () => {
+  it('tells a customer who is already paying that their payments have started, whoever signed them up', async () => {
+    const d = (await getSignUp(as(fakeStripe({ subscriptions: [{ id: 'sub_1' }] })), 'cs_1'))!;
+    const { text } = customerEmail(d, true, true);
+    expect(text).toContain('1 December 2025');
+    expect(text).not.toMatch(/Nothing has been taken|Not set yet/);
+  });
+
   it('saves the Direct Debit with the billing address, and charges nothing', async () => {
     const s = fakeStripe({ paymentMethod: null });
     expect(await recordSignUp(as(s), 'cs_1', 'https://x.test')).toMatchObject({ email: 'jo@example.com', status: 'pending', sortCode: '**-**-00', accountLast4: '2345' });
@@ -210,17 +231,41 @@ describe('what the bank says', () => {
 
   it('cancels the plan before the Direct Debit, and won’t start payments on it again', async () => {
     const s = fakeStripe({ metadata: { mandate: 'mandate_1', mandate_status: 'active' }, network: 'accepted', subscriptions: [{ id: 'sub_1' }] });
-    expect(await cancelDirectDebit(as(s), 'cus_1')).toBe(true);
+    s.paymentIntents.list.mockResolvedValue({ data: [{ status: 'processing', amount: 11880 }, { status: 'succeeded', amount: 47760 }] });
+    expect(await cancelDirectDebit(as(s), 'cus_1')).toEqual({ done: true, onItsWay: 11880 });
     expect(s.subscriptions.cancel).toHaveBeenCalledWith('sub_1');
     expect(s.paymentMethods.detach).toHaveBeenCalledWith('pm_1');
     expect(s.customer.metadata).toMatchObject({ mandate_status: 'cancelled', mandate_told: 'cancelled' });
-    expect(await cancelDirectDebit(as(s), 'cus_1')).toBe(false);
+    expect(await cancelDirectDebit(as(s), 'cus_1')).toEqual({ done: false, onItsWay: 0 });
     s.subscriptions.list.mockResolvedValue({ data: [] });
     expect(await startPayments(as(s), 'cus_1')).toBe('not-ready');
   });
 });
 
+describe('when the bank ends it first', () => {
+  it('still stops the plan', async () => {
+    const s = fakeStripe({ metadata: { mandate: 'mandate_1', mandate_status: 'cancelled' }, network: 'revoked', subscriptions: [{ id: 'sub_1' }] });
+    expect((await cancelDirectDebit(as(s), 'cus_1')).done).toBe(true);
+    expect(s.subscriptions.cancel).toHaveBeenCalledWith('sub_1');
+    expect(s.paymentMethods.detach).not.toHaveBeenCalled();
+  });
+
+  it('is still reported after a cancel that didn’t go through', async () => {
+    const s = fakeStripe({ metadata: { mandate: 'mandate_1', mandate_status: 'active' }, network: 'accepted' });
+    s.paymentMethods.detach.mockRejectedValueOnce(new Error('down'));
+    await expect(cancelDirectDebit(as(s), 'cus_1')).rejects.toThrow('down');
+    expect(s.customer.metadata.mandate_told).toBeFalsy();
+  });
+});
+
 describe('the evidence', () => {
+  it('puts a line back when another save lands on top of it', async () => {
+    const s = fakeStripe();
+    s.customers.update.mockImplementationOnce(async () => s.customer);
+    await record(as(s), 'cus_1', 'Kept.');
+    expect(readLog('cus_1', s.customer.metadata).entries.map((e) => e.text)).toEqual(['Kept.']);
+  });
+
   it('shows when the agreement or the history has been edited', () => {
     const m: Stripe.Metadata = { ...metadata, business: 'Smith Plumbing' };
     m.seal = makeSeal('cus_1', m);
@@ -305,7 +350,7 @@ describe('startPayments', () => {
   });
 
   it('never starts twice, or without bank details', async () => {
-    const running = fakeStripe({ subscriptions: [{}] });
+    const running = fakeStripe({ subscriptions: [{ id: 'sub_1' }] });
     expect(await startPayments(as(running), 'cus_1')).toBe('already');
     const unsigned = fakeStripe({ paymentMethod: null });
     expect(await startPayments(as(unsigned), 'cus_1')).toBe('not-ready');

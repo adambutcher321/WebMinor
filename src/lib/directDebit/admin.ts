@@ -2,7 +2,7 @@ import type Stripe from 'stripe';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ADMIN_COOKIE, readToken } from './security';
-import { type DebitRecord, getRecord, syncMandate } from './signUp';
+import { type DebitRecord, getRecord, otherSignUps, syncMandate } from './signUp';
 import type { DebitStatus } from './status';
 import { getStripe } from './stripe';
 
@@ -34,6 +34,8 @@ export interface ListRow {
   next: number | null;
   last: { at: number; amount: number } | null;
   failed: number;
+  /** The bank has ended the Direct Debit but the plan is still billing. */
+  stuck: boolean;
 }
 
 const idOf = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id);
@@ -79,6 +81,9 @@ export async function listDirectDebits(stripe: Stripe): Promise<ListRow[]> {
     const theirs = payments.filter((p) => idOf(p.customer) === c.id);
     const last = theirs.filter((p) => paymentState(p) === 'Paid').sort((a, b) => b.created - a.created)[0];
     const unfinished: DebitStatus = m.signed_session ? 'pending' : c.created < dayAgo ? 'expired' : 'draft';
+    const status: DebitStatus = fresh.get(c.id) ?? (m.mandate_status as DebitStatus | undefined) ?? unfinished;
+    const working = status === 'pending' || status === 'active';
+    const plans = subscriptions.filter((s) => idOf(s.customer) === c.id);
     return {
       customerId: c.id,
       reference: m.reference ?? '',
@@ -87,9 +92,10 @@ export async function listDirectDebits(stripe: Stripe): Promise<ListRow[]> {
       email: c.email ?? '',
       planName: m.plan_name ?? '',
       monthly: Number(m.monthly),
-      status: fresh.get(c.id) ?? (m.mandate_status as DebitStatus | undefined) ?? unfinished,
+      status,
       signedAt: m.terms_accepted_at ?? null,
-      next: nextDate(subscriptions.filter((s) => idOf(s.customer) === c.id)),
+      next: working ? nextDate(plans) : null,
+      stuck: !working && plans.some((s) => RUNNING.has(s.status)),
       last: last ? { at: last.created, amount: last.amount } : null,
       failed: theirs.filter((p) => ['Failed', 'Taken back by the bank'].includes(paymentState(p))).length,
     };
@@ -107,7 +113,7 @@ export interface Detail {
   record: DebitRecord;
   payments: PaymentRow[];
   next: number | null;
-  started: boolean;
+  others: { customerId: string; planName: string }[];
 }
 
 export async function getDetail(stripe: Stripe, customerId: string): Promise<Detail | null> {
@@ -116,14 +122,15 @@ export async function getDetail(stripe: Stripe, customerId: string): Promise<Det
     throw err;
   });
   if (!record) return null;
-  const [subscriptions, payments] = await Promise.all([
+  const [subscriptions, others, payments] = await Promise.all([
     stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 }),
+    otherSignUps(stripe, record),
     stripe.paymentIntents.list({ customer: customerId, limit: 100, expand: ['data.latest_charge'] }),
   ]);
   return {
     record,
     payments: payments.data.map((p) => ({ id: p.id, created: p.created, amount: p.amount, state: paymentState(p) })),
-    next: nextDate(subscriptions.data),
-    started: subscriptions.data.length > 0,
+    next: record.status === 'pending' || record.status === 'active' ? nextDate(subscriptions.data) : null,
+    others,
   };
 }

@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   try {
     back.searchParams.set('result', await startPayments(stripe, customer));
   } catch (err) {
-    console.error('Starting payments failed:', err);
+    console.error('Starting payments failed:', (err as { code?: string }).code ?? (err as Error).name);
     back.searchParams.set('result', 'error');
   }
   return NextResponse.redirect(back, 303);

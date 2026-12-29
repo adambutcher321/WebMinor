@@ -40,7 +40,8 @@ export default async function DirectDebitPage({ params }: { params: Promise<{ cu
   const detail = await getDetail(stripe, customer);
   if (!detail) notFound();
 
-  const { record: r, payments, next, started } = detail;
+  const { record: r, payments, next, others } = detail;
+  const started = r.startedAt !== null;
   const m = r.metadata;
   const log = readLog(customer, m);
   const working = r.status === 'pending' || r.status === 'active';
@@ -56,12 +57,21 @@ export default async function DirectDebitPage({ params }: { params: Promise<{ cu
         <span className={styles.badge} data-status={r.status}>{STATUS[r.status].label}</span> {STATUS[r.status].admin}
       </p>
 
+      {r.planRunning && !working && <p role="alert" className={styles.alert}>The Direct Debit has ended but Stripe is still billing for the plan. Stop it below, unless they&rsquo;re signing up again.</p>}
+      {others.length > 0 && !started && working && (
+        <p role="alert" className={styles.alert}>
+          The same email has signed up more than once. Only start one, or they&rsquo;ll be charged twice.{' '}
+          {others.map((o) => <Link key={o.customerId} href={`/admin/direct-debits/${o.customerId}`} prefetch={false}>See the other {o.planName} sign-up</Link>)}
+        </p>
+      )}
+
       <Actions
         customer={customer}
         business={r.business}
+        alive={working}
         email={r.email}
         first={money(withVat(r.plan.setup + r.plan.monthly))}
-        kinds={[...(working && !started ? (['start'] as const) : []), ...(r.mandateId ? (['resend', 'check'] as const) : []), ...(working ? (['cancel'] as const) : [])]}
+        kinds={[...(working && !started ? (['start'] as const) : []), ...(r.mandateId ? (['resend', 'check'] as const) : []), ...(working || r.planRunning ? (['cancel'] as const) : [])]}
       />
 
       <div className={styles.columns}>
@@ -85,8 +95,8 @@ export default async function DirectDebitPage({ params }: { params: Promise<{ cu
             facts={[
               fact('Our reference', r.reference),
               fact('Bank reference', r.mandateReference),
-              fact('Next payment', next ? day(next) : started ? 'None due' : 'Payments haven’t started'),
-              ...paymentFacts(r.plan, r.statementName, NOTICE_DAYS).filter((f) => !f.label.startsWith('First payment date') && !f.label.startsWith('Notice')),
+              fact('Next payment', next ? day(next) : !working ? 'None can be taken' : started ? 'None due' : 'Payments haven’t started'),
+              ...paymentFacts(r.plan, r.statementName, NOTICE_DAYS, r.startedAt).filter((f) => !f.label.startsWith('First payment date') && !f.label.startsWith('Notice')),
             ]}
           />
           {r.mandateId && (
@@ -122,7 +132,7 @@ export default async function DirectDebitPage({ params }: { params: Promise<{ cu
           facts={[
             { label: 'Record', value: SEAL[r.seal] },
             fact('Signed', r.signedAt && `${ukDateTime(r.signedAt)} UK time (${utc(r.signedAt)})`),
-            fact('Boxes ticked', m.agreed?.replace('direct-debit', 'pay by Direct Debit').replace('account-authority', 'account is theirs to use').replace('business-plan-terms', 'for business and plan terms')),
+            fact('Boxes ticked', [r.agreed.debit && 'pay by Direct Debit', r.agreed.authority && 'account is theirs to use', 'for business and plan terms'].filter(Boolean).join(', ')),
             fact('Signature', r.signature && (r.signature.path ? 'Drawn, shown below' : `Typed: ${r.signature.name}`)),
             fact('Plan terms version', m.terms_version),
             fact('Guarantee version', m.guarantee_version),

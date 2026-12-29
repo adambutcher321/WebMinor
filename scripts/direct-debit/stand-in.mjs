@@ -151,7 +151,7 @@ createServer(async (req, res) => {
       const wanted = /metadata\["mandate"\]:"(\w+)"/.exec(url.searchParams.get('query') ?? '')?.[1];
       return json(list(Object.values(db.customers).filter((x) => x.metadata.mandate === wanted)));
     }
-    if (!a) return json(list(Object.values(db.customers).reverse()));
+    if (!a) return json(list(Object.values(db.customers).filter((x) => !url.searchParams.has('email') || x.email === url.searchParams.get('email')).reverse()));
     const c = db.customers[a];
     if (!c) return missing();
     if (post) {
@@ -217,7 +217,7 @@ createServer(async (req, res) => {
     }
     const net = Number(p.items[0].price_data.unit_amount);
     const setup = Number(p.add_invoice_items?.[0].price_data.unit_amount ?? 0);
-    const s = { id: id('sub'), object: 'subscription', status: 'active', cancel_at_period_end: false, ...p, items: list([{ current_period_end: now() + 30 * 86400 }]) };
+    const s = { id: id('sub'), object: 'subscription', status: 'active', cancel_at_period_end: false, created: now(), ...p, items: list([{ current_period_end: now() + 30 * 86400 }]) };
     db.subscriptions.push(s);
     db.payments.push({ id: id('pi'), object: 'payment_intent', status: 'processing', customer: p.customer, amount: ((net + setup) * 120) / 100, created: now(), latest_charge: null, last_payment_error: null });
     return json(s);

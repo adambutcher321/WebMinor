@@ -12,9 +12,11 @@ interface Props {
   business: string;
   email: string;
   first: string;
+  /** False once the bank has ended the Direct Debit and only the plan is left to stop. */
+  alive: boolean;
 }
 
-export default function Actions({ customer, kinds, business, email, first }: Props) {
+export default function Actions({ customer, kinds, business, email, first, alive }: Props) {
   const [state, run, busy] = useActionState(act, { ok: false, message: '' });
   const [asking, setAsking] = useState<Kind | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,10 +32,14 @@ export default function Actions({ customer, kinds, business, email, first }: Pro
       title: `Start payments for ${business}?`,
       body: `Only do this once they’ve approved their home page. Stripe takes ${first} including VAT, after giving them notice.`,
     },
-    cancel: {
+    cancel: !alive ? {
+      button: 'Stop the plan',
+      title: `Stop ${business}’s plan?`,
+      body: 'Their Direct Debit has already ended, but Stripe is still billing for the plan. This stops it.',
+    } : {
       button: 'Cancel the Direct Debit',
       title: `Cancel ${business}’s Direct Debit?`,
-      body: 'This stops their plan and every future payment. It can’t be undone: they would have to sign up again. It doesn’t refund anything already taken.',
+      body: 'This stops their plan and every payment that hasn’t already gone to the bank. It can’t be undone: they would have to sign up again. It doesn’t refund anything already taken.',
     },
   };
 

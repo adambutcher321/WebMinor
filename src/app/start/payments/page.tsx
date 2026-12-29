@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { money, withVat } from '@/lib/directDebit/plans';
-import { canStart, getSignedCustomer } from '@/lib/directDebit/signUp';
+import { canStart, getSignedCustomer, otherSignUps } from '@/lib/directDebit/signUp';
 import { STATUS } from '@/lib/directDebit/status';
 import { getStripe, validStartToken } from '@/lib/directDebit/stripe';
 import styles from '../start.module.css';
@@ -19,6 +19,7 @@ export default async function StartPaymentsPage({ searchParams }: Props) {
   const customer = await getSignedCustomer(stripe, id);
   if (!customer) notFound();
 
+  const others = customer.started ? [] : await otherSignUps(stripe, customer);
   const month = money(withVat(customer.monthly));
   const first = money(withVat(customer.setup + customer.monthly));
 
@@ -43,6 +44,10 @@ export default async function StartPaymentsPage({ searchParams }: Props) {
         </dl>
 
         {!customer.started && canStart(customer) && <p className={styles.quiet}>{STATUS[customer.status].admin}</p>}
+
+        {others.length > 0 && (
+          <p role="alert" className={styles.error}>The same email has signed up more than once. Only start one, or they&rsquo;ll be charged twice.</p>
+        )}
 
         {result === 'error' && !customer.started && (
           <p role="alert" className={styles.error}>Stripe didn&rsquo;t accept that, so nothing has started. Try again, or check the customer in Stripe.</p>

@@ -259,7 +259,7 @@ export default function SignUpForm({ plan, facts, authority, instruction, guaran
           {v.signMethod === 'typed' ? (
             text('signName', 'Your full name', { autoComplete: 'name' })
           ) : (
-            <div className={styles.field} data-field="signature" tabIndex={-1}>
+            <div className={styles.field} data-field="signature" tabIndex={-1} role="group" aria-label="Draw your signature" aria-describedby={errors.signature ? 'signature-error' : undefined}>
               <SignaturePad
                 strokes={strokes}
                 onChange={(next) => {
@@ -267,7 +267,6 @@ export default function SignUpForm({ plan, facts, authority, instruction, guaran
                   setErrors((old) => ({ ...old, signature: undefined }));
                 }}
                 invalid={Boolean(errors.signature)}
-                describedBy={errors.signature ? 'signature-error' : undefined}
               />
               {problem('signature')}
             </div>

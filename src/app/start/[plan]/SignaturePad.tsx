@@ -7,12 +7,11 @@ import styles from '../start.module.css';
 interface Props {
   strokes: Point[][];
   onChange: (strokes: Point[][]) => void;
-  describedBy?: string;
   invalid: boolean;
 }
 
 /** Works with a mouse, a finger or a stylus. Anyone who can't draw types their name instead. */
-export default function SignaturePad({ strokes, onChange, describedBy, invalid }: Props) {
+export default function SignaturePad({ strokes, onChange, invalid }: Props) {
   const drawing = useRef<number | null>(null);
 
   const at = (e: PointerEvent<SVGSVGElement>): Point => {
@@ -26,7 +25,6 @@ export default function SignaturePad({ strokes, onChange, describedBy, invalid }
         viewBox={`0 0 ${PAD.width} ${PAD.height}`}
         role="img"
         aria-label={strokes.length ? 'Your signature' : 'Signature box, empty'}
-        aria-describedby={describedBy}
         data-invalid={invalid || undefined}
         onPointerDown={(e) => {
           if (drawing.current !== null || e.button !== 0) return;

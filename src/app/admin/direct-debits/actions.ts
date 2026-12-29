@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { isCustomerId, requireAdmin } from '@/lib/directDebit/admin';
+import { money } from '@/lib/directDebit/plans';
 import { cancelDirectDebit, resendConfirmation, startPayments, syncMandate } from '@/lib/directDebit/signUp';
 
 export interface ActionState {
@@ -35,9 +36,10 @@ export async function act(_: ActionState, form: FormData): Promise<ActionState> 
         return result === 'not-ready' ? bad('There’s no working Direct Debit to take payments from.') : good(result === 'already' ? 'Payments had already started.' : 'Payments have started.');
       }
       case 'cancel': {
-        const done = await cancelDirectDebit(stripe, id);
+        const { done, onItsWay } = await cancelDirectDebit(stripe, id);
         revalidatePath(`/admin/direct-debits/${id}`);
-        return done ? good('Cancelled.') : bad('There’s no working Direct Debit to cancel.');
+        if (!done) return bad('There’s nothing left to cancel.');
+        return good(onItsWay ? `Cancelled. ${money(onItsWay)} was already with the bank and may still be taken. If it is, refund it in Stripe.` : 'Cancelled.');
       }
       default:
         return bad('Nothing was changed.');

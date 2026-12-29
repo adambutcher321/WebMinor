@@ -71,14 +71,17 @@ export function logUpdate(customerId: string, m: Stripe.Metadata, text: string, 
 /** Adds a line to a customer's history, with any other changes made in the same step. */
 export async function record(stripe: Stripe, customerId: string, text: string, also: Stripe.Metadata = {}): Promise<void> {
   // Two events can land together and the later save would drop the earlier line,
-  // so look again afterwards and put it back if that happened.
+  // so look again a moment afterwards and put it back if that happened.
   for (let attempt = 0; attempt < 3; attempt++) {
     const customer = await stripe.customers.retrieve(customerId);
     if (customer.deleted) return;
     const change = logUpdate(customerId, customer.metadata, text);
     if (!change) console.error('Direct Debit: the history is full for', customerId);
-    const saved = await stripe.customers.update(customerId, { metadata: { ...also, ...change } });
+    await stripe.customers.update(customerId, { metadata: { ...also, ...change } });
     const added = change && Object.values(change)[0].split('\n').at(-1)!;
-    if (!added || lines(saved.metadata ?? {}).includes(added)) return;
+    if (!added) return;
+    await new Promise((r) => setTimeout(r, 200 + Math.random() * 200));
+    const saved = await stripe.customers.retrieve(customerId);
+    if (saved.deleted || lines(saved.metadata).includes(added)) return;
   }
 }

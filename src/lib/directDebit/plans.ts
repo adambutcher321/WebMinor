@@ -1,4 +1,5 @@
 import { pricingTiers, socialBundle, socialBundleMonthly } from '@/data/pricing';
+import { ukDate } from './dates';
 
 /** The links and buttons that lead to the sign-up. Shown only where the setting is "on". */
 export const DIRECT_DEBIT_SHOWN = process.env.NEXT_PUBLIC_DIRECT_DEBIT === 'on';
@@ -53,7 +54,7 @@ export interface Fact {
 }
 
 /** What a customer pays and when, in the same words on the form, the page after it, the PDF and the email. */
-export function paymentFacts(p: Omit<SignUpPlan, 'slug'>, statementName: string, noticeDays: number): Fact[] {
+export function paymentFacts(p: Omit<SignUpPlan, 'slug'>, statementName: string, noticeDays: number, startedAt: Date | null = null): Fact[] {
   const vat = (pounds: number) => money(pounds * 20);
   const facts: Fact[] = [
     { label: 'What it’s for', value: `${p.name} plan from WebMinor` },
@@ -64,7 +65,9 @@ export function paymentFacts(p: Omit<SignUpPlan, 'slug'>, statementName: string,
           ? `${money(withVat(p.setup + p.monthly))} including VAT (£${p.setup} set-up + £${p.monthly} first month + ${vat(p.setup + p.monthly)} VAT)`
           : `${money(withVat(p.monthly))} including VAT (£${p.monthly} + ${vat(p.monthly)} VAT)`,
     },
-    { label: 'First payment date', value: 'Not set yet. It’s after you’ve approved your home page.' },
+    startedAt
+      ? { label: 'Payments started', value: ukDate(startedAt) }
+      : { label: 'First payment date', value: 'Not set yet. It’s after you’ve approved your home page.' },
     { label: 'Then every month', value: `${money(withVat(p.monthly))} including VAT (£${p.monthly} + ${vat(p.monthly)} VAT)` },
     {
       label: 'Minimum term',

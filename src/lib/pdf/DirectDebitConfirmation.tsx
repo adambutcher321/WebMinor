@@ -67,6 +67,12 @@ export function DirectDebitConfirmation({ d, madeAt }: { d: DebitRecord; madeAt:
   const status = STATUS[d.status];
   const address = addressLine(d.address);
   const logoWidth = 84;
+  // Only what this customer really ticked, which was less before 29 December 2026.
+  const ticks = [
+    d.agreed.debit && `To pay ${COMPANY.trading} by Direct Debit, collected by Stripe.`,
+    d.agreed.authority && AUTHORITY.text,
+    d.agreed.terms && `That this is for your business, and you agree to the monthly plan terms on our website${d.metadata.terms_version ? ` (version ${d.metadata.terms_version})` : ''}.`,
+  ].filter((t): t is string => Boolean(t));
   return (
     <Document title="Direct Debit Instruction Confirmation" subject={d.reference} author="WebMinor" creationDate={madeAt} language="en-GB">
       <Page size="A4" style={s.page}>
@@ -113,7 +119,7 @@ export function DirectDebitConfirmation({ d, madeAt }: { d: DebitRecord; madeAt:
           {d.accountLast4 && <Row label="Account number" value={`****${d.accountLast4}`} />}
 
           <Text style={s.h2}>What you’ll pay</Text>
-          {paymentFacts(d.plan, d.statementName, NOTICE_DAYS).map((f) => (
+          {paymentFacts(d.plan, d.statementName, NOTICE_DAYS, d.startedAt).map((f) => (
             <Row key={f.label} {...f} />
           ))}
         </View>
@@ -124,11 +130,11 @@ export function DirectDebitConfirmation({ d, madeAt }: { d: DebitRecord; madeAt:
         <View style={s.body}>
           <Text style={[s.h2, { marginTop: 0 }]}>What you agreed to</Text>
           <Text style={s.para}>
-            You authorised the Direct Debit on Stripe’s secure bank details page. Stripe holds that Instruction, and this document confirms it. On our website you also ticked each of these:
+            You authorised the Direct Debit on Stripe’s secure bank details page. Stripe holds that Instruction, and this document confirms it. {ticks.length > 1 ? 'On our website you also ticked each of these:' : 'On our website you also ticked this:'}
           </Text>
-          <Point mark="1.">{`To pay ${COMPANY.trading} by Direct Debit, collected by Stripe.`}</Point>
-          <Point mark="2.">{AUTHORITY.text}</Point>
-          <Point mark="3.">{`That this is for your business, and you agree to the monthly plan terms on our website${d.metadata.terms_version ? ` (version ${d.metadata.terms_version})` : ''}.`}</Point>
+          {ticks.map((t, i) => (
+            <Point key={t} mark={ticks.length > 1 ? `${i + 1}.` : '•'}>{t}</Point>
+          ))}
           <Text style={[s.para, { fontWeight: 700 }]}>{INSTRUCTION.title}</Text>
           <Text style={{ marginTop: 3 }}>{INSTRUCTION.text}</Text>
 
@@ -167,7 +173,7 @@ export function DirectDebitConfirmation({ d, madeAt }: { d: DebitRecord; madeAt:
 
           <Text style={s.h2}>Changing or cancelling</Text>
           <Text style={s.para}>
-            If the home page isn’t for you, tell me before you approve it. I’ll cancel the Direct Debit and you’ll have paid nothing. To change your bank details or cancel later, ring {COMPANY.phone} or email {COMPANY.email}. You can also cancel through your bank at any time. Please tell me too, because cancelling a Direct Debit doesn’t end your plan.
+            {d.startedAt ? '' : 'If the home page isn’t for you, tell me before you approve it. I’ll cancel the Direct Debit and you’ll have paid nothing. '}To change your bank details or cancel later, ring {COMPANY.phone} or email {COMPANY.email}. You can also cancel through your bank at any time. Please tell me too, because cancelling a Direct Debit doesn’t end your plan.
           </Text>
         </View>
         <Foot d={d} madeAt={madeAt} />

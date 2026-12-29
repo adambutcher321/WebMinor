@@ -1,6 +1,6 @@
 import type Stripe from 'stripe';
 import { confirmationPdf } from '@/lib/pdf/DirectDebitConfirmation';
-import { type MailResult, customerConfirmation, inboxSignedUp } from './emails';
+import { type MailResult, REFUSED, SENT_EARLIER, customerConfirmation, inboxSignedUp } from './emails';
 import { checkSeal, logUpdate, makeSeal, publicReference, record, type SealCheck } from './evidence';
 import type { SignUpInput } from './fields';
 import { AUTHORITY, GUARANTEE, REFERENCE_PREFIX, STATEMENT_NAME } from './official';
@@ -67,7 +67,10 @@ export async function createSignUp(
     { idempotencyKey: `customer-${key}` },
   );
 
-  if (!customer.metadata.seal) {
+  // A repeated press gets Stripe's first answer back, from before the agreement
+  // was sealed, so look again before writing anything over it.
+  const saved = await stripe.customers.retrieve(customer.id);
+  if (!saved.deleted && !saved.metadata.seal) {
     const more: Stripe.Metadata = {
       reference: publicReference(customer.id),
       // Stripe's clock, not the visitor's.
@@ -116,6 +119,12 @@ export interface DebitRecord {
   plan: SignUpPlan;
   signedAt: Date | null;
   signature: { name: string | null; path: string | null } | null;
+  /** The boxes they ticked. The form had only the last one before 29 December 2026. */
+  agreed: { debit: boolean; authority: boolean; terms: boolean };
+  /** When the monthly plan began, from Stripe. Null until payments have been started. */
+  startedAt: Date | null;
+  /** The plan is still billing, whatever has happened to the Direct Debit. */
+  planRunning: boolean;
   seal: SealCheck;
   status: DebitStatus;
   mandateId: string | null;
@@ -139,8 +148,11 @@ const maskSortCode = (code: string | null | undefined) => {
   return digits.length === 6 ? `**-**-${digits.slice(4)}` : null;
 };
 
-function toRecord(customer: Stripe.Customer, mandate: Stripe.Mandate | null, method: Stripe.PaymentMethod | null, status?: DebitStatus): DebitRecord {
+const ENDED = new Set(['canceled', 'incomplete_expired']);
+
+async function toRecord(stripe: Stripe, customer: Stripe.Customer, mandate: Stripe.Mandate | null, method: Stripe.PaymentMethod | null, status?: DebitStatus): Promise<DebitRecord> {
   const m = customer.metadata;
+  const plans = (await stripe.subscriptions.list({ customer: customer.id, status: 'all', limit: 100 })).data;
   const bacs = mandate?.payment_method_details?.bacs_debit;
   const strokes = m.sign_1 ? decodeSignature(`${m.sign_1}${m.sign_2 ?? ''}${m.sign_3 ?? ''}`) : null;
   return {
@@ -153,6 +165,9 @@ function toRecord(customer: Stripe.Customer, mandate: Stripe.Mandate | null, met
     plan: { slug: m.plan, name: m.plan_name, monthly: Number(m.monthly), setup: Number(m.setup), minimumMonths: Number(m.minimum_months) },
     signedAt: m.terms_accepted_at ? new Date(m.terms_accepted_at) : null,
     signature: m.sign_name || strokes ? { name: m.sign_name ?? null, path: strokes && signaturePath(strokes) } : null,
+    agreed: { debit: Boolean(m.agreed?.includes('direct-debit')), authority: Boolean(m.agreed?.includes('account-authority')), terms: true },
+    startedAt: plans.length ? new Date(Math.min(...plans.map((p) => p.created)) * 1000) : null,
+    planRunning: plans.some((p) => !ENDED.has(p.status)),
     seal: checkSeal(customer.id, m),
     status: status ?? (mandate ? mandateStatus(mandate) : 'pending'),
     mandateId: mandate?.id ?? null,
@@ -183,7 +198,7 @@ export async function getSignUp(stripe: Stripe, sessionId: string): Promise<Debi
   if (!ours(customer)) return null;
   const mandate = typeof setup?.mandate === 'object' ? setup.mandate : null;
   const method = typeof setup?.payment_method === 'object' ? setup.payment_method : null;
-  return { ...toRecord(customer, mandate, method), paymentMethod: methodId };
+  return { ...(await toRecord(stripe, customer, mandate, method)), paymentMethod: methodId };
 }
 
 const DAY = 24 * 60 * 60;
@@ -195,14 +210,12 @@ export async function getRecord(stripe: Stripe, customerId: string): Promise<Deb
   const m = customer.metadata;
   if (m.mandate) {
     const mandate = await stripe.mandates.retrieve(m.mandate, { expand: ['payment_method'] });
-    return toRecord(customer, mandate, typeof mandate.payment_method === 'object' ? mandate.payment_method : null);
+    return toRecord(stripe, customer, mandate, typeof mandate.payment_method === 'object' ? mandate.payment_method : null);
   }
   // Signed up before the mandate's ID was kept here.
   if (m.signed_session) return getSignUp(stripe, m.signed_session);
-  return toRecord(customer, null, null, customer.created < Date.now() / 1000 - DAY ? 'expired' : 'draft');
+  return toRecord(stripe, customer, null, null, customer.created < Date.now() / 1000 - DAY ? 'expired' : 'draft');
 }
-
-const sentId = (r: MailResult) => (r.ok ? r.id : '');
 
 /**
  * Saves the new Direct Debit as the customer's way to pay, then emails both
@@ -238,7 +251,12 @@ export async function recordSignUp(stripe: Stripe, sessionId: string, origin: st
     return null;
   });
 
-  const customerMail: MailResult = m.mail_customer ? { ok: true, id: m.mail_customer } : await customerConfirmation(signUp, pdf, `signed-customer-${sessionId}`);
+  const customerMail: MailResult =
+    m.mail_customer === REFUSED
+      ? { ok: false, retry: false }
+      : m.mail_customer
+        ? { ok: true, id: m.mail_customer }
+        : await customerConfirmation(signUp, pdf, `signed-customer-${sessionId}`);
   const inboxMail: MailResult = m.mail_inbox
     ? { ok: true, id: m.mail_inbox }
     : await inboxSignedUp(signUp, {
@@ -250,15 +268,22 @@ export async function recordSignUp(stripe: Stripe, sessionId: string, origin: st
       });
 
   const done = inboxMail.ok && (customerMail.ok || !customerMail.retry);
+  const sentNow = !m.mail_customer && customerMail.ok && customerMail.id !== null;
   const parts = [
     'Bank details finished on Stripe.',
-    pdf ? `Confirmation ${sha256(pdf).slice(0, 16)} made.` : 'The PDF could not be made.',
-    customerMail.ok ? 'Emailed to the customer.' : customerMail.retry ? 'Customer email failed, trying again.' : 'Customer email refused: check the address.',
+    pdf ? '' : 'The PDF could not be made.',
+    // The fingerprint is only ever of the copy that went to the customer.
+    sentNow && pdf ? `Confirmation ${sha256(pdf).slice(0, 16)} emailed to the customer.` : customerMail.ok ? 'Emailed to the customer.' : customerMail.retry ? 'Customer email failed, trying again.' : 'Customer email refused: check the address.',
   ];
-  await record(stripe, customerId, parts.join(' '), {
-    ...(sentId(customerMail) && { mail_customer: sentId(customerMail) }),
-    ...(sentId(inboxMail) && { mail_inbox: sentId(inboxMail) }),
-    ...(pdf && { pdf_sha256: sha256(pdf), pdf_made_at: madeAt.toISOString() }),
+  // An email another run already sent has no ID to give here, so that run's stays.
+  const now = await stripe.customers.retrieve(customerId);
+  const known = now.deleted ? {} : (now.metadata as Stripe.Metadata);
+  const mailId = (r: MailResult, key: string) => (r.ok ? (r.id ?? known[key] ?? SENT_EARLIER) : '');
+  await record(stripe, customerId, parts.filter(Boolean).join(' '), {
+    ...(customerMail.ok && { mail_customer: mailId(customerMail, 'mail_customer') }),
+    ...(!customerMail.ok && !customerMail.retry && { mail_customer: REFUSED }),
+    ...(inboxMail.ok && { mail_inbox: mailId(inboxMail, 'mail_inbox') }),
+    ...(sentNow && pdf && { pdf_sha256: sha256(pdf), pdf_made_at: madeAt.toISOString() }),
     // Marked last: until both emails are dealt with, Stripe's next webhook attempt tries again.
     ...(done && { signed_session: sessionId }),
   });
@@ -274,7 +299,8 @@ export async function resendConfirmation(stripe: Stripe, customerId: string): Pr
   const pdf = await confirmationPdf(signUp, madeAt);
   // One a minute at most, however many times the button is pressed.
   const mail = await customerConfirmation(signUp, pdf, `again-${customerId}-${Math.floor(madeAt.getTime() / 60000)}`);
-  await record(stripe, customerId, mail.ok ? `Confirmation ${sha256(pdf).slice(0, 16)} emailed again by WebMinor.` : 'Tried to email the confirmation again, but it failed.', mail.ok ? { mail_customer: mail.id } : {});
+  if (mail.ok && mail.id === null) return true; // Pressed twice in the same minute: one went.
+  await record(stripe, customerId, mail.ok ? `Confirmation ${sha256(pdf).slice(0, 16)} emailed again by WebMinor.` : 'Tried to email the confirmation again, but it failed.', mail.ok ? { mail_customer: mail.id! } : {});
   return mail.ok;
 }
 
@@ -300,10 +326,7 @@ export interface SignedCustomer extends DebitRecord {
 }
 
 export async function getSignedCustomer(stripe: Stripe, customerId: string): Promise<SignedCustomer | null> {
-  const [customer, subscriptions] = await Promise.all([
-    stripe.customers.retrieve(customerId),
-    stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 1 }),
-  ]);
+  const customer = await stripe.customers.retrieve(customerId);
   if (!ours(customer)) return null;
   const found = (await getRecord(stripe, customerId))!;
   return {
@@ -314,7 +337,7 @@ export async function getSignedCustomer(stripe: Stripe, customerId: string): Pro
     monthly: found.plan.monthly,
     setup: found.plan.setup,
     minimumMonths: found.plan.minimumMonths,
-    started: subscriptions.data.length > 0,
+    started: found.startedAt !== null,
   };
 }
 
@@ -387,20 +410,43 @@ export async function startPayments(stripe: Stripe, customerId: string): Promise
     },
     { idempotencyKey: `start-${customerId}` },
   );
-  await record(stripe, customerId, 'Payments started by WebMinor.', { started_at: new Date().toISOString() });
+  await record(stripe, customerId, 'Payments started by WebMinor.');
   return 'started';
 }
 
-/** Stops everything: any monthly plan first, then the Direct Debit itself. */
-export async function cancelDirectDebit(stripe: Stripe, customerId: string): Promise<boolean> {
+/**
+ * Stops everything: any monthly plan first, then the Direct Debit itself. The
+ * plan is stopped even when the bank has already ended the Direct Debit, or
+ * Stripe would go on billing for it. A payment already with the bank can't be
+ * called back, so its amount is returned for Adam to deal with.
+ */
+export async function cancelDirectDebit(stripe: Stripe, customerId: string): Promise<{ done: boolean; onItsWay: number }> {
   const found = await getRecord(stripe, customerId);
-  if (!found?.mandateId || found.status === 'cancelled' || found.status === 'failed') return false;
+  const alive = Boolean(found?.mandateId) && (found!.status === 'pending' || found!.status === 'active');
+  if (!found || (!alive && !found.planRunning)) return { done: false, onItsWay: 0 };
+
   // Noted first, so the bank's answer isn't mistaken for the customer cancelling.
-  await record(stripe, customerId, 'WebMinor pressed cancel.', { mandate_told: 'cancelled' });
-  const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
-  for (const s of subscriptions.data) await stripe.subscriptions.cancel(s.id);
-  // Removing the bank account from the customer is how Stripe cancels the Instruction.
-  if (found.paymentMethod) await stripe.paymentMethods.detach(found.paymentMethod);
+  await record(stripe, customerId, 'WebMinor pressed cancel.', alive ? { mandate_told: 'cancelled' } : {});
+  try {
+    const subscriptions = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+    for (const s of subscriptions.data) if (!ENDED.has(s.status)) await stripe.subscriptions.cancel(s.id);
+    // Removing the bank account from the customer is how Stripe cancels the Instruction.
+    if (alive && found.paymentMethod) await stripe.paymentMethods.detach(found.paymentMethod);
+  } catch (err) {
+    // Still live, so a later cancellation at the bank must be reported as usual.
+    if (alive) await stripe.customers.update(customerId, { metadata: { mandate_told: '' } });
+    throw err;
+  }
   await syncMandate(stripe, customerId);
-  return true;
+  const payments = await stripe.paymentIntents.list({ customer: customerId, limit: 100 });
+  return { done: true, onItsWay: payments.data.filter((p) => p.status === 'processing').reduce((sum, p) => sum + p.amount, 0) };
+}
+
+/** Other finished sign-ups with the same email, so nobody is charged for two by mistake. */
+export async function otherSignUps(stripe: Stripe, d: DebitRecord): Promise<{ customerId: string; planName: string }[]> {
+  if (!d.email) return [];
+  const { data } = await stripe.customers.list({ email: d.email, limit: 100 });
+  return data
+    .filter((c) => c.id !== d.customerId && c.metadata.signed_session && !['failed', 'cancelled'].includes(c.metadata.mandate_status))
+    .map((c) => ({ customerId: c.id, planName: c.metadata.plan_name }));
 }

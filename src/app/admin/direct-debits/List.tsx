@@ -20,7 +20,7 @@ type Filter = (typeof FILTERS)[number][0];
 
 const inFilter = (r: ListRow, f: Filter) =>
   f === 'all' ||
-  (f === 'problem' && (r.failed > 0 || r.status === 'failed')) ||
+  (f === 'problem' && (r.failed > 0 || r.stuck || r.status === 'failed')) ||
   (f === 'unfinished' && (r.status === 'draft' || r.status === 'expired')) ||
   r.status === f;
 
@@ -68,6 +68,7 @@ export default function List({ rows }: { rows: ListRow[] }) {
                 <span>{r.planName}</span>
               </span>
               <span className={styles.when}>
+                {r.stuck && <strong className={styles.bad}>Plan still running</strong>}
                 {r.failed > 0 && <strong className={styles.bad}>{r.failed === 1 ? '1 failed payment' : `${r.failed} failed payments`}</strong>}
                 <span>{r.next ? `Next ${day(r.next)}` : 'No payment due'}</span>
                 <span>{r.last ? `Last ${money(r.last.amount)}, ${day(r.last.at)}` : 'Nothing taken yet'}</span>
