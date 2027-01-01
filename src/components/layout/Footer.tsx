@@ -137,7 +137,7 @@ export default function Footer({ force = false }: { force?: boolean }) {
 
         <div className={styles.base}>
           <p className={styles.company}>
-            &copy; 2026 WebMinor. All rights reserved. WebMinor is a trading
+            &copy; 2027 WebMinor. All rights reserved. WebMinor is a trading
             name of Able Print Limited, registered in England and Wales under
             company number 05143261. Registered office: Unit 3, Gwel Avon
             Business Park, Gilston Road, Saltash, Cornwall, PL12 6TW. VAT

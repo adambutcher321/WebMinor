@@ -4,6 +4,8 @@ import { mandateProblem, paymentDisputed, paymentFailedEmail } from '@/lib/direc
 import { siteOrigin } from '@/lib/directDebit/security';
 import { recordSignUp, syncMandate } from '@/lib/directDebit/signUp';
 import { getStripe, isLiveKey } from '@/lib/directDebit/stripe';
+import { cardDisputed } from '@/lib/pay/emails';
+import { recordPayment } from '@/lib/pay/store';
 
 const idOf = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id);
 
@@ -15,7 +17,8 @@ async function customerOf(stripe: Stripe, mandate: Stripe.Mandate): Promise<stri
   return data[0]?.id;
 }
 
-/* Stripe calls this whenever something happens to a Direct Debit. Any answer
+/* Stripe calls this whenever something happens to a Direct Debit, or a payment
+   link is paid. Any answer
    other than 2xx makes Stripe try again later. Each step looks up how things
    stand now instead of believing the event, so repeats and events in the wrong
    order do no harm, and every email has a key that stops it going twice. */
@@ -37,6 +40,7 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case 'checkout.session.completed':
         if (event.data.object.mode === 'setup') await recordSignUp(stripe, event.data.object.id, origin);
+        else if (event.data.object.metadata?.payment_link) await recordPayment(stripe, event.data.object.id, origin);
         break;
 
       case 'mandate.updated':
@@ -69,6 +73,19 @@ export async function POST(request: NextRequest) {
       case 'charge.dispute.created': {
         const dispute = event.data.object;
         const charge = await stripe.charges.retrieve(idOf(dispute.charge)!);
+        // A card payment that isn't from a payment link belongs to something else on the same Stripe account.
+        if (charge.payment_method_details?.type === 'card') {
+          if (!charge.metadata?.payment_link) break;
+          const told = await cardDisputed({
+            id: dispute.id,
+            who: charge.metadata.customer || charge.billing_details?.name || 'A customer',
+            amount: dispute.amount,
+            reason: dispute.reason,
+            replyBy: dispute.evidence_details?.due_by ?? null,
+          });
+          if (!told.ok) throw new Error('Could not email about a card dispute');
+          break;
+        }
         const customer = idOf(charge.customer) ? await stripe.customers.retrieve(idOf(charge.customer)!) : null;
         const business = customer && !customer.deleted ? (customer.name ?? 'a customer') : 'a customer';
         if (!(await paymentDisputed({ id: dispute.id, business, amount: dispute.amount })).ok) throw new Error('Could not email about a refund claim');
@@ -77,7 +94,7 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({ received: true });
   } catch (err) {
-    console.error(`Direct Debit webhook failed on ${event.type}:`, (err as Error).message);
+    console.error(`Stripe webhook failed on ${event.type}:`, (err as Error).message);
     return NextResponse.json({ error: 'Try again' }, { status: 500 });
   }
 }

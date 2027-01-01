@@ -15,7 +15,7 @@ import { type DebitStatus, STATUS } from './status';
    records, and says so, so the two never look like they disagree. */
 
 const FROM = process.env.ENQUIRY_FROM ?? 'WebMinor Website <website@webminor.co.uk>';
-const INBOX = process.env.ENQUIRY_TO ?? 'hello@webminor.co.uk';
+export const INBOX = process.env.ENQUIRY_TO ?? 'hello@webminor.co.uk';
 
 /** Kept in place of an email's ID when the address was turned down, or another run sent it. */
 export const REFUSED = 'refused';
@@ -25,13 +25,13 @@ export const SENT_EARLIER = 'sent-earlier';
  *  No ID means an earlier run had already sent it. */
 export type MailResult = { ok: true; id: string | null } | { ok: false; retry: boolean };
 
-interface Attachment {
+export interface Attachment {
   filename: string;
   content: Buffer;
   contentId?: string;
 }
 
-interface Email {
+export interface Email {
   to: string;
   replyTo?: string;
   subject: string;
@@ -45,7 +45,7 @@ interface Email {
 /** Problems with the address itself. Sending again gives the same answer. */
 const HOPELESS = new Set(['validation_error', 'invalid_parameter', 'missing_required_field']);
 
-async function send({ to, replyTo, subject, text, html, key, attachments = [] }: Email): Promise<MailResult> {
+export async function send({ to, replyTo, subject, text, html, key, attachments = [] }: Email): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     // Rehearsals only. A deployed site must never put customer details in its logs.
@@ -61,10 +61,10 @@ async function send({ to, replyTo, subject, text, html, key, attachments = [] }:
     if (data) return { ok: true, id: data.id };
     // Sent already, by an earlier run whose PDF was made at a different minute.
     if (error?.name === 'invalid_idempotent_request') return { ok: true, id: null };
-    console.error('Direct Debit email failed:', error?.name);
+    console.error('Email failed:', error?.name);
     return { ok: false, retry: !HOPELESS.has(error?.name ?? '') };
   } catch (err) {
-    console.error('Direct Debit email failed:', (err as Error).name);
+    console.error('Email failed:', (err as Error).name);
     return { ok: false, retry: true };
   }
 }
@@ -83,7 +83,7 @@ export async function deliveryOf(id: string | undefined): Promise<Delivery> {
   return 'on its way';
 }
 
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function debitFacts(d: DebitRecord): Fact[] {
   return [
@@ -310,9 +310,9 @@ ${
 export const signInEmail = (url: string, key: string): Promise<MailResult> =>
   send({
     to: INBOX,
-    subject: 'Sign in to Direct Debits',
+    subject: 'Sign in to your private area',
     key,
-    text: `Open this link and press the button to see your Direct Debits:
+    text: `Open this link and press the button to see your Direct Debits, payment links and discount codes:
 ${url}
 
 It works for 15 minutes. If you didn't ask for it, ignore this email and don't pass the link on.

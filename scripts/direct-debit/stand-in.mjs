@@ -9,7 +9,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 
 const PORT = 4242;
 const SITE = process.env.SITE ?? 'http://localhost:3020';
-const db = { customers: {}, sessions: {}, products: {}, taxRates: [], subscriptions: [], methods: {}, mandates: {}, payments: [], charges: {} };
+const db = { customers: {}, sessions: {}, products: {}, coupons: {}, intents: {}, taxRates: [], subscriptions: [], methods: {}, mandates: {}, payments: [], charges: {} };
 /** Answers already given, by idempotency key, as Stripe keeps them. */
 const answered = new Map();
 const now = () => Math.floor(Date.now() / 1000);
@@ -59,6 +59,25 @@ button{width:100%;padding:15px;font:inherit;font-weight:600;border:0;border-radi
 <button>Set up Direct Debit</button><small>${esc(s.custom_text?.submit?.message)}</small></form>
 <p><a href="${esc(s.cancel_url)}">Go back</a></p></main></html>`;
 
+/** Stripe drops a note when it is set to nothing, and refuses more than 50 or any over 500 characters. */
+function note(thing, more = {}) {
+  const next = { ...thing.metadata };
+  for (const [k, v] of Object.entries(more)) {
+    if (v === '') delete next[k];
+    else next[k] = v;
+  }
+  const over = Object.entries(next).find(([k, v]) => k.length > 40 || v.length > 500);
+  if (over || Object.keys(next).length > 50) return `Metadata too big: ${over?.[0] ?? 'over 50 keys'}`;
+  thing.metadata = next;
+  return null;
+}
+
+const cardPage = (s) => `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Stand-in card page</title>
+<style>body{font:16px/1.5 system-ui;margin:0;background:#fff;color:#1a1f36}.b{background:#ffe08a;padding:14px 20px;text-align:center}main{max-width:420px;margin:32px auto;padding:0 20px}button{width:100%;padding:15px;font:inherit;font-weight:600;border:0;border-radius:6px;background:#1a1f36;color:#fff}</style>
+<div class="b"><strong>Practice page.</strong> Stripe's own card page goes here.</div><main><h1>${(s.amount_total / 100).toFixed(2)}</h1>
+<ul>${Object.values(s.line_items).map((l) => `<li>${esc(l.price_data.product_data.name)}: ${(l.price_data.unit_amount / 100).toFixed(2)}<br>${esc(l.price_data.product_data.description)}</li>`).join('')}</ul>
+<form method="post"><button>Pay</button></form><p><a href="${esc(s.cancel_url)}">Go back</a></p></main></html>`;
+
 createServer(async (req, res) => {
   let body = '';
   for await (const chunk of req) body += chunk;
@@ -75,6 +94,21 @@ createServer(async (req, res) => {
   if (first === 'pay') {
     const s = db.sessions[kind];
     if (!s) return missing();
+    if (s.mode === 'payment') {
+      if (s.status !== 'open') return res.end(`This page is ${s.status}.`);
+      if (req.method !== 'POST') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        return res.end(cardPage(s));
+      }
+      const pi = id('pi');
+      db.charges[`ch_${pi}`] = { id: `ch_${pi}`, object: 'charge', created: now(), customer: null, disputed: false, refunded: false, amount_refunded: 0, metadata: s.payment_intent_data.metadata, billing_details: { name: 'Test Customer' }, payment_method_details: { type: 'card' } };
+      db.intents[pi] = { id: pi, object: 'payment_intent', status: 'succeeded', amount: s.amount_total, latest_charge: db.charges[`ch_${pi}`] };
+      Object.assign(s, { status: 'complete', payment_status: 'paid', payment_intent: pi, customer_details: { email: s.customer_email, name: 'Test Customer', address: { line1: '1 Test Street', line2: null, city: 'Saltash', state: null, postal_code: 'PL12 1AA', country: 'GB' } } });
+      // "late" leaves the webhook to do it all, as when somebody shuts the window.
+      if (url.searchParams.has('late')) return res.end('Paid. Window closed before going back.');
+      res.writeHead(303, { location: s.success_url.replace('{CHECKOUT_SESSION_ID}', s.id) });
+      return res.end();
+    }
     if (req.method === 'POST') {
       const account = p.c.replace(/\D/g, '');
       const pm = (db.methods[id('pm')] = {
@@ -122,6 +156,14 @@ createServer(async (req, res) => {
       return json({ site: await tell('invoice.paid', invoice) });
     }
     if (kind === 'completed') return json({ site: await tell('checkout.session.completed', Object.values(db.sessions).find((x) => x.customer === a)) });
+    // A payment link's own events: /control/link/<session>/paid|disputed|refunded
+    if (kind === 'link' && db.sessions[a]) {
+      const s = db.sessions[a];
+      const charge = db.charges[`ch_${s.payment_intent}`];
+      if (b === 'paid') return json({ site: await tell('checkout.session.completed', s) });
+      if (b === 'refunded') return json(Object.assign(charge, { refunded: true }));
+      if (b === 'disputed') return json({ site: await tell('charge.dispute.created', { id: `du_${a}`, charge: charge.id, amount: s.amount_total, reason: 'product_not_received', evidence_details: { due_by: now() + 7 * 86400 } }) });
+    }
     if (kind === 'down') return json({ down: (db.down = a === 'yes') });
     if (kind === 'dump') return json(db);
     return missing();
@@ -166,6 +208,21 @@ createServer(async (req, res) => {
     return json(c);
   }
   if (kind === 'checkout') {
+    if (post && b && url.pathname.endsWith('/expire')) {
+      const s = db.sessions[b];
+      if (!s) return missing();
+      if (s.status !== 'open') return json({ error: { type: 'invalid_request_error', message: `Only open sessions can be expired. This one is ${s.status}.` } }, 400);
+      s.status = 'expired';
+      return json(s);
+    }
+    if (post && p.mode === 'payment') {
+      const s = { object: 'checkout.session', status: 'open', payment_status: 'unpaid', payment_intent: null, customer_details: null, ...p, id: id('cs_test') };
+      const problem = note(s, p.metadata);
+      if (problem) return json({ error: { type: 'invalid_request_error', message: problem } }, 400);
+      s.amount_total = Object.values(p.line_items).reduce((sum, l) => sum + Number(l.price_data.unit_amount) * Number(l.quantity), 0);
+      s.url = `http://localhost:${PORT}/pay/${s.id}`;
+      return json((db.sessions[s.id] = s));
+    }
     if (post) {
       const s = { object: 'checkout.session', status: 'open', setup_intent: null, ...p, id: id('cs_test') };
       s.url = `http://localhost:${PORT}/pay/${s.id}`;
@@ -173,6 +230,7 @@ createServer(async (req, res) => {
     }
     const s = db.sessions[b];
     if (!s) return missing();
+    if (s.mode === 'payment' && s.payment_intent && expands.length) return json({ ...s, payment_intent: db.intents[s.payment_intent] });
     if (!s.setup_intent || !expands.length) return json(s);
     return json({ ...s, setup_intent: { ...s.setup_intent, payment_method: db.methods[s.setup_intent.payment_method], mandate: db.mandates[s.setup_intent.mandate] } });
   }
@@ -194,10 +252,28 @@ createServer(async (req, res) => {
     return json(pm);
   }
   if (kind === 'charges') return db.charges[a] ? json(db.charges[a]) : missing();
+  if (kind === 'payment_intents' && a) return db.intents[a] ? json(db.intents[a]) : missing();
   if (kind === 'payment_intents') return json(list(db.payments.filter((x) => !url.searchParams.has('customer') || x.customer === url.searchParams.get('customer'))));
+  /** Products and coupons are made, read, changed, listed and deleted in the same way. */
+  const shelf = (things, object, start = {}) => {
+    const one = things[a];
+    if (a && !one) return missing();
+    if (req.method === 'DELETE') {
+      delete things[a];
+      return json({ id: a, object, deleted: true });
+    }
+    if (!post) return json(one ?? list(Object.values(things).reverse()));
+    if (!one && things[p.id]) return json({ error: { type: 'invalid_request_error', code: 'resource_already_exists', message: `${object} already exists.` } }, 400);
+    const { metadata, active, ...rest } = p;
+    const next = { ...(one ?? { object, created: now(), metadata: {}, ...start }), ...rest, ...(active !== undefined && { active: active === 'true' }) };
+    for (const k of ['percent_off', 'amount_off']) if (next[k]) next[k] = Number(next[k]);
+    const problem = note(next, metadata);
+    if (problem) return json({ error: { type: 'invalid_request_error', message: problem } }, 400);
+    return json((things[next.id] = next));
+  };
+  if (kind === 'coupons') return shelf(db.coupons, 'coupon');
   if (kind === 'products') {
-    if (post) return json((db.products[p.id] = { object: 'product', ...p }));
-    return db.products[a] ? json(db.products[a]) : missing();
+    return shelf(db.products, 'product', { active: true });
   }
   if (kind === 'tax_rates') {
     if (!post) return json(list(db.taxRates));

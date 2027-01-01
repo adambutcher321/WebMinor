@@ -76,3 +76,29 @@ Done 28 December 2026: Adam approved `/terms/monthly-plans`; Stripe approved the
 Bacs, and its customer emails are switched on. 29 December 2026: Adam switched the links on,
 and approved the new privacy and cookie wording and this version going live,
 and set all five webhook events.
+
+# Payment links and discount codes
+
+One-off card payments, run from the same private area and the same Stripe account.
+
+`/admin/payment-links` makes a link → the customer's basket at `/pay/<id>` → Stripe's card page →
+`/api/pay/return` → the same `/pay/<id>`, now showing as paid. `/admin/discount-codes` makes the
+codes the basket takes. There are no extra settings, and the webhook needs no new events:
+`checkout.session.completed` records a payment even if the customer closes the window, and
+`charge.dispute.created` emails about a card dispute.
+
+| File in `src/lib/pay` | Holds |
+|---|---|
+| `basket.ts` | Every rule and sum: prices, VAT, discounts, limits. No Stripe in it, and the browser uses it too. |
+| `store.ts` | Reading and writing Stripe. A link is a product called `webminor-pay-<id>`; a code is a coupon. |
+| `emails.ts` | The link, the receipt and the emails to the WebMinor inbox. |
+
+- Prices always come from the link. The browser only says which optional items were taken out and what
+  total it was showing, and a different total is refused.
+- Discounts come off the prices before Stripe sees them, so Stripe's own coupon counter stays at 0.
+  The private area counts real uses from paid links.
+- A link can be paid once. Opening a new Stripe page closes the last one. If two payments still get
+  through, the second is emailed to the inbox as "Paid twice" to be refunded.
+- If `STRIPE_SECRET_KEY` is a restricted key (`rk_...`), it also needs Write on Products, Coupons and
+  Checkout Sessions, and Read on PaymentIntents and Charges. The private area says so if it's refused.
+- Rehearse it with `npm run direct-debit:rehearse`, the same as the Direct Debit.

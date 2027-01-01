@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Sign in', robots: { index: false, fo
 export default function SignInPage() {
   return (
     <main className={`${styles.page} ${styles.narrow}`}>
-      <h1 className={styles.title}>Direct Debits</h1>
+      <h1 className={styles.title}>Sign in</h1>
       <p className={styles.lead}>There&rsquo;s no password. A link goes to the WebMinor inbox and works for 15 minutes.</p>
       <SignIn />
     </main>

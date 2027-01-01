@@ -145,6 +145,41 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    title: "Paying by card",
+    body: (
+      <>
+        <p>
+          If we send you a link to pay for something, its page asks for your
+          name, your email address and, if you want to give it, your business
+          name. We may have filled some of these in for you. You enter your
+          card details and billing address on Stripe&apos;s own page, not on
+          our website, and we never see your full card number.
+        </p>
+        <p>
+          We pass your details and what you&apos;re buying to Stripe, which
+          takes the payment and checks for fraud. It is responsible in its
+          own right for some of that, as set out in{" "}
+          <a
+            href="https://stripe.com/gb/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#40E0FF]"
+          >
+            Stripe&apos;s privacy policy
+          </a>
+          . We email you a receipt, using Resend to send it. If you use a
+          discount code, we note that you used it.
+        </p>
+        <p>
+          Anyone who has your link can open its page, so don&apos;t pass it
+          on. Before you pay, it can show the name and email address we
+          filled in. We rely on our contract with you to take the payment,
+          and on the law for keeping records of it for tax.
+        </p>
+      </>
+    ),
+  },
+  {
     title: "Our legal basis for processing your data",
     body: (
       <p>
@@ -168,8 +203,8 @@ const sections: LegalSection[] = [
         our business and deliver our services: Vercel hosts this website
         and counts page visits without cookies (Vercel Web Analytics);
         Resend delivers the emails our forms and the health check send;
-        Microsoft 365 holds our email inbox; Stripe sets up Direct Debits
-        and collects our monthly payments; Google provides the PageSpeed
+        Microsoft 365 holds our email inbox; Stripe sets up Direct Debits,
+        collects our monthly payments and takes card payments; Google provides the PageSpeed
         speed test and, if you leave us a review, Google reviews; and we use
         accounting software for invoicing. These providers only access the
         information they need to perform their function and are required to
@@ -309,7 +344,7 @@ export default function PrivacyPage() {
       title="Privacy"
       titleAccent="Policy"
       intro="How we collect, use, and protect your personal information when you visit our website or get in touch with us."
-      lastUpdated="29 December 2026"
+      lastUpdated="1 January 2027"
       sections={sections}
     />
   );

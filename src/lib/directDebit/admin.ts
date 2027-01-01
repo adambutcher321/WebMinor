@@ -47,13 +47,14 @@ const nextDate = (subs: Stripe.Subscription[]) => {
   return live?.items.data[0]?.current_period_end ?? null;
 };
 
-export type PaymentState = 'Paid' | 'Being collected' | 'Failed' | 'Refunded' | 'Taken back by the bank' | 'Cancelled' | 'Not taken yet';
+export type PaymentState = 'Paid' | 'Being collected' | 'Failed' | 'Refunded' | 'Partly refunded' | 'Disputed' | 'Taken back by the bank' | 'Cancelled' | 'Not taken yet';
 
 /** Stripe's own record of the payment. A bill that is "open" can be failed or still on its way, so bills aren't used. */
-export function paymentState(p: Stripe.PaymentIntent): PaymentState {
+export function paymentState(p: Stripe.PaymentIntent, by: 'bank' | 'card' = 'bank'): PaymentState {
   const charge = typeof p.latest_charge === 'object' ? p.latest_charge : null;
-  if (charge?.disputed) return 'Taken back by the bank';
+  if (charge?.disputed) return by === 'card' ? 'Disputed' : 'Taken back by the bank';
   if (charge?.refunded) return 'Refunded';
+  if (charge?.amount_refunded) return 'Partly refunded';
   if (p.status === 'succeeded') return 'Paid';
   if (p.status === 'processing') return 'Being collected';
   if (p.status === 'canceled') return 'Cancelled';

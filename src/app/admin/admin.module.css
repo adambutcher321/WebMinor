@@ -20,6 +20,11 @@
 .count { margin: 20px 0 8px; }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid rgba(245, 247, 250, 0.25); border-radius: 10px; font-size: 16px; }
+.tabs a[aria-current] { background: #f5f7fa; color: #0b0d10; font-weight: 600; }
+.bar + .title, .bar + .test + .title { margin-top: 40px; }
+.bar + .plain, .bar + .test + .plain { margin-top: 24px; }
 .stack { display: grid; gap: 12px; margin-top: 28px; }
 .test { margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: #ffe08a; color: #0b0d10; font-weight: 600; }
 
@@ -106,15 +111,64 @@
 .dialog p { font-size: 17px; line-height: 1.6; color: #c4cbd4; }
 .dialog form > div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
-.page :is(a, button, input, [tabindex]):focus-visible { outline: 2px solid #40e0ff; outline-offset: 3px; }
+.page :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #40e0ff; outline-offset: 3px; }
+
+/* The forms for payment links and discount codes. */
+.panel { display: grid; gap: 24px; padding: 28px; border: 1px solid rgba(245, 247, 250, 0.12); border-radius: 18px; background: #151a21; }
+.panel :is(.good, .bad):empty { display: none; }
+.panel > .secondary { justify-self: start; }
+.rows { display: grid; gap: 28px; padding: 0; list-style: none; }
+.rows li { display: grid; gap: 16px; }
+.rows li + li { padding-top: 24px; border-top: 1px solid rgba(245, 247, 250, 0.14); }
+.rows h3 { font-size: 18px; font-weight: 600; }
+.two, .three { display: grid; gap: 16px; align-items: end; }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.input { display: grid; gap: 8px; font-size: 16px; font-weight: 600; }
+.input i { font-style: normal; font-weight: 400; color: #9aa3af; }
+.input :is(input, select, textarea) { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid rgba(245, 247, 250, 0.4); border-radius: 10px; background: #0b0d10; color: #f5f7fa; font-size: 16px; font-weight: 400; color-scheme: dark; }
+.input textarea { padding: 12px 14px; line-height: 1.5; resize: vertical; }
+.input ::placeholder { color: #9aa3af; opacity: 1; }
+.upper { text-transform: uppercase; }
+.pays { min-height: 50px; display: flex; align-items: center; gap: 8px; font-size: 16px; color: #c4cbd4; }
+.pays strong { font-size: 20px; font-weight: 600; color: #f5f7fa; }
+.tickbox { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.tickbox input { flex: none; width: 22px; height: 22px; accent-color: #40e0ff; }
+
+.ready { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; padding: 20px; border: 1px solid #40e0ff; border-radius: 12px; }
+.panel .ready { margin-bottom: 0; }
+.ready p { min-width: 0; display: grid; gap: 4px; font-size: 16px; }
+.ready p strong { font-size: 18px; font-weight: 600; }
+.ready p span { color: #c4cbd4; overflow-wrap: anywhere; }
+.ready > div, .pairButtons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+
+/* Rows holding their own buttons, so the row itself isn't one big link. */
+.plainList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 1.1fr) 190px;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 18px 8px;
+  border-top: 1px solid rgba(245, 247, 250, 0.14);
+}
+.plainList li > :last-child { justify-self: end; }
+.list.plainList a { display: grid; grid-template-columns: none; gap: 2px; padding: 0; border: 0; background: none; }
+.plainList a strong { text-decoration: underline; text-decoration-color: rgba(245, 247, 250, 0.35); text-underline-offset: 4px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 860px) {
+  .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plainList li { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .plainList li > :last-child { justify-self: start; }
   .page { padding-top: 104px; }
   .columns { grid-template-columns: minmax(0, 1fr); }
   .list a { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .when { justify-items: end; text-align: right; }
 }
 @media (max-width: 560px) {
+  .two, .three, .plainList li { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 22px 18px; }
   .list a { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .when { justify-items: start; text-align: left; }
   .facts div, .history li { grid-template-columns: minmax(0, 1fr); gap: 2px; }

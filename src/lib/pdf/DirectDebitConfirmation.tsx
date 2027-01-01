@@ -19,19 +19,20 @@ Font.register({
 });
 Font.registerHyphenationCallback((word) => (word.length > 24 ? word.split('') : [word]));
 
-const C = { ink: '#0B0D10', text: '#1A1F26', muted: '#5B6573', line: '#DDE2E8', cyan: '#40E0FF', paper: '#FFFFFF' };
+/* White heading, so a printed copy uses little ink. The brand cyan is too pale to read on paper, so this is a darker one. */
+const C = { ink: '#0B0D10', text: '#1A1F26', muted: '#5B6573', line: '#DDE2E8', cyan: '#0A7F96', paper: '#FFFFFF' };
 const SIDE = 50;
 
 const s = StyleSheet.create({
   // Set beside the size it belongs to, never on the page itself: react-pdf then draws the live page number as nothing at all.
   page: { fontFamily: 'Grotesk', fontSize: 9.5, color: C.text, backgroundColor: C.paper, paddingBottom: 72 },
-  head: { fontSize: 9.5, lineHeight: 1.4, backgroundColor: C.ink, color: C.paper, paddingHorizontal: SIDE, paddingTop: 20, paddingBottom: 16 },
+  head: { fontSize: 9.5, lineHeight: 1.4, color: C.ink, marginHorizontal: SIDE, paddingTop: 30, paddingBottom: 10, borderBottomWidth: 1.5, borderBottomColor: C.ink },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
   lockup: { flexDirection: 'row', alignItems: 'center' },
-  company: { fontSize: 8, lineHeight: 1.4, color: '#C4CBD4', width: 290 },
+  company: { fontSize: 8, lineHeight: 1.4, color: C.muted, width: 290 },
   line: { textAlign: 'right' },
   title: { fontSize: 24, fontWeight: 700, lineHeight: 1.1, letterSpacing: -0.5 },
-  sub: { marginTop: 7, fontSize: 10.5, color: '#C4CBD4' },
+  sub: { marginTop: 7, fontSize: 10.5, color: C.muted },
   body: { fontSize: 9.5, lineHeight: 1.4, paddingHorizontal: SIDE },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3.2, borderBottomWidth: 1, borderBottomColor: C.line },
   label: { width: 150, color: C.muted },

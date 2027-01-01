@@ -62,6 +62,7 @@ const nextConfig: NextConfig = {
       { source: '/world/vid/:path*', headers: immutable },
       { source: '/world/:file(.*\\.webp)', headers: immutable },
       { source: '/images/:path*', headers: immutable },
+      { source: '/pay/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Cache-Control', value: 'private, no-store' }] },
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Cache-Control', value: 'private, no-store' }] },
       {
         source: '/(.*)',

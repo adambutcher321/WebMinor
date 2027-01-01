@@ -95,6 +95,24 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    title: "Paying by card",
+    body: (
+      <p>
+        The basket page you open from a payment link sets no cookies. Your
+        card details are entered on Stripe&apos;s own website, which has{" "}
+        <a
+          href="https://stripe.com/gb/legal/cookies-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#40E0FF]"
+        >
+          its own cookie policy
+        </a>
+        .
+      </p>
+    ),
+  },
+  {
     title: "Where you came from",
     body: (
       <>
@@ -196,7 +214,7 @@ export default function CookiesPage() {
       title="Cookie"
       titleAccent="Policy"
       intro="This website sets no cookies unless you set up a Direct Debit. Here is what it stores, why, and how to object."
-      lastUpdated="29 December 2026"
+      lastUpdated="1 January 2027"
       sections={sections}
     />
   );

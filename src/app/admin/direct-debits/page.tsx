@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { listDirectDebits, requireAdmin } from '@/lib/directDebit/admin';
-import { isLiveKey } from '@/lib/directDebit/stripe';
 import styles from '../admin.module.css';
-import { signOut } from '../sign-in/actions';
+import AdminNav from '../AdminNav';
 import List from './List';
 
 export const metadata: Metadata = { title: 'Direct Debits', robots: { index: false, follow: false } };
@@ -15,11 +14,8 @@ export default async function DirectDebitsPage() {
   });
   return (
     <main className={styles.page}>
-      <div className={styles.bar}>
-        <h1 className={styles.title}>Direct Debits</h1>
-        <form action={signOut}><button className={styles.plain}>Sign out</button></form>
-      </div>
-      {!isLiveKey() && <p className={styles.test}>Test mode. These are practice sign-ups, and no money moves.</p>}
+      <AdminNav current="/admin/direct-debits" />
+      <h1 className={styles.title}>Direct Debits</h1>
       {rows ? <List rows={rows} /> : <p role="alert" className={styles.bad}>Stripe didn&rsquo;t answer. Reload the page to try again.</p>}
     </main>
   );

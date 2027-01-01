@@ -22,9 +22,9 @@ export const CONTENT_DATES: Record<string, string> = {
   "/services/lead-generation": "2026-09-25",
   "/web-design-for": "2026-12-27",
   "/compare/free-website-design-vs-pay-monthly-vs-diy": "2026-12-27",
-  "/privacy": "2026-12-29",
+  "/privacy": "2027-01-01",
   "/terms": "2026-12-28",
-  "/cookies": "2026-12-29",
+  "/cookies": "2027-01-01",
   // All ten town pages share one template and change together.
   "/web-design/[town]": "2026-12-27",
 };
